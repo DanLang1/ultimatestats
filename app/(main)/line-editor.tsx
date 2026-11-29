@@ -30,6 +30,8 @@ export default function LineEditor() {
   const styles = createStyles(sizeClass);
   const { mode } = useLocalSearchParams<{ mode?: string }>();
   const isEditLineMode = mode === 'edit-line';
+  // Pre-game opens the first line on top of itself, before any point is played.
+  const isFirstLineMode = mode === 'first-line';
 
   const currentTeam = useCurrentTeam();
   const {
@@ -44,6 +46,7 @@ export default function LineEditor() {
     setCurrentLine,
     recordLineForPoint,
     setLineConfirmedForNextPoint,
+    resetGame,
   } = useGameStore();
 
   const { genderRatioEnabled, firstPointRatio, numPlayers, linePlayerSortOrder } =
@@ -117,8 +120,18 @@ export default function LineEditor() {
     setSelectedIds([]);
   };
 
-  const handleDone = () => {
+  const goToScoreboard = () => {
+    if (isFirstLineMode) {
+      // Clear pre-game from under the first line so back can't return to a started game's setup.
+      router.dismissAll();
+      router.replace('/scoreboard');
+      return;
+    }
     router.dismissTo('/scoreboard');
+  };
+
+  const handleDone = () => {
+    goToScoreboard();
 
     requestIdleCallback(() => {
       if (selectedIds.length === numPlayers) {
@@ -135,11 +148,17 @@ export default function LineEditor() {
   };
 
   const handleSkip = () => {
-    router.dismissTo('/scoreboard');
+    goToScoreboard();
+  };
+
+  // Like the advanced tracker, backing out of the first line un-starts the game.
+  const handleBackToPreGame = () => {
+    resetGame();
+    router.dismissTo('/pre-game-confirm');
   };
 
   const handleGoToEditRoster = () => {
-    router.dismissTo('/scoreboard');
+    goToScoreboard();
     router.push('/edit-roster');
   };
 
@@ -193,9 +212,9 @@ export default function LineEditor() {
       <View style={[styles.header, { borderBottomColor: palette.border }]}>
         <View style={styles.headerTop}>
           <Pressable
-            onPress={handleSkip}
+            onPress={isFirstLineMode ? handleBackToPreGame : handleSkip}
             accessibilityRole="button"
-            accessibilityLabel="Skip line selection"
+            accessibilityLabel={isFirstLineMode ? 'Back' : 'Skip line selection'}
             style={({ pressed }) => [
               styles.skipBtn,
               { borderColor: palette.overlay15 },
@@ -203,7 +222,7 @@ export default function LineEditor() {
             ]}
             hitSlop={scaleBySizeClass(8, sizeClass)}>
             <MaterialCommunityIcons
-              name="close"
+              name={isFirstLineMode ? 'arrow-left' : 'close'}
               size={scaleBySizeClass(18, sizeClass)}
               color={palette.textMuted}
             />
@@ -251,6 +270,17 @@ export default function LineEditor() {
                 </View>
               )}
             </View>
+          )}
+          {isFirstLineMode && (
+            <Pressable
+              testID="line-editor-skip"
+              onPress={handleSkip}
+              accessibilityRole="button"
+              accessibilityLabel="Skip line selection"
+              style={({ pressed }) => [styles.skipTextBtn, pressed && { opacity: 0.7 }]}
+              hitSlop={scaleBySizeClass(8, sizeClass)}>
+              <ThemedText style={[styles.skipText, { color: palette.textMuted }]}>Skip</ThemedText>
+            </Pressable>
           )}
           <Pressable
             onPress={handleDone}
@@ -569,6 +599,14 @@ function createStyles(sizeClass: SizeClass) {
       borderWidth: 1,
       alignItems: 'center',
       justifyContent: 'center',
+    },
+    skipTextBtn: {
+      height: 36,
+      justifyContent: 'center',
+    },
+    skipText: {
+      fontSize: scaleBySizeClass(14, sizeClass),
+      fontFamily: Fonts.semiBold,
     },
     ratioInline: {
       flexDirection: 'row',

@@ -26,7 +26,17 @@ tags:
 - tapOn: '.*Line Calling, OFF.*'
 - assertVisible: '.*Line Calling, ON.*'
 - tapOn: 'Zoboomafoo'
-# With line calling on, starting chains into line selection.
+# With line calling on, starting chains into line selection. Backing out of the first line
+# returns to pre-game with the choices kept.
+- tapOn: '.*Set Line'
+- extendedWaitUntil:
+    visible: 'Set Line'
+    timeout: 5000
+- tapOn: 'Back'
+- extendedWaitUntil:
+    visible: 'BASIC SCOREBOARD'
+    timeout: 5000
+- assertVisible: '.*Players, 5v5.*'
 - tapOn: '.*Set Line'
 
 # Point 1 line: confirm stays disabled until five are picked, and a sixth tap is ignored.

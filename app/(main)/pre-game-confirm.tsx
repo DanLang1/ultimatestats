@@ -129,9 +129,10 @@ export default function PreGameConfirm() {
       return;
     }
 
-    // Chain to LineEditor for first point line selection
+    // Chain to LineEditor for first point line selection. It opens on top so its back button can
+    // return here.
     if (shouldShowLinePrompt()) {
-      router.replace('/line-editor');
+      router.push({ pathname: '/line-editor', params: { mode: 'first-line' } });
     } else {
       router.dismissTo('/scoreboard');
     }

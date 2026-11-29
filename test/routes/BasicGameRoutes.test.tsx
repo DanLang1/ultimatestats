@@ -17,7 +17,7 @@ import { useSettingsStore } from '@/store/settingsStore';
 import { useTutorialStore } from '@/store/tutorialStore';
 import { arrangeBasicGame, arrangeCurrentTeam, testTeam } from '@/test/fixtures/domain';
 import { resetAllStores } from '@/test/fixtures/resetStores';
-import { resetMockRouter } from '@/test/mocks/expoRouter';
+import { resetMockRouter, setMockSearchParams } from '@/test/mocks/expoRouter';
 import { renderScreen } from '@/test/render';
 
 describe('basic game routes', () => {
@@ -286,6 +286,45 @@ describe('pre-game settings', () => {
     expect(useGameStore.getState().pointTimerEnabled).toBe(true);
     await user.press(screen.getByText('Set Line'));
     expect(useSettingsStore.getState().lineCallingEnabled).toBe(true);
-    expect(router.replace).toHaveBeenCalledWith('/line-editor');
+    expect(router.push).toHaveBeenCalledWith({
+      pathname: '/line-editor',
+      params: { mode: 'first-line' },
+    });
+  });
+
+  it('un-starts the game when backing out of the first line', async () => {
+    useTutorialStore.setState({ hasSeenStatsTutorial: true });
+    useGameStore.setState({ possession: null, startingPossession: null });
+    useSettingsStore.setState({ lineCallingEnabled: true });
+    const user = userEvent.setup();
+    const view = await renderScreen(<PreGameConfirm />);
+    await user.press(screen.getByText('Rivals'));
+    await user.press(screen.getByText('Set Line'));
+    expect(useGameStore.getState().currentGameStatus).toBe('inProgress');
+
+    setMockSearchParams({ mode: 'first-line' });
+    await view.rerender(<LineEditorScreen />);
+    await user.press(screen.getByLabelText('Back'));
+
+    expect(useGameStore.getState()).toMatchObject({
+      currentGameStatus: 'fresh',
+      possession: null,
+      startingPossession: null,
+    });
+    expect(useGameSessionStore.getState().activeGameType).toBe('basic');
+    expect(router.dismissTo).toHaveBeenCalledWith('/pre-game-confirm');
+  });
+
+  it('clears pre-game from the stack when skipping the first line', async () => {
+    setMockSearchParams({ mode: 'first-line' });
+    useGameStore.setState({ currentGameStatus: 'inProgress' });
+    const user = userEvent.setup();
+    await renderScreen(<LineEditorScreen />);
+
+    await user.press(screen.getByText('Skip'));
+
+    expect(useGameStore.getState().currentGameStatus).toBe('inProgress');
+    expect(router.dismissAll).toHaveBeenCalled();
+    expect(router.replace).toHaveBeenCalledWith('/scoreboard');
   });
 });

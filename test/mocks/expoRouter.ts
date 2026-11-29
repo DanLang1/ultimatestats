@@ -7,6 +7,7 @@ export const router = {
   back: jest.fn(),
   dismiss: jest.fn(),
   dismissTo: jest.fn(),
+  dismissAll: jest.fn(),
   canGoBack: jest.fn(() => canGoBack),
 };
 
