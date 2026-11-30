@@ -6,6 +6,11 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.7.0',
+    date: 'Nov 29, 2026',
+    changes: ['UI updates and basic games storage upgrade'],
+  },
+  {
     version: '2.6.0',
     date: 'Nov 6, 2026',
     changes: [
