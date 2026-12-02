@@ -2,9 +2,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import { loadSavedBasicGamesAtStartup } from '@/hooks/basic/useLoadSavedBasicGames';
 import { loadAllBasicGames } from '@/lib/basic/savedGameStorage';
+import type { GameEvent } from '@/lib/basic/types';
 import { reportError } from '@/lib/sentry';
 import { useGameStore } from '@/store/basic/gameStore';
-import type { GameEvent } from '@/store/basic/gameStore.types';
 import { useSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
 import { createSavedBasicGame } from '@/test/fixtures/domain';
 

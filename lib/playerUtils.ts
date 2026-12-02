@@ -1,4 +1,4 @@
-import { GameEvent } from '@/store/basic/gameStore.types';
+import { GameEvent } from '@/lib/basic/types';
 
 import { MatchingType, Player, PointLineRecord, SavedGame, SavedTeam } from './storage/types';
 

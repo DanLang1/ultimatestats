@@ -1,4 +1,4 @@
-import type { GameEvent } from '@/store/basic/gameStore.types';
+import type { GameEvent } from '@/lib/basic/types';
 
 import { getScoreThroughPoint } from './advancedTracking/trackingUtils';
 import type { AdvancedTrackedGame } from './advancedTracking/types';

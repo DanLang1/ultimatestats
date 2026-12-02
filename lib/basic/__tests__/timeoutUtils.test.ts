@@ -1,4 +1,4 @@
-import { GameEvent, GoalEvent } from '@/store/basic/gameStore.types';
+import { GameEvent, GoalEvent } from '@/lib/basic/types';
 
 import { deriveTimeoutState } from '../timeoutUtils';
 

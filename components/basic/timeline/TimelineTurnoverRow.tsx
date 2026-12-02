@@ -5,9 +5,9 @@ import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { DisplayTurnover } from '@/lib/basic/timelineUtils';
+import { TurnoverType } from '@/lib/basic/types';
 import { getPlayerMatchingType, getPlayerName } from '@/lib/playerUtils';
 import { MatchingType, Player } from '@/lib/storage/types';
-import { TurnoverType } from '@/store/basic/gameStore.types';
 import { Fonts, Palette } from '@/theme/theme';
 
 interface TimelineTurnoverRowProps {

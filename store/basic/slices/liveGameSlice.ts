@@ -3,6 +3,7 @@ import { current } from 'immer';
 import { getGameClockSecondsLeft } from '@/lib/basic/gameClockUtils';
 import { checkGameOver } from '@/lib/basic/gameUtils';
 import { canTriggerHalftimeEarly } from '@/lib/basic/halftimeUtils';
+import { GoalEvent, TeamSide, TurnoverEvent, TurnoverType } from '@/lib/basic/types';
 import {
   DEFAULT_GAME_TO,
   DEFAULT_HALFTIME_BREAK_SECONDS,
@@ -22,11 +23,7 @@ import {
   EventUpdates,
   GameSliceCreator,
   GameState,
-  GoalEvent,
   LiveGameSlice,
-  TeamSide,
-  TurnoverEvent,
-  TurnoverType,
 } from '../gameStore.types';
 import { useSavedBasicGamesStore } from '../savedGamesStore';
 import {

@@ -46,7 +46,11 @@ export default function PlayerSummaryCard({
         )}
         <View style={styles.heroRow}>
           <View style={styles.heroImpact}>
-            <ThemedText style={[styles.impact, { color: impactColor }]}>
+            <ThemedText
+              style={[styles.impact, { color: impactColor }]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.6}>
               {plusMinus > 0 ? `+${plusMinus}` : String(plusMinus)}
             </ThemedText>
             <ThemedText style={[styles.scope, { color: palette.textMuted }]}>Net impact</ThemedText>

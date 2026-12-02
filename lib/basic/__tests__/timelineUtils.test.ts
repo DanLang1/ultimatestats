@@ -1,5 +1,5 @@
+import { GameEvent, GoalEvent, TurnoverType } from '@/lib/basic/types';
 import { PointLineRecord } from '@/lib/storage/types';
-import { GameEvent, GoalEvent, TurnoverType } from '@/store/basic/gameStore.types';
 
 import {
   buildPointCardTimelineData,

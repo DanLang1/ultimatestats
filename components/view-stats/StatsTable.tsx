@@ -13,10 +13,10 @@ import {
   PlayingTimeStats,
 } from '@/lib/basic/playingTimeStatsUtils';
 import { computePlayerStats, PlayerStats } from '@/lib/basic/statsUtils';
+import { GameEvent } from '@/lib/basic/types';
 import { getPlayerName } from '@/lib/playerUtils';
 import { BASIC_PLAYER_STATS_PATHNAME, type StatsRouteScope } from '@/lib/statsRouteScope';
 import { Player, PointLineRecord, SavedGame } from '@/lib/storage';
-import { GameEvent } from '@/store/basic/gameStore.types';
 import { usePlayerStatsStore } from '@/store/playerStatsStore';
 import { Fonts } from '@/theme/theme';
 

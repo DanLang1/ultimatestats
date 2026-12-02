@@ -1,12 +1,13 @@
 import { hasReachedHalftime } from '@/lib/basic/halftimeUtils';
 import { deriveTimeoutState } from '@/lib/basic/timeoutUtils';
+import { GameEvent, GoalEvent } from '@/lib/basic/types';
 import { DEFAULT_HALFTIME_BREAK_SECONDS, DEFAULT_TIMEOUT_SECONDS } from '@/lib/constants';
 import { getLatestLineForPoint } from '@/lib/lineUtils';
 import { OTHER_TEAM_ID } from '@/lib/playerUtils';
 import { Player, PointLineRecord } from '@/lib/storage';
 import type { BasicGameFormatSettings } from '@/store/settingsStore';
 
-import { EventUpdates, GameEvent, GameState, GoalEvent } from '../gameStore.types';
+import { EventUpdates, GameState } from '../gameStore.types';
 
 export function canReplacePointLine(
   pointLines: PointLineRecord[],

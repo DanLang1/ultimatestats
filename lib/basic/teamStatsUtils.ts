@@ -1,4 +1,4 @@
-import { GameEvent } from '@/store/basic/gameStore.types';
+import { GameEvent } from '@/lib/basic/types';
 
 import type { TimeOfPossessionStats } from '../timeOfPossessionTypes';
 import { computePointByPointEvents } from './timelineUtils';

@@ -10,6 +10,7 @@ import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { getCapThresholdMinutes } from '@/lib/advancedTracking/capUtils';
 import { getLineSize } from '@/lib/advancedTracking/trackingUtils';
 import type { AdvancedTrackedGame } from '@/lib/advancedTracking/types';
+import type { GameEvent } from '@/lib/basic/types';
 import {
   createFormatSections,
   formatAdvancedHalftime,
@@ -23,7 +24,6 @@ import {
 import type { GenderRatio } from '@/lib/genderRatioUtils';
 import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
 import { useGameStore } from '@/store/basic/gameStore';
-import type { GameEvent } from '@/store/basic/gameStore.types';
 import { useGameSessionStore } from '@/store/gameSessionStore';
 import { useNumberPickerStore } from '@/store/numberPickerStore';
 import { useSettingsStore } from '@/store/settingsStore';

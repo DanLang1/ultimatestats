@@ -1,5 +1,5 @@
+import { GameEvent } from '@/lib/basic/types';
 import { PointLineRecord } from '@/lib/storage/types';
-import { GameEvent } from '@/store/basic/gameStore.types';
 
 import {
   hasPlayerParticipatedInCurrentGame,

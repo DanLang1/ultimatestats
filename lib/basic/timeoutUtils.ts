@@ -1,5 +1,5 @@
 import { didGoalTriggerHalftime } from '@/lib/basic/halftimeUtils';
-import { GameEvent } from '@/store/basic/gameStore.types';
+import { GameEvent } from '@/lib/basic/types';
 
 export interface TimeoutState {
   team1Timeouts: boolean[];

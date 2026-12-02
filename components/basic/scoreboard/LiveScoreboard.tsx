@@ -24,9 +24,9 @@ import { getSizeClassValue, scaleBySizeClass, SizeClass, useLayout } from '@/hoo
 import { getGameClockSecondsLeft } from '@/lib/basic/gameClockUtils';
 import { checkGameOver } from '@/lib/basic/gameUtils';
 import { shouldShowLinePrompt } from '@/lib/basic/linePromptUtils';
+import { TurnoverType } from '@/lib/basic/types';
 import { getContrastingTextColor } from '@/lib/colorUtils';
 import { useGameStore } from '@/store/basic/gameStore';
-import { TurnoverType } from '@/store/basic/gameStore.types';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useCurrentTeam } from '@/store/teamStore';
 

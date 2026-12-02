@@ -1,6 +1,6 @@
 // Types for persistent storage - designed for easy migration to SQLite later
 
-import { GameEvent, TeamSide } from '@/store/basic/gameStore.types';
+import { GameEvent, TeamSide } from '@/lib/basic/types';
 export type { GameEvent };
 
 export const CURRENT_SCHEMA_VERSION = 6;

@@ -1,10 +1,11 @@
 import type { MaterialDesignIconsIconName } from '@react-native-vector-icons/material-design-icons/static';
 import { useEffect, useState } from 'react';
 
+import { GameEvent, TurnoverEvent } from '@/lib/basic/types';
 import { EVENT_RECORDED_TOAST_DURATION_MS } from '@/lib/constants';
 import { getPlayerName as getPlayerNameFromRoster, UNKNOWN_PLAYER_ID } from '@/lib/playerUtils';
 import { Player } from '@/lib/storage';
-import { EventToastSignal, GameEvent, TurnoverEvent } from '@/store/basic/gameStore.types';
+import { EventToastSignal } from '@/store/basic/gameStore.types';
 
 export type EventIconInfo = { name: MaterialDesignIconsIconName };
 

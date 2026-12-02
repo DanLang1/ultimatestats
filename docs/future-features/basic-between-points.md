@@ -35,9 +35,9 @@ Applies when `statTrackingEnabled`. Score-only games keep today's one-tap flow.
   - the score and game clock (already on the scoreboard)
   - the last point's outcome, turnovers, and duration (from the line editor header and point
     summary modal)
-  - **Set line** when line calling is on: pushes `/line-editor`, which returns to the panel
   - timeouts for both teams, taken before the pull
-  - **Start point**: calls `startPoint()` and shows the live scoreboard
+  - **Start point**: calls `startPoint()` and shows the live scoreboard; with line calling on it
+    opens `/line-editor` first
 - Halftime: the same panel adds the halftime timer and first-half stats from `halftime-modal`.
   Start point ends the break (`useHalftimeTimer().handleContinue`).
 - Undo stays available on the panel. Undoing the last goal returns to the live point it came from;
@@ -75,12 +75,11 @@ Applies when `statTrackingEnabled`. Score-only games keep today's one-tap flow.
 - Halftime moves onto the panel in its own commit, after the regular panel ships.
 - Restart: `currentPointStartTime` is persisted, so a game closed between points reopens on the
   panel.
+- One button, like advanced: with line calling on, Start point opens the line editor, and
+  confirming or skipping the line starts the point.
 
 ## Open Questions
 
 1. With the point timer off, nothing calls `startPoint()`, so `currentPointStartTime` stays null
    for the whole game and cannot mark "between points". Either always record the start time (the
    setting only hides the timer) or add a persisted `isBetweenPoints` field.
-2. Advanced uses one button: Next point opens line selection, and confirming the line starts the
-   point. Basic could do the same (Start point opens the line editor when line calling is on), or
-   keep separate Set line and Start point buttons.

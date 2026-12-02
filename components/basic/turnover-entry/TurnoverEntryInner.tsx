@@ -6,9 +6,9 @@ import { AnimatedThemedView } from '@/components/AnimatedThemedView';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
+import { TurnoverType } from '@/lib/basic/types';
 import { getActiveRoster, getPlayerName, UNKNOWN_PLAYER_ID } from '@/lib/playerUtils';
 import { Player } from '@/lib/storage/types';
-import { TurnoverType } from '@/store/basic/gameStore.types';
 import { Fonts } from '@/theme/theme';
 
 import { StatEntryRoster } from '../stat-entry/StatEntryRoster';

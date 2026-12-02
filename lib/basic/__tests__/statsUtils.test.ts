@@ -1,4 +1,4 @@
-import { GameEvent, TurnoverType } from '@/store/basic/gameStore.types';
+import { GameEvent, TurnoverType } from '@/lib/basic/types';
 
 import { UNKNOWN_PLAYER_ID } from '../../playerUtils';
 import { CURRENT_SCHEMA_VERSION, Player, PointLineRecord, SavedGame } from '../../storage/types';

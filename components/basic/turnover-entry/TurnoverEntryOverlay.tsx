@@ -1,7 +1,7 @@
 import { BasicEntryOverlay } from '@/components/basic/BasicEntryOverlay';
+import { TurnoverType } from '@/lib/basic/types';
 import { hasItems } from '@/lib/utils';
 import { useGameStore } from '@/store/basic/gameStore';
-import { TurnoverType } from '@/store/basic/gameStore.types';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useCurrentTeam, useTeamStore } from '@/store/teamStore';
 

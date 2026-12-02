@@ -1,5 +1,5 @@
 import { checkGameOver } from '@/lib/basic/gameUtils';
-import type { GameEvent, GoalEvent } from '@/store/basic/gameStore.types';
+import type { GameEvent, GoalEvent } from '@/lib/basic/types';
 
 function inferHalftimeGoalEventIndex(
   events: GameEvent[],

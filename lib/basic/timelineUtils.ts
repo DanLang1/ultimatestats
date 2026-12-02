@@ -1,6 +1,6 @@
 import { didGoalTriggerHalftime } from '@/lib/basic/halftimeUtils';
+import { GameEvent, TurnoverType } from '@/lib/basic/types';
 import { MatchingType, PointLineRecord } from '@/lib/storage/types';
-import { GameEvent, TurnoverType } from '@/store/basic/gameStore.types';
 
 import { formatClockDuration, formatSplitDuration } from '../durationFormatUtils';
 import { OTHER_TEAM_ID } from '../playerUtils';
