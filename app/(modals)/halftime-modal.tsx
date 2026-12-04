@@ -260,7 +260,7 @@ export default function HalftimeModal() {
                 <View style={styles.statsRowCompact}>
                   <View style={[styles.statCardCompact, { backgroundColor: palette.overlay05 }]}>
                     <ThemedText style={[styles.statValueCompact, { color: palette.textInverse }]}>
-                      {Math.round(teamStats.holds)}/{teamStats.offensivePoints}
+                      {teamStats.holds}/{teamStats.holds + teamStats.timesBroken}
                     </ThemedText>
                     <ThemedText style={[styles.statLabelCompact, { color: palette.textMuted }]}>
                       HOLD
@@ -268,7 +268,7 @@ export default function HalftimeModal() {
                   </View>
                   <View style={[styles.statCardCompact, { backgroundColor: palette.overlay05 }]}>
                     <ThemedText style={[styles.statValueCompact, { color: palette.textInverse }]}>
-                      {Math.round(teamStats.breaks)}/{teamStats.defensivePoints}
+                      {teamStats.breaks}/{teamStats.breaks + teamStats.oppHolds}
                     </ThemedText>
                     <ThemedText style={[styles.statLabelCompact, { color: palette.textMuted }]}>
                       BREAK

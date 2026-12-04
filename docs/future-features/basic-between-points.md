@@ -27,7 +27,9 @@ is a separate page reached from that surface.
 
 ## Behavior
 
-Applies when `statTrackingEnabled`. Score-only games keep today's one-tap flow.
+Applies when `statTrackingEnabled`; line calling and the point timer already require it.
+Score-only games keep today's one-tap flow between points, but use the halftime panel, which
+replaces `halftime-modal` for every game.
 
 - After every point, including the end of pre-game, the scoreboard shows the between-points panel.
   The line editor no longer opens on its own.
@@ -77,9 +79,6 @@ Applies when `statTrackingEnabled`. Score-only games keep today's one-tap flow.
   panel.
 - One button, like advanced: with line calling on, Start point opens the line editor, and
   confirming or skipping the line starts the point.
-
-## Open Questions
-
-1. With the point timer off, nothing calls `startPoint()`, so `currentPointStartTime` stays null
-   for the whole game and cannot mark "between points". Either always record the start time (the
-   setting only hides the timer) or add a persisted `isBetweenPoints` field.
+- With stat tracking on, every point records its start time, even with the point timer off; the
+  setting only hides the timer. Between points is derived from
+  `currentPointStartTime === null` with no pending stat entry.

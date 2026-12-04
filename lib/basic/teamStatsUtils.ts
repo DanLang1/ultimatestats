@@ -6,20 +6,25 @@ import { computePointByPointEvents } from './timelineUtils';
 export type { TimeOfPossessionStats } from '../timeOfPossessionTypes';
 
 export interface TeamStats {
+  /** Includes the unfinished point, like `defensivePoints`. */
   offensivePoints: number;
   holds: number;
   cleanHolds: number;
   dirtyHolds: number;
+  /** holds / (holds + timesBroken): completed O-points only. */
   holdPercentage: number;
 
   defensivePoints: number;
   breaks: number;
   dPointsWithTurnover: number;
   breakEfficiency: number;
+  /** breaks / (breaks + oppHolds): completed D-points only. */
   dEfficiency: number;
   totalBlocks: number;
 
   timesBroken: number;
+  /** Completed D-points the opponent scored. */
+  oppHolds: number;
   totalTurnovers: number;
 
   longestScoringRun: number;
@@ -59,6 +64,7 @@ export function computeTeamStats(
   let dirtyHolds = 0;
   let breaks = 0;
   let timesBroken = 0;
+  let oppHolds = 0;
   let dPointsWithTurnover = 0;
   let totalTurnovers = 0;
   let opponentTurnovers = 0;
@@ -73,8 +79,6 @@ export function computeTeamStats(
 
   for (const point of pointEvents) {
     const isTeam1Offense = point.offensiveTeam === 'team1';
-    const team1Scored = point.scoringTeam === 'team1';
-
     if (isTeam1Offense) {
       offensivePoints++;
     } else {
@@ -100,16 +104,20 @@ export function computeTeamStats(
     ).length;
     opponentTurnovers += opponentTurnoversThisPoint;
 
-    if (!isTeam1Offense) {
-      if (opponentTurnoversThisPoint > 0 || team1Scored) {
-        dPointsWithTurnover++;
-      }
-    }
-
     const blocksThisPoint = point.turnovers.filter(
       (t) => t.team === 'team1' && t.type === 'block',
     ).length;
     team1Blocks += blocksThisPoint;
+
+    // Like advanced tracking, the unfinished point (live, or a game ended without a goal) counts
+    // as an O- or D-point with its turnovers and blocks, but it has no outcome yet.
+    if (point.isInProgress) continue;
+
+    const team1Scored = point.scoringTeam === 'team1';
+
+    if (!isTeam1Offense && (opponentTurnoversThisPoint > 0 || team1Scored)) {
+      dPointsWithTurnover++;
+    }
 
     if (isTeam1Offense && team1Scored) {
       holds++;
@@ -122,6 +130,8 @@ export function computeTeamStats(
       breaks++;
     } else if (isTeam1Offense && !team1Scored) {
       timesBroken++;
+    } else {
+      oppHolds++;
     }
 
     if (team1Scored) {
@@ -136,9 +146,11 @@ export function computeTeamStats(
     }
   }
 
-  const holdPercentage = offensivePoints > 0 ? (holds / offensivePoints) * 100 : 0;
+  const completedOPoints = holds + timesBroken;
+  const completedDPoints = breaks + oppHolds;
+  const holdPercentage = completedOPoints > 0 ? (holds / completedOPoints) * 100 : 0;
   const breakEfficiency = dPointsWithTurnover > 0 ? (breaks / dPointsWithTurnover) * 100 : 0;
-  const dEfficiency = defensivePoints > 0 ? (breaks / defensivePoints) * 100 : 0;
+  const dEfficiency = completedDPoints > 0 ? (breaks / completedDPoints) * 100 : 0;
 
   const totalPoints = pointEvents.length;
   const turnoversPerPoint = totalPoints > 0 ? totalTurnovers / totalPoints : 0;
@@ -163,6 +175,7 @@ export function computeTeamStats(
     breakEfficiency,
     dEfficiency,
     timesBroken,
+    oppHolds,
     totalTurnovers,
     longestScoringRun,
     longestDrought,
@@ -194,6 +207,7 @@ export function aggregateTeamStats(allStats: TeamStats[]): TeamStats {
       breakEfficiency: 0,
       dEfficiency: 0,
       timesBroken: 0,
+      oppHolds: 0,
       totalTurnovers: 0,
       longestScoringRun: 0,
       longestDrought: 0,
@@ -214,6 +228,8 @@ export function aggregateTeamStats(allStats: TeamStats[]): TeamStats {
   const defensivePoints = sum('defensivePoints');
   const holds = sum('holds');
   const breaks = sum('breaks');
+  const timesBroken = sum('timesBroken');
+  const oppHolds = sum('oppHolds');
   const dPointsWithTurnover = sum('dPointsWithTurnover');
   const totalTurnovers = sum('totalTurnovers');
   const opponentTurnovers = sum('opponentTurnovers');
@@ -225,13 +241,14 @@ export function aggregateTeamStats(allStats: TeamStats[]): TeamStats {
     holds,
     cleanHolds: sum('cleanHolds'),
     dirtyHolds: sum('dirtyHolds'),
-    holdPercentage: offensivePoints > 0 ? (holds / offensivePoints) * 100 : 0,
+    holdPercentage: holds + timesBroken > 0 ? (holds / (holds + timesBroken)) * 100 : 0,
     defensivePoints,
     breaks,
     dPointsWithTurnover,
     breakEfficiency: dPointsWithTurnover > 0 ? (breaks / dPointsWithTurnover) * 100 : 0,
-    dEfficiency: defensivePoints > 0 ? (breaks / defensivePoints) * 100 : 0,
-    timesBroken: sum('timesBroken'),
+    dEfficiency: breaks + oppHolds > 0 ? (breaks / (breaks + oppHolds)) * 100 : 0,
+    timesBroken,
+    oppHolds,
     totalTurnovers,
     longestScoringRun: Math.max(...allStats.map((s) => s.longestScoringRun)),
     longestDrought: Math.max(...allStats.map((s) => s.longestDrought)),

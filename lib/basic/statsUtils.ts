@@ -1094,7 +1094,7 @@ function teamStatsCSV(stats: TeamStats): string {
     csvRow([
       'Hold %',
       formatPercent(stats.holdPercentage),
-      `${stats.holds}/${stats.offensivePoints} O-points`,
+      `${stats.holds}/${stats.holds + stats.timesBroken} completed O-points`,
     ]),
     csvRow([
       'Break Efficiency',
@@ -1104,7 +1104,7 @@ function teamStatsCSV(stats: TeamStats): string {
     csvRow([
       'D-Efficiency',
       formatPercent(stats.dEfficiency),
-      `${stats.breaks}/${stats.defensivePoints} D-points`,
+      `${stats.breaks}/${stats.breaks + stats.oppHolds} completed D-points`,
     ]),
     csvRow(['Conversion Rate', formatPercent(stats.conversionRate), 'Goals / Possessions']),
     csvRow(['Clean Holds', stats.cleanHolds, '']),

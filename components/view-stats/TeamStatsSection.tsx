@@ -70,10 +70,10 @@ export default function TeamStatsSection({
     {
       percentage: stats.holdPercentage,
       label: 'Hold',
-      sublabel: `${stats.holds}/${stats.offensivePoints}`,
+      sublabel: `${stats.holds}/${stats.holds + stats.timesBroken}`,
       info: `How often you score when starting on offense.
 
-Formula: Holds ÷ O-Points`,
+Formula: Holds ÷ completed O-points`,
       infoLabel: 'Hold',
     },
     {
@@ -88,10 +88,10 @@ Formula: Breaks ÷ D-Points with Forced Turn`,
     {
       percentage: stats.dEfficiency,
       label: 'D-Eff',
-      sublabel: `${stats.breaks}/${stats.defensivePoints}`,
+      sublabel: `${stats.breaks}/${stats.breaks + stats.oppHolds}`,
       info: `How often you score when starting on defense.
 
-Formula: Breaks ÷ D-Points`,
+Formula: Breaks ÷ completed D-points`,
       infoLabel: 'Defensive Efficiency',
     },
     {

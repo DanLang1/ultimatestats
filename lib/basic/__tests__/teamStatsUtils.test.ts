@@ -1,6 +1,6 @@
 import { GameEvent } from '@/lib/basic/types';
 
-import { computeTeamStats } from '../teamStatsUtils';
+import { aggregateTeamStats, computeTeamStats } from '../teamStatsUtils';
 
 // Helper to create goal events
 const goal = (
@@ -37,6 +37,55 @@ describe('computeTeamStats', () => {
       expect(stats.breaks).toBe(0);
       expect(stats.holdPercentage).toBe(0);
       expect(stats.dEfficiency).toBe(0);
+    });
+  });
+
+  describe('unfinished point', () => {
+    it('counts a point with only a timeout as an O-point with no outcome', () => {
+      const timeout: GameEvent = { type: 'timeout', team: 'team1', index: 0, isFloater: false };
+      const stats = computeTeamStats([timeout], 'team1', 15);
+
+      expect(stats.offensivePoints).toBe(1);
+      expect(stats.holds).toBe(0);
+      expect(stats.timesBroken).toBe(0);
+      expect(stats.holdPercentage).toBe(0);
+      expect(stats.longestScoringRun).toBe(0);
+      expect(stats.longestDrought).toBe(0);
+    });
+
+    it('counts its turnovers and blocks against the D-point it is on', () => {
+      const events: GameEvent[] = [
+        goal('team1', 'Alice', 'Bob'),
+        turnover('team2', 'throwaway'),
+        turnover('team1', 'throwaway', 'Mike'),
+        turnover('team1', 'block', 'Sam'),
+      ];
+      const stats = computeTeamStats(events, 'team1', 15);
+
+      expect(stats.offensivePoints).toBe(1);
+      expect(stats.defensivePoints).toBe(1);
+      expect(stats.holdPercentage).toBe(100);
+      expect(stats.oppHolds).toBe(0);
+      expect(stats.dEfficiency).toBe(0);
+      expect(stats.dPointsWithTurnover).toBe(0);
+      expect(stats.totalTurnovers).toBe(1);
+      expect(stats.opponentTurnovers).toBe(2);
+      expect(stats.totalBlocks).toBe(1);
+      expect(stats.blocksPerDPoint).toBe(1);
+      expect(stats.turnoversPerPoint).toBe(0.5);
+    });
+
+    it('leaves the hold rate to completed O-points', () => {
+      const events: GameEvent[] = [goal('team1'), goal('team2'), turnover('team1', 'drop', 'Mike')];
+      const stats = computeTeamStats(events, 'team1', 15);
+
+      // Point 1: team1 O, hold. Point 2: team1 D, opponent holds. Point 3: team1 O, unfinished.
+      expect(stats.offensivePoints).toBe(2);
+      expect(stats.holdPercentage).toBe(100);
+      expect(stats.oppHolds).toBe(1);
+      expect(stats.dEfficiency).toBe(0);
+      expect(stats.turnoversOnOPoint).toBe(1);
+      expect(stats.turnoversPerOPoint).toBe(0.5);
     });
   });
 
@@ -339,5 +388,24 @@ describe('computeTeamStats', () => {
       // Team1 turnovers: 1 (point 3)
       expect(stats.totalTurnovers).toBe(1);
     });
+  });
+});
+
+describe('aggregateTeamStats', () => {
+  it('rates holds and breaks over completed points across games', () => {
+    const stats = aggregateTeamStats([
+      // O-point hold, then D-point opponent hold.
+      computeTeamStats([goal('team1'), goal('team2')], 'team1', 15),
+      // O-point broken, then an unfinished O-point.
+      computeTeamStats([goal('team2'), turnover('team1', 'drop', 'Mike')], 'team1', 15),
+      // D-point break, then an unfinished D-point.
+      computeTeamStats([goal('team1'), turnover('team2', 'throwaway')], 'team2', 15),
+    ]);
+
+    expect(stats.offensivePoints).toBe(3);
+    expect(stats.defensivePoints).toBe(3);
+    expect(stats.oppHolds).toBe(1);
+    expect(stats.holdPercentage).toBe(50);
+    expect(stats.dEfficiency).toBe(50);
   });
 });
