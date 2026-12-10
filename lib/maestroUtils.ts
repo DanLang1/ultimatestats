@@ -178,7 +178,7 @@ function resetMaestroSetupState(team: SavedTeam) {
   useLinePresetsStore.setState((state) => {
     state.presets = state.presets.filter((preset) => preset.teamId !== MAESTRO_SEED_TEAM_ID);
   });
-  useGameStore.getState().setLineConfirmedForNextPoint(false);
+  useGameStore.getState().setLineSkippedForNextPoint(false);
 }
 
 export async function seedMaestroTeamPrerequisites(
@@ -416,7 +416,7 @@ export async function seedMaestroBasicCancelPendingGoalScenario() {
     state.isHalftimeBreak = false;
     state.pendingTimeoutModal = false;
     state.statTrackingEnabled = true;
-    state.currentPointStartTime = null;
+    state.currentPointStartTime = Date.now();
     state.pointTimerPausedElapsed = null;
   });
 }
@@ -434,7 +434,7 @@ export async function seedMaestroOnboardingPrerequisites() {
   useTeamStore.setState({ teams: [team], currentTeamId: team.id });
   useGameSessionStore.getState().clearActiveGame();
   useLinePresetsStore.setState({ presets: [] });
-  useGameStore.getState().setLineConfirmedForNextPoint(false);
+  useGameStore.getState().setLineSkippedForNextPoint(false);
   useTutorialStore.setState({
     hasSeenOnboarding: false,
     hasSeenStatsTutorial: false,

@@ -16,7 +16,6 @@ import { useStatsTutorialPending } from '@/hooks/basic/useStatsTutorialPending';
 import { useGameSessionActions } from '@/hooks/useGameSessionActions';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { useOpponentNameDraft } from '@/hooks/useOpponentNameDraft';
-import { shouldShowLinePrompt } from '@/lib/basic/linePromptUtils';
 import { getContrastingTextColor } from '@/lib/colorUtils';
 import { MAX_TEAM_NAME_LENGTH } from '@/lib/constants';
 import { formatRatioFull, GenderRatio } from '@/lib/genderRatioUtils';
@@ -107,9 +106,9 @@ export default function PreGameConfirm() {
   const selectedRatioOrbitColor =
     selectedRatio === 'more-men' ? palette.mmpColor : palette.fmpColor;
 
-  const showSetLine = statTrackingEnabled && lineCallingEnabled;
-  const buttonLabel = showSetLine ? 'Set Line' : 'Start Game';
-  const buttonIcon = showSetLine ? 'clipboard-check-outline' : 'play';
+  const opensFirstLine = statTrackingEnabled && lineCallingEnabled;
+  const startLabel = opensFirstLine ? 'Set Line' : 'Start Game';
+  const startIcon = opensFirstLine ? 'clipboard-check-outline' : 'play';
 
   const handleStart = () => {
     commitOpponentName();
@@ -129,12 +128,11 @@ export default function PreGameConfirm() {
       return;
     }
 
-    // Chain to LineEditor for first point line selection. It opens on top so its back button can
-    // return here.
-    if (shouldShowLinePrompt()) {
-      router.push({ pathname: '/line-editor', params: { mode: 'first-line' } });
-    } else {
-      router.dismissTo('/scoreboard');
+    router.dismissTo('/scoreboard');
+    // Only the first point opens line selection directly; later points offer Set line on the
+    // between-points panel.
+    if (opensFirstLine) {
+      router.push('/line-editor');
     }
   };
 
@@ -469,7 +467,7 @@ export default function PreGameConfirm() {
                 pressed && canStart && { opacity: 0.85, transform: [{ scale: 0.98 }] },
               ]}>
               <MaterialCommunityIcons
-                name={buttonIcon}
+                name={startIcon}
                 size={scaleBySizeClass(22, sizeClass)}
                 color={canStart ? palette.textOnAccent : palette.textMuted}
               />
@@ -478,7 +476,7 @@ export default function PreGameConfirm() {
                   styles.startButtonText,
                   { color: canStart ? palette.textOnAccent : palette.textMuted },
                 ]}>
-                {buttonLabel}
+                {startLabel}
               </ThemedText>
             </Pressable>
           </View>

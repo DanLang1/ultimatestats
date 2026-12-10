@@ -23,7 +23,8 @@ tags:
 - tapOn: 'FMP Majority'
 - tapOn: '.*Start Game'
 - extendedWaitUntil:
-    visible: 'Score for Zoboomafoo'
+    visible:
+      id: 'between-points-start'
     timeout: 5000
 
 # Point 1 is the second half of the opening pair.
@@ -39,6 +40,8 @@ tags:
     timeout: 5000
 
 # An unattributed throwaway, then Team 2 scores: point 2 switches to men's majority.
+- tapOn:
+    id: 'between-points-start'
 - tapOn: '.*T/A'
 - extendedWaitUntil:
     visible: 'Who threw it away?'
@@ -53,6 +56,8 @@ tags:
     timeout: 5000
 
 # Zoboomafoo scores: point 3 keeps men's majority.
+- tapOn:
+    id: 'between-points-start'
 - tapOn: 'Score for Zoboomafoo'
 - extendedWaitUntil:
     visible: 'Who scored?'

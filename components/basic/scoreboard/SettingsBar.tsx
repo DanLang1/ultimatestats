@@ -17,9 +17,11 @@ import { Fonts } from '@/theme/theme';
 
 interface SettingsBarProps {
   onUndo: () => void;
+  /** While a finished game saves, undo would revert the goal the save is recording. */
+  isUndoDisabled?: boolean;
 }
 
-export default function SettingsBar({ onUndo }: SettingsBarProps) {
+export default function SettingsBar({ onUndo, isUndoDisabled = false }: SettingsBarProps) {
   const { timeLeft, isActive, toggleTimer } = useGameTimer();
   const { isSoftCap, softCapPending, events, statTrackingEnabled, currentPoint } = useGameStore();
 
@@ -31,7 +33,7 @@ export default function SettingsBar({ onUndo }: SettingsBarProps) {
 
   const [showAbbaModal, setShowAbbaModal] = useState(false);
 
-  const canUndo = events.length > 0;
+  const canUndo = events.length > 0 && !isUndoDisabled;
 
   // Match the floating action bar's glassmorphic background
   const barBg = palette.glassBg;

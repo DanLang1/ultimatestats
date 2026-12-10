@@ -28,3 +28,13 @@ export function formatSplitDuration(ms: number): string {
   }
   return `+${seconds}s`;
 }
+
+/**
+ * Format a point's duration as "Xs" or "Xm Ys".
+ */
+export function formatPointDuration(ms: number): string {
+  const totalSeconds = Math.floor(ms / 1000);
+  const minutes = Math.floor(totalSeconds / 60);
+  const seconds = totalSeconds % 60;
+  return minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
+}

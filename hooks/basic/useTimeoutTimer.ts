@@ -10,7 +10,6 @@ export function useTimeoutTimer() {
     timeoutTimeLeft,
     setTimeoutTimeLeft,
     clearTimeoutModal,
-    pointTimerEnabled,
     pointTimerPausedElapsed,
     currentPointStartTime,
     togglePointTimerPause,
@@ -27,7 +26,7 @@ export function useTimeoutTimer() {
 
   const handleContinue = () => {
     // Resume point timer if it was paused (timeout pauses the point timer)
-    if (pointTimerEnabled && currentPointStartTime !== null && pointTimerPausedElapsed !== null) {
+    if (currentPointStartTime !== null && pointTimerPausedElapsed !== null) {
       togglePointTimerPause();
     }
     clearTimeoutModal();

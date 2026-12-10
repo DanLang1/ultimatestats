@@ -107,11 +107,11 @@ describe('game session actions', () => {
     expect(useGameStore.getState().currentGameStatus).toBe('fresh');
   });
 
-  it('does not carry a line confirmed in the previous game into a new game', () => {
-    useGameStore.getState().setLineConfirmedForNextPoint(true);
+  it('does not carry a line skipped in the previous game into a new game', () => {
+    useGameStore.getState().setLineSkippedForNextPoint(true);
 
     useGameStore.getState().resetGame();
 
-    expect(useGameStore.getState().lineConfirmedForNextPoint).toBe(false);
+    expect(useGameStore.getState().lineSkippedForNextPoint).toBe(false);
   });
 });

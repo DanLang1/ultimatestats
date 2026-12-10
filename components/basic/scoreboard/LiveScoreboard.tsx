@@ -4,16 +4,15 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BetweenPointsPanel } from '@/components/basic/scoreboard/BetweenPointsPanel';
 import {
   ActionBarAction,
   ScoreboardActionBar,
 } from '@/components/basic/scoreboard/ScoreboardActionBar';
 import SettingsBar from '@/components/basic/scoreboard/SettingsBar';
 import TeamScoreSection from '@/components/basic/scoreboard/TeamScoreSection';
-import {
-  StatEntryDestination,
-  StatEntryOverlay,
-} from '@/components/basic/stat-entry/StatEntryOverlay';
+import { TimeoutIndicator } from '@/components/basic/scoreboard/TimeoutDots';
+import { StatEntryOverlay } from '@/components/basic/stat-entry/StatEntryOverlay';
 import { TurnoverEntryOverlay } from '@/components/basic/turnover-entry/TurnoverEntryOverlay';
 import { ThemedView } from '@/components/ThemedView';
 import EventToast from '@/components/toast/EventToast';
@@ -23,10 +22,13 @@ import { useTimeoutTimer } from '@/hooks/basic/useTimeoutTimer';
 import { getSizeClassValue, scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { getGameClockSecondsLeft } from '@/lib/basic/gameClockUtils';
 import { checkGameOver } from '@/lib/basic/gameUtils';
-import { shouldShowLinePrompt } from '@/lib/basic/linePromptUtils';
 import { TurnoverType } from '@/lib/basic/types';
 import { getContrastingTextColor } from '@/lib/colorUtils';
-import { useGameStore } from '@/store/basic/gameStore';
+import {
+  selectIsBetweenPoints,
+  selectIsDecidedBetweenPoints,
+  useGameStore,
+} from '@/store/basic/gameStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useCurrentTeam } from '@/store/teamStore';
 
@@ -62,16 +64,15 @@ export default function LiveScoreboard() {
     triggerTurnover,
     addTurnoverEvent,
     currentGameStatus,
-    pointTimerEnabled,
-    currentPointStartTime,
-    pointStartTimestamps,
-    currentPoint,
     startPoint,
     pendingTimeoutModal,
     eventToastSignal,
     clearEventToastSignal,
   } = useGameStore();
+  const isBetweenPoints = useGameStore(selectIsBetweenPoints);
+  const hasReachedGameTotal = useGameStore(selectIsDecidedBetweenPoints);
   const finishGame = useFinishBasicGame();
+  const [isFinishingGame, setIsFinishingGame] = useState(false);
   const { lineCallingEnabled, team1Color, team2Color } = useSettingsStore();
   const [pendingTurnoverType, setPendingTurnoverType] = useState<TurnoverType | null>(null);
 
@@ -95,7 +96,7 @@ export default function LiveScoreboard() {
 
   const possessionTrackingEnabled = statTrackingEnabled;
 
-  const team1Combined: { active: boolean; isFloater: boolean; disabled?: boolean }[] = [
+  const team1Combined: TimeoutIndicator[] = [
     ...team1Timeouts.map((active) => ({ active, isFloater: false })),
     ...(floaterEnabled
       ? [
@@ -108,7 +109,7 @@ export default function LiveScoreboard() {
       : []),
   ];
 
-  const team2Combined: { active: boolean; isFloater: boolean; disabled?: boolean }[] = [
+  const team2Combined: TimeoutIndicator[] = [
     ...team2Timeouts.map((active) => ({ active, isFloater: false })),
     ...(floaterEnabled
       ? [
@@ -121,6 +122,43 @@ export default function LiveScoreboard() {
       : []),
   ];
 
+  // TimeoutDots disables used timeouts and a floater that regular timeouts still block.
+  const handleTimeoutUse = (isTeam1: boolean, index: number) => {
+    toggleTimeout(isTeam1, index);
+    router.push('/timeout-modal');
+  };
+
+  // Starting the point is the pull, so it also ends a timeout taken between points.
+  const handleStartPoint = () => {
+    if (pendingTimeoutModal) {
+      endTimeout();
+    }
+
+    startPoint();
+  };
+
+  // A stat-tracking game stays on the scoreboard while it saves; the route then redirects the
+  // finished game to Game Complete.
+  const finishStatTrackingGame = async () => {
+    setIsFinishingGame(true);
+    await finishGame(undefined, () => void finishStatTrackingGame());
+    setIsFinishingGame(false);
+  };
+
+  const isGameOverNow = () => {
+    const state = useGameStore.getState();
+    return checkGameOver({
+      team1Score: state.team1Score,
+      team2Score: state.team2Score,
+      gameTo: state.gameTo,
+      gameClockSecondsLeft: getGameClockSecondsLeft(state, Date.now()),
+    });
+  };
+
+  const handleOurGoalRecorded = () => {
+    if (isGameOverNow()) void finishStatTrackingGame();
+  };
+
   const handleIncrement = async (isTeam1: boolean) => {
     if (pendingTimeoutModal) {
       endTimeout();
@@ -128,38 +166,23 @@ export default function LiveScoreboard() {
 
     const { didIncrement, isHalftime } = incrementScore(isTeam1);
 
-    if (didIncrement) {
-      useGameStore.getState().setLineConfirmedForNextPoint(false);
-    }
-
     if (!didIncrement) return;
 
     if (statTrackingEnabled && isTeam1) {
       return;
     }
 
-    const state = useGameStore.getState();
-    const isGameOver = checkGameOver({
-      team1Score: state.team1Score,
-      team2Score: state.team2Score,
-      gameTo: state.gameTo,
-      gameClockSecondsLeft: getGameClockSecondsLeft(state, Date.now()),
-    });
-
-    if (isGameOver) {
-      await finishGame(() => router.push('/game-complete'));
+    if (isGameOverNow()) {
+      if (statTrackingEnabled) {
+        await finishStatTrackingGame();
+      } else {
+        await finishGame(() => router.push('/game-complete'));
+      }
       return;
     }
 
     if (isHalftime) {
       router.push('/halftime-modal');
-      return;
-    }
-
-    if (shouldShowLinePrompt()) {
-      router.push('/line-editor');
-    } else if (pointTimerEnabled && statTrackingEnabled) {
-      router.push('/point-summary-modal');
     }
   };
 
@@ -186,112 +209,105 @@ export default function LiveScoreboard() {
     setPendingTurnoverType(typeMap[action.type]);
   };
 
-  const handleStatEntryFinish = (destination: StatEntryDestination) => {
-    if (destination === 'line-editor') {
-      router.push('/line-editor');
-      return;
-    }
-
-    if (destination === 'point-summary') {
-      router.push('/point-summary-modal');
-    }
-  };
-
-  const showStartButton =
-    pointTimerEnabled &&
-    statTrackingEnabled &&
-    currentPointStartTime === null &&
-    pointStartTimestamps[currentPoint] === undefined &&
-    currentGameStatus !== 'finished';
+  // A finished game keeps the panel while it saves. Finish game is the way out when the game
+  // total is reached but the game is unsaved: after a failed save, or reopening the app on one.
+  const isGameOver = hasReachedGameTotal || isFinishingGame;
+  const showBetweenPointsPanel = isBetweenPoints || isGameOver;
+  const showEditLineButton =
+    lineCallingEnabled && currentGameStatus !== 'finished' && !showBetweenPointsPanel;
+  const showActionBar = (statTrackingEnabled || pendingTimeoutModal) && !showBetweenPointsPanel;
+  const onTimeoutUse = isGameOver ? undefined : handleTimeoutUse;
+  // The panel sits under team 2's half, so the half no longer borders the screen edge.
+  const team2BottomInset = showBetweenPointsPanel ? 0 : bottomSafeInset;
 
   return (
     <ThemedView style={styles.container}>
-      <TeamScoreSection
-        teamName={team1Name}
-        score={team1Score}
-        scoreTestID="scoreboard-team1-score"
-        onIncrement={() => handleIncrement(true)}
-        textColor={getContrastingTextColor(team1Color)}
-        backgroundColor={team1Color}
-        isCompactVertical={isCompactVertical}
-        contentInsetTop={topSafeInset}
-        contentInsetBottom={centerBarClearance}
-        timeouts={team1Combined}
-        onTimeoutUse={(index) => {
-          if (!team1Combined[index]?.active) return;
-          if (team1Combined[index]?.disabled) return;
-          toggleTimeout(true, index);
-          router.push('/timeout-modal');
-        }}
-        hasPossession={possessionTrackingEnabled ? possession === 'team1' : undefined}
-      />
-
-      <View style={styles.timerBarContainer}>
-        <SettingsBar onUndo={undo} />
-      </View>
-
-      <Pressable
-        onPress={() => router.push('/dashboard')}
-        testID="scoreboard-home-button"
-        hitSlop={homeHitSlop}
-        style={styles.floatingHomeButton}>
-        <MaterialCommunityIcons
-          name="home"
-          size={homeIconSize}
-          color={getContrastingTextColor(team1Color)}
+      {/* The settings bar sits on the seam between the halves, so they share a wrapper. */}
+      <View style={styles.scoreboard}>
+        <TeamScoreSection
+          teamName={team1Name}
+          score={team1Score}
+          scoreTestID="scoreboard-team1-score"
+          onIncrement={() => handleIncrement(true)}
+          isScoringDisabled={showBetweenPointsPanel}
+          textColor={getContrastingTextColor(team1Color)}
+          backgroundColor={team1Color}
+          isCompactVertical={isCompactVertical}
+          contentInsetTop={topSafeInset}
+          contentInsetBottom={centerBarClearance}
+          timeouts={team1Combined}
+          onTimeoutUse={onTimeoutUse && ((index) => onTimeoutUse(true, index))}
+          hasPossession={possessionTrackingEnabled ? possession === 'team1' : undefined}
         />
-      </Pressable>
 
-      {lineCallingEnabled && currentGameStatus !== 'finished' && (
+        <View style={styles.timerBarContainer}>
+          <SettingsBar onUndo={undo} isUndoDisabled={isFinishingGame} />
+        </View>
+
         <Pressable
-          onPress={() => router.push({ pathname: '/line-editor', params: { mode: 'edit-line' } })}
-          accessibilityLabel="Edit current line"
-          accessibilityRole="button"
-          testID="scoreboard-edit-line"
+          onPress={() => router.push('/dashboard')}
+          testID="scoreboard-home-button"
           hitSlop={homeHitSlop}
-          style={styles.floatingEditLineButton}>
+          style={styles.floatingHomeButton}>
           <MaterialCommunityIcons
-            name="account-switch"
+            name="home"
             size={homeIconSize}
-            color={floatingEditIconColor}
+            color={getContrastingTextColor(team1Color)}
           />
         </Pressable>
+
+        {showEditLineButton && (
+          <Pressable
+            onPress={() => router.push({ pathname: '/line-editor', params: { mode: 'edit-line' } })}
+            accessibilityLabel="Edit current line"
+            accessibilityRole="button"
+            testID="scoreboard-edit-line"
+            hitSlop={homeHitSlop}
+            style={styles.floatingEditLineButton}>
+            <MaterialCommunityIcons
+              name="account-switch"
+              size={homeIconSize}
+              color={floatingEditIconColor}
+            />
+          </Pressable>
+        )}
+
+        <TeamScoreSection
+          teamName={team2Name}
+          score={team2Score}
+          scoreTestID="scoreboard-team2-score"
+          onIncrement={() => handleIncrement(false)}
+          isScoringDisabled={showBetweenPointsPanel}
+          textColor={getContrastingTextColor(team2Color)}
+          backgroundColor={team2Color}
+          isCompactVertical={isCompactVertical}
+          contentInsetTop={centerBarClearance}
+          contentInsetBottom={team2BottomInset}
+          timeouts={team2Combined}
+          onTimeoutUse={onTimeoutUse && ((index) => onTimeoutUse(false, index))}
+          hasPossession={possessionTrackingEnabled ? possession === 'team2' : undefined}
+        />
+      </View>
+
+      {showBetweenPointsPanel && (
+        <BetweenPointsPanel
+          isGameOver={isGameOver}
+          isFinishingGame={isFinishingGame}
+          onPrimaryPress={isGameOver ? finishStatTrackingGame : handleStartPoint}
+          onOpenLineEditor={() => router.push('/line-editor')}
+          onEndTimeout={endTimeout}
+        />
       )}
 
-      <TeamScoreSection
-        teamName={team2Name}
-        score={team2Score}
-        scoreTestID="scoreboard-team2-score"
-        onIncrement={() => handleIncrement(false)}
-        textColor={getContrastingTextColor(team2Color)}
-        backgroundColor={team2Color}
-        isCompactVertical={isCompactVertical}
-        contentInsetTop={centerBarClearance}
-        contentInsetBottom={bottomSafeInset}
-        timeouts={team2Combined}
-        onTimeoutUse={(index) => {
-          if (!team2Combined[index]?.active) return;
-          if (team2Combined[index]?.disabled) return;
-          toggleTimeout(false, index);
-          router.push('/timeout-modal');
-        }}
-        hasPossession={possessionTrackingEnabled ? possession === 'team2' : undefined}
-      />
-
-      {(statTrackingEnabled || pendingTimeoutModal) && (
-        <ScoreboardActionBar
-          possession={possession}
-          onAction={handleActionBarAction}
-          showStartPoint={showStartButton}
-          onStartPoint={startPoint}
-        />
+      {showActionBar && (
+        <ScoreboardActionBar possession={possession} onAction={handleActionBarAction} />
       )}
 
       <EventToast toast={toast} toastInstanceId={toastInstanceId} />
 
-      <StatEntryOverlay onFinish={handleStatEntryFinish} />
+      {!showBetweenPointsPanel && <StatEntryOverlay onGoalRecorded={handleOurGoalRecorded} />}
 
-      {pendingTurnoverType && (
+      {pendingTurnoverType && !showBetweenPointsPanel && (
         <TurnoverEntryOverlay
           preselectedType={pendingTurnoverType}
           onDismiss={() => setPendingTurnoverType(null)}
@@ -306,6 +322,9 @@ function createStyles(isLandscape: boolean, sizeClass: SizeClass) {
 
   return StyleSheet.create({
     container: {
+      flex: 1,
+    },
+    scoreboard: {
       flex: 1,
       flexDirection: isLandscape ? 'row' : 'column',
     },

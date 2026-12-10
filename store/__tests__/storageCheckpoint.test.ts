@@ -71,7 +71,7 @@ type PersistedEntryWithLineConfirmedFlag = {
 
 type PersistedBasicGameEntryChangedSince260 = {
   state: {
-    lineConfirmedForNextPoint?: boolean;
+    lineSkippedForNextPoint?: boolean;
     team1BgColor?: string;
     team2BgColor?: string;
     currentTeam?: SavedTeam;
@@ -82,7 +82,7 @@ type PersistedBasicGameEntryChangedSince260 = {
 
 /**
  * The complete storage difference from 2.6.0: the basic-game entry gains
- * `lineConfirmedForNextPoint` (default false) and drops `currentTeam`, `savedTeams`, and
+ * `lineSkippedForNextPoint` (default false) and drops `currentTeam`, `savedTeams`, and
  * `savedGames` (now in SQLite) and its team colors, the settings entry gains the pre-game settings
  * that entry held, the line-presets entry drops the flag, and a team entry appears.
  */
@@ -101,7 +101,7 @@ function withStorageChangesSince260(
     state: Record<string, unknown>;
   };
 
-  basicGameEntry.state.lineConfirmedForNextPoint = false;
+  basicGameEntry.state.lineSkippedForNextPoint = false;
   delete basicGameEntry.state.currentTeam;
   delete basicGameEntry.state.savedTeams;
   delete basicGameEntry.state.savedGames;

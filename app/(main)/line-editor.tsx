@@ -9,8 +9,6 @@ import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/context/ThemeContext';
 import { useIsGameActive } from '@/hooks/basic/useIsGameActive';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
-import { getPointOutcome } from '@/lib/basic/pointOutcomeUtils';
-import { computePointByPointEvents } from '@/lib/basic/timelineUtils';
 import {
   checkLineRatio,
   formatRatio,
@@ -30,23 +28,15 @@ export default function LineEditor() {
   const styles = createStyles(sizeClass);
   const { mode } = useLocalSearchParams<{ mode?: string }>();
   const isEditLineMode = mode === 'edit-line';
-  // Pre-game opens the first line on top of itself, before any point is played.
-  const isFirstLineMode = mode === 'first-line';
 
   const currentTeam = useCurrentTeam();
   const {
-    events,
-    startingPossession,
-    gameTo,
-    autoHalftimeEnabled,
-    pointStartTimestamps,
     currentPoint,
     currentLine,
     pointLines,
     setCurrentLine,
     recordLineForPoint,
-    setLineConfirmedForNextPoint,
-    resetGame,
+    setLineSkippedForNextPoint,
   } = useGameStore();
 
   const { genderRatioEnabled, firstPointRatio, numPlayers, linePlayerSortOrder } =
@@ -65,25 +55,6 @@ export default function LineEditor() {
   const [showSubTypeHint, setShowSubTypeHint] = useState(false);
 
   const gameActive = useIsGameActive();
-
-  const pointEvents = computePointByPointEvents(
-    events,
-    startingPossession,
-    gameTo,
-    pointStartTimestamps,
-    null,
-    autoHalftimeEnabled,
-  );
-
-  const completedPoints = pointEvents.filter((p) => !p.isInProgress);
-  const lastPoint = completedPoints[completedPoints.length - 1];
-
-  const totalTurnovers = lastPoint
-    ? lastPoint.turnovers.filter((t) => t.team === 'team1').length
-    : 0;
-  const pointOutcome = lastPoint
-    ? getPointOutcome(lastPoint.scoringTeam, lastPoint.offensiveTeam, totalTurnovers)
-    : null;
 
   const roster = currentTeam.roster;
   const activePlayers = roster.filter((p) => p.isActive !== false);
@@ -121,40 +92,25 @@ export default function LineEditor() {
   };
 
   const goToScoreboard = () => {
-    if (isFirstLineMode) {
-      // Clear pre-game from under the first line so back can't return to a started game's setup.
-      router.dismissAll();
-      router.replace('/scoreboard');
-      return;
-    }
     router.dismissTo('/scoreboard');
   };
 
+  // Closing the editor never starts the point; the scoreboard's Start point does.
   const handleDone = () => {
+    setCurrentLine(selectedIds);
+    if (isEditLineMode) {
+      recordLineForPoint(currentPoint, true, hasExistingLine ? subType : undefined);
+    } else {
+      recordLineForPoint(currentPoint, false);
+    }
     goToScoreboard();
-
-    requestIdleCallback(() => {
-      if (selectedIds.length === numPlayers) {
-        setCurrentLine(selectedIds);
-        if (isEditLineMode) {
-          recordLineForPoint(currentPoint, true, hasExistingLine ? subType : undefined);
-          return;
-        }
-
-        recordLineForPoint(currentPoint, false);
-        setLineConfirmedForNextPoint(true);
-      }
-    });
   };
 
   const handleSkip = () => {
+    if (!isEditLineMode) {
+      setLineSkippedForNextPoint(true);
+    }
     goToScoreboard();
-  };
-
-  // Like the advanced tracker, backing out of the first line un-starts the game.
-  const handleBackToPreGame = () => {
-    resetGame();
-    router.dismissTo('/pre-game-confirm');
   };
 
   const handleGoToEditRoster = () => {
@@ -191,30 +147,19 @@ export default function LineEditor() {
     ? formatRatio(expectedRatio, getSequenceNumber(currentPoint))
     : null;
 
-  const formatDuration = (ms: number) => {
-    const totalSeconds = Math.floor(ms / 1000);
-    const minutes = Math.floor(totalSeconds / 60);
-    const seconds = totalSeconds % 60;
-    return minutes > 0 ? `${minutes}m ${seconds}s` : `${seconds}s`;
-  };
-
-  let headerTitle: string;
-  if (isEditLineMode) {
-    headerTitle = `Edit Line · Point ${currentPoint}`;
-  } else if (lastPoint) {
-    headerTitle = `Point ${lastPoint.pointNumber}`;
-  } else {
-    headerTitle = 'Set Line';
-  }
+  const isEditingExistingLine = isEditLineMode || hasExistingLine;
+  const headerTitle = isEditingExistingLine
+    ? `Edit Line · Point ${currentPoint}`
+    : `Set Line · Point ${currentPoint}`;
 
   return (
     <View style={[styles.container, { backgroundColor: palette.primary }]}>
       <View style={[styles.header, { borderBottomColor: palette.border }]}>
         <View style={styles.headerTop}>
           <Pressable
-            onPress={isFirstLineMode ? handleBackToPreGame : handleSkip}
+            onPress={handleSkip}
             accessibilityRole="button"
-            accessibilityLabel={isFirstLineMode ? 'Back' : 'Skip line selection'}
+            accessibilityLabel="Skip line selection"
             style={({ pressed }) => [
               styles.skipBtn,
               { borderColor: palette.overlay15 },
@@ -222,7 +167,7 @@ export default function LineEditor() {
             ]}
             hitSlop={scaleBySizeClass(8, sizeClass)}>
             <MaterialCommunityIcons
-              name={isFirstLineMode ? 'arrow-left' : 'close'}
+              name="close"
               size={scaleBySizeClass(18, sizeClass)}
               color={palette.textMuted}
             />
@@ -231,24 +176,6 @@ export default function LineEditor() {
             <ThemedText style={[styles.headerTitle, { color: palette.textInverse }]}>
               {headerTitle}
             </ThemedText>
-            {!isEditLineMode && pointOutcome && (
-              <ThemedText
-                style={[
-                  styles.headerOutcome,
-                  {
-                    color: pointOutcome.isPositive ? palette.success : palette.danger,
-                  },
-                ]}>
-                {' · '}
-                {pointOutcome.label}
-              </ThemedText>
-            )}
-            {!isEditLineMode && lastPoint?.pointDurationMs != null && (
-              <ThemedText style={[styles.headerDuration, { color: palette.textMuted }]}>
-                {' · '}
-                {formatDuration(lastPoint.pointDurationMs)}
-              </ThemedText>
-            )}
           </View>
           {isLandscape && (genderRatioEnabled || showRatioWarning) && (
             <View style={styles.ratioInline}>
@@ -270,17 +197,6 @@ export default function LineEditor() {
                 </View>
               )}
             </View>
-          )}
-          {isFirstLineMode && (
-            <Pressable
-              testID="line-editor-skip"
-              onPress={handleSkip}
-              accessibilityRole="button"
-              accessibilityLabel="Skip line selection"
-              style={({ pressed }) => [styles.skipTextBtn, pressed && { opacity: 0.7 }]}
-              hitSlop={scaleBySizeClass(8, sizeClass)}>
-              <ThemedText style={[styles.skipText, { color: palette.textMuted }]}>Skip</ThemedText>
-            </Pressable>
           )}
           <Pressable
             onPress={handleDone}
@@ -564,14 +480,6 @@ function createStyles(sizeClass: SizeClass) {
       fontSize: scaleBySizeClass(20, sizeClass),
       fontFamily: Fonts.extraBold,
     },
-    headerOutcome: {
-      fontSize: scaleBySizeClass(14, sizeClass),
-      fontFamily: Fonts.bold,
-    },
-    headerDuration: {
-      fontSize: scaleBySizeClass(14, sizeClass),
-      fontFamily: Fonts.semiBold,
-    },
     infoRow: {
       flexDirection: 'row',
       alignItems: 'center',
@@ -599,14 +507,6 @@ function createStyles(sizeClass: SizeClass) {
       borderWidth: 1,
       alignItems: 'center',
       justifyContent: 'center',
-    },
-    skipTextBtn: {
-      height: 36,
-      justifyContent: 'center',
-    },
-    skipText: {
-      fontSize: scaleBySizeClass(14, sizeClass),
-      fontFamily: Fonts.semiBold,
     },
     ratioInline: {
       flexDirection: 'row',

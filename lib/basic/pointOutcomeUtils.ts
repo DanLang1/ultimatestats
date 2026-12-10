@@ -14,13 +14,13 @@ export function getPointOutcome(
   if (weStartedOnOffense) {
     if (weScored) {
       return turnoverCount === 0
-        ? { label: 'CLEAN HOLD', isPositive: true }
-        : { label: 'DIRTY HOLD', isPositive: true };
+        ? { label: 'Clean hold', isPositive: true }
+        : { label: 'Dirty hold', isPositive: true };
     }
-    return { label: 'BROKEN', isPositive: false };
+    return { label: 'Broken', isPositive: false };
   }
   if (weScored) {
-    return { label: 'BREAK', isPositive: true };
+    return { label: 'Break', isPositive: true };
   }
-  return { label: 'OPP HOLD', isPositive: false };
+  return { label: 'Opp hold', isPositive: false };
 }

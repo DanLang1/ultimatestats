@@ -8,13 +8,8 @@
 `app/(main)/line-editor.tsx` previously triggered an Android native `addViewAt` crash when confirming
 a line caused a route dismissal and a substantial live-store/render update in the same frame.
 
-The current workaround:
-
-1. Dismisses deterministically to `/scoreboard`.
-2. Defers the line-state update with `requestIdleCallback`.
-
-Keep that ordering unless the crash is re-tested and shown to be resolved on supported Android
-versions.
+The workaround deferred the line-state update with `requestIdleCallback` after dismissing. It was
+removed once confirming a line stopped starting the point, and re-tested on Android without a crash.
 
 ## Do Not Generalize It
 

@@ -5,12 +5,13 @@ import { useGameStore } from '@/store/basic/gameStore';
 
 /**
  * Ends the basic game in progress: saves it when stats are tracked, then marks it finished and runs
- * `onFinished`. A game that cannot be saved stays in progress, and an alert offers to try again.
+ * `onFinished`. A game that cannot be saved stays in progress, and an alert offers to try again
+ * (through `onRetry` when the caller tracks its own attempts). Resolves to whether it finished.
  */
 export function useFinishBasicGame() {
   const { showAlert } = useAlert();
 
-  const finishGame = async (onFinished?: () => void): Promise<void> => {
+  const finishGame = async (onFinished?: () => void, onRetry?: () => void): Promise<boolean> => {
     const { statTrackingEnabled, saveCurrentGame, setCurrentGameStatus, setPostGameFlowPending } =
       useGameStore.getState();
 
@@ -23,16 +24,17 @@ export function useFinishBasicGame() {
         message: 'Could not save the game. Please try again.',
         buttons: [
           { text: 'Cancel', style: 'cancel' },
-          { text: 'Try Again', onPress: () => void finishGame(onFinished) },
+          { text: 'Try Again', onPress: onRetry ?? (() => void finishGame(onFinished)) },
         ],
       });
-      return;
+      return false;
     }
 
     setCurrentGameStatus('finished');
     setPostGameFlowPending(true);
     finishActiveGameSession();
     onFinished?.();
+    return true;
   };
 
   return finishGame;

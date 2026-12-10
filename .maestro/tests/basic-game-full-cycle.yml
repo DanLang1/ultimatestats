@@ -33,6 +33,13 @@ tags:
     enabled: false
 - tapOn: 'Zoboomafoo'
 - tapOn: '.*Start Game'
+# Stat-tracking games wait between points until Start point.
+- extendedWaitUntil:
+    visible:
+      id: 'between-points-start'
+    timeout: 5000
+- tapOn:
+    id: 'between-points-start'
 - extendedWaitUntil:
     visible: 'Score for Zoboomafoo'
     timeout: 5000
@@ -58,6 +65,8 @@ tags:
 
 # Point 2: Team 2 receives. Kelly blocks, Mike throws it away, Team 2 scores.
 # The action bar swaps between defensive and offensive turnover buttons with possession.
+- tapOn:
+    id: 'between-points-start'
 - tapOn: '.*BLOCK'
 - extendedWaitUntil:
     visible: 'Who made the block?'
@@ -100,6 +109,8 @@ tags:
     text: '1'
 
 # Point 3: Molly scores from Rachel to win 2-1.
+- tapOn:
+    id: 'between-points-start'
 - tapOn: 'Score for Zoboomafoo'
 - extendedWaitUntil:
     visible: 'Who scored?'
@@ -153,12 +164,13 @@ tags:
 - extendedWaitUntil:
     visible: 'GAME TIMELINE'
     timeout: 5000
-- assertVisible: 'GOAL, Joe'
-- assertVisible: 'ASSIST, Jon'
-- assertVisible: 'BLOCK, Kelly'
-- assertVisible: 'THROWAWAY, Mike'
-- assertVisible: 'GOAL, Molly'
-- assertVisible: 'ASSIST, Rachel'
+# Timed points add each event's elapsed time to its label.
+- assertVisible: 'GOAL, Joe, .*'
+- assertVisible: 'ASSIST, Jon, .*'
+- assertVisible: 'BLOCK, Kelly, .*'
+- assertVisible: 'THROWAWAY, Mike, .*'
+- assertVisible: 'GOAL, Molly, .*'
+- assertVisible: 'ASSIST, Rachel, .*'
 - assertVisible: '1 – 1'
 - assertVisible: '2 – 1'
 

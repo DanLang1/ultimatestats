@@ -91,7 +91,7 @@ export interface LiveGameSlice {
   statTrackingEnabled: boolean;
   events: GameEvent[];
   pendingStatEntry: { team: TeamSide; pointNumber: number } | null;
-  pointTimerEnabled: boolean; // Optional: show "Start Point" button for accurate timing
+  pointTimerEnabled: boolean; // Shows the live point timer; stat-tracking points are timed either way
   currentPointStartTime: number | null; // Working timestamp for current point
   pointStartTimestamps: Record<number, number>; // Finalized timestamps for completed points
   pointTimerPausedElapsed: number | null; // Elapsed ms when paused (null = running)
@@ -105,7 +105,11 @@ export interface LiveGameSlice {
 
   currentLine: string[]; // numPlayers playerIds on field now
   pointLines: PointLineRecord[];
-  lineConfirmedForNextPoint: boolean;
+  /**
+   * The line editor was closed without a line for `currentPoint`. A confirmed line is a
+   * `pointLines` record instead.
+   */
+  lineSkippedForNextPoint: boolean;
 
   /**
    * Leaves pre-game: copies the pre-game settings (opponent name and format) into the live game
@@ -165,7 +169,7 @@ export interface LiveGameSlice {
     subType?: 'injury' | 'replacement',
   ) => void;
   replacePointLine: (pointNumber: number, playerIds: string[]) => Promise<boolean>;
-  setLineConfirmedForNextPoint: (confirmed: boolean) => void;
+  setLineSkippedForNextPoint: (skipped: boolean) => void;
 }
 
 export interface GameState extends SavedGamesSlice, LiveGameSlice {}

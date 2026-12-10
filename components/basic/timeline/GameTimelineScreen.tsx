@@ -44,7 +44,6 @@ export default function GameTimelineScreen({ routeScope }: GameTimelineScreenPro
     currentPointStartTime,
     currentPoint,
     currentGameId,
-    pointTimerEnabled,
     pointLines: currentPointLines,
   } = useGameStore();
   const savedGame = useSavedBasicGame(savedGameId);
@@ -82,7 +81,7 @@ export default function GameTimelineScreen({ routeScope }: GameTimelineScreenPro
         autoHalftimeEnabled,
         roster: currentTeam.roster,
         pointStartTimestamps,
-        timingEnabled: pointTimerEnabled,
+        timingEnabled: events.some((event) => event.elapsedMs !== undefined),
         pointLines: currentPointLines,
       };
 

@@ -8,7 +8,6 @@ import EditPlayerModal from '@/app/(modals)/edit-player-modal';
 import EditPointLineModal from '@/app/(modals)/edit-point-line-modal';
 import GameSelectorModal from '@/app/(modals)/game-selector-modal';
 import HalftimeModal from '@/app/(modals)/halftime-modal';
-import PointSummaryModal from '@/app/(modals)/point-summary-modal';
 import TeamManagementModal from '@/app/(modals)/team-management-modal';
 import TimeoutModal from '@/app/(modals)/timeout-modal';
 import { useGameStore } from '@/store/basic/gameStore';
@@ -322,32 +321,6 @@ describe('modal routes', () => {
     expect(screen.getByText('END TIMEOUT')).toBeVisible();
   });
 
-  it('renders a completed-point summary derived from real events', async () => {
-    arrangeBasicGame({ statTrackingEnabled: true });
-    useGameStore.setState({
-      pointTimerEnabled: true,
-      team1Score: 1,
-      currentPoint: 2,
-      pointStartTimestamps: { 1: Date.now() - 30_000 },
-      events: [
-        {
-          type: 'goal',
-          team: 'team1',
-          goalPlayerId: 'player-alex',
-          assistPlayerId: 'player-blair',
-          pointNumber: 1,
-          elapsedMs: 30_000,
-        },
-      ],
-    });
-
-    await renderScreen(<PointSummaryModal />);
-
-    expect(screen.getByText('Point 1 Complete')).toBeVisible();
-    expect(screen.getByText('CLEAN HOLD')).toBeVisible();
-    expect(screen.getByText('START TIMER')).toBeVisible();
-  });
-
   it('renders team management from the real saved-team collection', async () => {
     arrangeCurrentTeam(testTeam);
 
@@ -380,7 +353,7 @@ describe('modal routes', () => {
       arrangeOtherTeams([otherTeam]);
       useGameStore.setState({
         currentLine: ['old-player'],
-        lineConfirmedForNextPoint: true,
+        lineSkippedForNextPoint: true,
       });
       await renderScreen(<TeamManagementModal />);
       expect(screen.queryByTestId('team-delete-other-team')).not.toBeOnTheScreen();
@@ -388,7 +361,7 @@ describe('modal routes', () => {
       expect(getCurrentTeam()).toEqual(otherTeam);
       expect(useTeamStore.getState().teams).toContainEqual(testTeam);
       expect(useGameStore.getState().currentLine).toEqual([]);
-      expect(useGameStore.getState().lineConfirmedForNextPoint).toBe(false);
+      expect(useGameStore.getState().lineSkippedForNextPoint).toBe(false);
       expect(router.back).toHaveBeenCalled();
     },
   );
@@ -600,16 +573,11 @@ describe('continuing game breaks', () => {
     arrangeBasicGame({ statTrackingEnabled: true });
   });
 
-  it.each([
-    [true, false, '/line-editor'],
-    [true, true, '/scoreboard'],
-    [false, false, '/scoreboard'],
-  ] as const)(
-    'continues halftime with line calling %s and confirmation %s',
-    async (lineCallingEnabled, lineConfirmedForNextPoint, destination) => {
+  it.each([true, false])(
+    'continues halftime to the between-points page with line calling %s',
+    async (lineCallingEnabled) => {
       useSettingsStore.setState({ lineCallingEnabled });
       useGameStore.setState({
-        lineConfirmedForNextPoint,
         isHalftimeBreak: true,
         halftimeEndTime: null,
         startingPossession: 'team2',
@@ -623,12 +591,12 @@ describe('continuing game breaks', () => {
       }
       await user.press(screen.getByText('CONTINUE'));
       expect(useGameStore.getState().isHalftimeBreak).toBe(false);
-      if (destination === '/line-editor') expect(router.replace).toHaveBeenCalledWith(destination);
-      else expect(router.dismissTo).toHaveBeenCalledWith(destination);
+      expect(router.dismissTo).toHaveBeenCalledWith('/scoreboard');
+      expect(router.replace).not.toHaveBeenCalled();
     },
   );
 
-  it('shows halftime impact and continues with the next line from the stats layout', async () => {
+  it('shows halftime impact and sets the next line from the stats layout', async () => {
     useSettingsStore.setState({ lineCallingEnabled: true });
     useGameStore.setState({
       isHalftimeBreak: true,
@@ -658,9 +626,6 @@ describe('continuing game breaks', () => {
     expect(screen.getByText('-1')).toBeVisible();
     await user.press(screen.getByText('SET LINE'));
     expect(router.push).toHaveBeenCalledWith('/line-editor');
-    await user.press(screen.getByText('CONTINUE'));
-    expect(useGameStore.getState().isHalftimeBreak).toBe(false);
-    expect(router.replace).toHaveBeenCalledWith('/line-editor');
   });
 
   it('ends an opponent timeout and resumes the paused point timer', async () => {

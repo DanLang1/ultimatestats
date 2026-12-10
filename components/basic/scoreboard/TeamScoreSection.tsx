@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { TimeoutDots, TimeoutIndicator } from '@/components/basic/scoreboard/TimeoutDots';
 import ScoreDisplay from '@/components/ScoreDisplay';
 import TeamText from '@/components/TeamText';
 import { ThemedView } from '@/components/ThemedView';
@@ -11,35 +12,29 @@ interface TeamScoreSectionProps {
   score: number;
   scoreTestID: string;
   onIncrement: () => void;
+  /** No point is in play, so a tap on the half scores nothing. */
+  isScoringDisabled?: boolean;
   textColor: string;
   backgroundColor: string;
   isCompactVertical?: boolean;
   contentInsetTop?: number;
   contentInsetBottom?: number;
 
-  timeouts?: { active: boolean; isFloater: boolean }[];
+  timeouts?: TimeoutIndicator[];
   onTimeoutUse?: (index: number) => void;
 
   // Possession tracking (optional - only when stat tracking is enabled)
   hasPossession?: boolean;
 }
 
-const EMPTY_TIMEOUTS: { active: boolean; isFloater: boolean }[] = [];
-const TIMEOUT_HIT_SLOP = {
-  top: 16,
-  bottom: 16,
-  left: 12,
-  right: 12,
-} as const;
-
-// The floater diamond was 14pt beside 20pt dots on phones.
-const FLOATER_SIZE_RATIO = 0.7;
+const EMPTY_TIMEOUTS: TimeoutIndicator[] = [];
 
 export default function TeamScoreSection({
   teamName,
   score,
   scoreTestID,
   onIncrement,
+  isScoringDisabled = false,
   textColor,
   backgroundColor,
   isCompactVertical = false,
@@ -52,6 +47,8 @@ export default function TeamScoreSection({
   const { triggerScoreHaptic } = useHaptics();
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass, isCompactVertical);
+  const timeoutSize = getTimeoutSize(sizeClass, isCompactVertical);
+  const timeoutGap = isCompactVertical ? 12 : 15;
 
   // If possession tracking is enabled (hasPossession is defined):
   //   - If this team HAS possession: tap = score (they scored)
@@ -72,6 +69,7 @@ export default function TeamScoreSection({
       <Pressable
         accessibilityLabel={`Score for ${teamName}`}
         accessibilityRole="button"
+        disabled={isScoringDisabled}
         onPress={handleTap}
         style={styles.scoreTapArea}
       />
@@ -85,25 +83,14 @@ export default function TeamScoreSection({
             paddingBottom: contentInsetBottom,
           },
         ]}>
-        <View style={styles.timeoutContainer}>
-          {timeouts.map((timeout, index) => (
-            <Pressable
-              key={index}
-              accessibilityLabel={`Use timeout ${index + 1} for ${teamName}`}
-              accessibilityRole="button"
-              hitSlop={TIMEOUT_HIT_SLOP}
-              onPress={() => onTimeoutUse?.(index)}
-              style={[
-                styles.timeoutIndicator,
-                timeout.isFloater && styles.floaterIndicator,
-                {
-                  backgroundColor: timeout.active ? textColor : 'transparent',
-                  borderColor: textColor,
-                },
-              ]}
-            />
-          ))}
-        </View>
+        <TimeoutDots
+          timeouts={timeouts}
+          teamName={teamName}
+          color={textColor}
+          size={timeoutSize}
+          gap={timeoutGap}
+          onTimeoutUse={onTimeoutUse}
+        />
 
         <View pointerEvents="none">
           <TeamText
@@ -126,15 +113,15 @@ export default function TeamScoreSection({
   );
 }
 
+function getTimeoutSize(sizeClass: SizeClass, isCompactVertical: boolean) {
+  const timeoutSize = getSizeClassValue({ small: 20, medium: 22, large: 24 }, sizeClass);
+  return isCompactVertical ? Math.max(16, Math.round(timeoutSize * 0.8)) : timeoutSize;
+}
+
 function createStyles(sizeClass: SizeClass, isCompactVertical: boolean) {
   // Tablets get a deliberately larger jump than the size-class scale gives.
   const gap = getSizeClassValue({ small: 6, medium: 10, large: 12 }, sizeClass);
   const effectiveGap = isCompactVertical ? Math.max(4, Math.round(gap * 0.75)) : gap;
-  const timeoutGap = isCompactVertical ? 12 : 15;
-  const timeoutSize = getSizeClassValue({ small: 20, medium: 22, large: 24 }, sizeClass);
-  const effectiveTimeoutSize = isCompactVertical
-    ? Math.max(16, Math.round(timeoutSize * 0.8))
-    : timeoutSize;
 
   return StyleSheet.create({
     container: {
@@ -149,24 +136,6 @@ function createStyles(sizeClass: SizeClass, isCompactVertical: boolean) {
       justifyContent: 'center',
       alignItems: 'center',
       gap: effectiveGap,
-    },
-    timeoutContainer: {
-      flexDirection: 'row',
-      gap: timeoutGap,
-      alignItems: 'center',
-    },
-    timeoutIndicator: {
-      width: effectiveTimeoutSize,
-      height: effectiveTimeoutSize,
-      borderRadius: effectiveTimeoutSize / 2,
-      borderWidth: 2,
-    },
-    // A rotated square; sized from the dot so it keeps the same proportion on tablets.
-    floaterIndicator: {
-      width: Math.round(effectiveTimeoutSize * FLOATER_SIZE_RATIO),
-      height: Math.round(effectiveTimeoutSize * FLOATER_SIZE_RATIO),
-      borderRadius: 0,
-      transform: [{ rotate: '45deg' }],
     },
   });
 }

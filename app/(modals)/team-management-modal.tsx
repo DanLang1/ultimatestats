@@ -47,7 +47,7 @@ export default function TeamManagementModal() {
     try {
       if (isPregame) {
         useGameStore.getState().setCurrentLine([]);
-        useGameStore.getState().setLineConfirmedForNextPoint(false);
+        useGameStore.getState().setLineSkippedForNextPoint(false);
       }
       await switchTeam(teamId);
       handleDismiss();

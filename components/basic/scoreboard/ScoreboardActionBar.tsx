@@ -29,19 +29,12 @@ export type ActionBarAction =
 interface ScoreboardActionBarProps {
   possession: 'team1' | 'team2' | null;
   onAction: (action: ActionBarAction) => void;
-  showStartPoint?: boolean;
-  onStartPoint?: () => void;
 }
 
 const BAR_WIDTH_INITIAL = 280;
 const BAR_HEIGHT_INITIAL = 56;
 
-export function ScoreboardActionBar({
-  possession,
-  onAction,
-  showStartPoint,
-  onStartPoint,
-}: ScoreboardActionBarProps) {
+export function ScoreboardActionBar({ possession, onAction }: ScoreboardActionBarProps) {
   const { palette } = useTheme();
   const { width: screenWidth, height: screenHeight, sizeClass } = useLayout();
   const metrics = getActionBarMetrics(sizeClass);
@@ -59,7 +52,6 @@ export function ScoreboardActionBar({
   } = useUIStore();
 
   const {
-    pointTimerEnabled,
     statTrackingEnabled,
     pointTimerPausedElapsed,
     currentGameStatus,
@@ -70,10 +62,7 @@ export function ScoreboardActionBar({
   const { formattedTime, isRunning, isOvertime, toggleTimer, handleContinue } = useTimeoutTimer();
 
   const showResumePoint =
-    pointTimerEnabled &&
-    statTrackingEnabled &&
-    pointTimerPausedElapsed !== null &&
-    currentGameStatus !== 'finished';
+    statTrackingEnabled && pointTimerPausedElapsed !== null && currentGameStatus !== 'finished';
 
   const isVertical = actionBarOrientation === 'vertical';
   const isMyTeam = possession === 'team1';
@@ -272,19 +261,6 @@ export function ScoreboardActionBar({
           {formattedTime}
         </ThemedText>
       </View>
-    );
-  } else if (showStartPoint && onStartPoint) {
-    barContent = (
-      <Pressable
-        style={({ pressed }) => [styles.startPointButton, pressed && styles.buttonPressed]}
-        onPress={onStartPoint}>
-        <MaterialCommunityIcons name="timer-outline" size={startIconSize} color={palette.accent} />
-        {!isVertical && (
-          <ThemedText style={[styles.startPointText, { color: palette.accent }]}>
-            START POINT
-          </ThemedText>
-        )}
-      </Pressable>
     );
   } else if (showResumePoint || (pendingTimeoutModal && !isRunning)) {
     barContent = (

@@ -54,7 +54,6 @@ export default function HalftimeModal() {
 
   const hasStats = statTrackingEnabled && events.length > 0;
 
-  const lineConfirmedForNextPoint = useGameStore((state) => state.lineConfirmedForNextPoint);
   const lineCallingEnabled = useSettingsStore((state) => state.lineCallingEnabled);
 
   if (!isHalftimeBreak) {
@@ -70,13 +69,10 @@ export default function HalftimeModal() {
     timerValueColor = palette.textInverse;
   }
 
+  // The scoreboard's between-points page starts the second half, opening line calling if needed.
   const onContinue = () => {
     handleContinue();
-    if (lineConfirmedForNextPoint || !lineCallingEnabled) {
-      router.dismissTo('/scoreboard');
-    } else {
-      router.replace('/line-editor');
-    }
+    router.dismissTo('/scoreboard');
   };
 
   return (

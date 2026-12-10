@@ -37,7 +37,7 @@
       "timeoutTimeLeft": 70,
       "currentLine": [],
       "pointLines": [],
-      "lineConfirmedForNextPoint": false
+      "lineSkippedForNextPoint": false
     },
     "version": 0
   }

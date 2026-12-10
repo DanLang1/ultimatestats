@@ -17,6 +17,7 @@ beforeEach(async () => {
   resetMockRouter();
   await AsyncStorage.clear();
   arrangeBasicGame({ statTrackingEnabled: true });
+  useGameStore.setState({ currentPointStartTime: Date.now() });
   setMockPathname('/scoreboard');
 });
 

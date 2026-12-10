@@ -4,7 +4,6 @@ import { router } from 'expo-router';
 
 import LineEditorScreen from '@/app/(main)/line-editor';
 import LinePresetEditor from '@/app/(main)/line-preset-editor';
-import type { GameEvent } from '@/lib/storage/types';
 import { useGameStore } from '@/store/basic/gameStore';
 import { useLinePresetsStore } from '@/store/linePresetsStore';
 import { useSettingsStore } from '@/store/settingsStore';
@@ -19,32 +18,6 @@ beforeEach(async () => {
   resetMockRouter();
   await AsyncStorage.clear();
   arrangeBasicGame({ statTrackingEnabled: true });
-});
-
-it('summarizes the last completed point with its outcome, turnovers, and duration', async () => {
-  const events: GameEvent[] = [
-    {
-      type: 'turnover',
-      team: 'team1',
-      subtype: 'throwaway',
-      playerId: 'player-alex',
-      pointNumber: 1,
-    },
-    { type: 'turnover', team: 'team2', subtype: 'throwaway', playerId: null, pointNumber: 1 },
-    {
-      type: 'goal',
-      team: 'team1',
-      goalPlayerId: null,
-      assistPlayerId: null,
-      pointNumber: 1,
-      elapsedMs: 70000,
-    },
-  ];
-  useGameStore.setState({ events, startingPossession: 'team1', currentPoint: 2 });
-  await renderScreen(<LineEditorScreen />);
-  expect(screen.getByText('Point 1')).toBeVisible();
-  expect(screen.getByText(/DIRTY HOLD/)).toBeVisible();
-  expect(screen.getByText(/1m 10s/)).toBeVisible();
 });
 
 it.each([false, true])(

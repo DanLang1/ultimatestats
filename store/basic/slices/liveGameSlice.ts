@@ -88,7 +88,7 @@ export const createLiveGameSlice: GameSliceCreator<LiveGameSlice> = (set, get) =
   statTrackingEnabled: false,
   events: [],
   pendingStatEntry: null,
-  pointTimerEnabled: false, // Optional: show "Start Point" button for accurate timing
+  pointTimerEnabled: false, // Shows the live point timer; stat-tracking points are timed either way
   currentPointStartTime: null, // Working timestamp for current point
   pointStartTimestamps: {}, // Finalized timestamps for completed points
   pointTimerPausedElapsed: null, // Elapsed ms when paused (null = running)
@@ -102,7 +102,7 @@ export const createLiveGameSlice: GameSliceCreator<LiveGameSlice> = (set, get) =
 
   currentLine: [],
   pointLines: [],
-  lineConfirmedForNextPoint: false,
+  lineSkippedForNextPoint: false,
 
   startGame: () => {
     const format = useSettingsStore.getState();
@@ -196,6 +196,10 @@ export const createLiveGameSlice: GameSliceCreator<LiveGameSlice> = (set, get) =
         gameTo: state.gameTo,
         gameClockSecondsLeft,
       });
+      // Read the point's timing before the halftime transition clears it.
+      const pointStartTime = state.currentPointStartTime;
+      const goalElapsedMs = getPointElapsedMs(state);
+
       if (isHalftimeGoal && !gameWon) {
         applyHalftimeTransition(state);
       } else if (gameWon) {
@@ -215,6 +219,7 @@ export const createLiveGameSlice: GameSliceCreator<LiveGameSlice> = (set, get) =
       };
 
       state.currentPoint++;
+      state.lineSkippedForNextPoint = false;
 
       if (!state.statTrackingEnabled) {
         state.events.push(goalEvent);
@@ -227,12 +232,12 @@ export const createLiveGameSlice: GameSliceCreator<LiveGameSlice> = (set, get) =
       }
 
       // Save point start timestamp to the record (currentPoint was already incremented)
-      if (state.currentPointStartTime !== null) {
-        state.pointStartTimestamps[state.currentPoint - 1] = state.currentPointStartTime;
+      if (pointStartTime !== null) {
+        state.pointStartTimestamps[state.currentPoint - 1] = pointStartTime;
       }
       // Push goal event immediately (with null players for now)
       // This ensures score and events stay in sync even if stat entry is dismissed
-      state.events.push({ ...goalEvent, elapsedMs: getPointElapsedMs(state) });
+      state.events.push({ ...goalEvent, elapsedMs: goalElapsedMs });
       state.currentPointStartTime = null;
       state.pointTimerPausedElapsed = null;
 
@@ -554,7 +559,9 @@ export const createLiveGameSlice: GameSliceCreator<LiveGameSlice> = (set, get) =
       const timestamp = Date.now();
       const lastRecord = state.pointLines.findLast((r) => r.pointNumber === pointNumber);
 
-      if (isSubstitution && subType === 'replacement') {
+      // A point has one starting line: setting it again replaces it, as a replacement sub does.
+      const replacesPointRecords = !isSubstitution || subType === 'replacement';
+      if (replacesPointRecords) {
         state.pointLines = replacePointLineRecords(
           state.pointLines,
           pointNumber,
@@ -582,7 +589,7 @@ export const createLiveGameSlice: GameSliceCreator<LiveGameSlice> = (set, get) =
           ? lastRecord.playerIds.filter((id) => !state.currentLine.includes(id))
           : undefined;
 
-      // Injury sub or initial line: append a new record
+      // Injury sub, or the first line of a point set mid-point: append a new record
       state.pointLines.push({
         pointNumber,
         playerIds: [...state.currentLine],
@@ -654,8 +661,8 @@ export const createLiveGameSlice: GameSliceCreator<LiveGameSlice> = (set, get) =
     return result;
   },
 
-  setLineConfirmedForNextPoint: (confirmed: boolean) =>
+  setLineSkippedForNextPoint: (skipped: boolean) =>
     set((state: GameState) => {
-      state.lineConfirmedForNextPoint = confirmed;
+      state.lineSkippedForNextPoint = skipped;
     }),
 });

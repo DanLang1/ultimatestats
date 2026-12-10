@@ -66,7 +66,7 @@ export function resetGameState(state: GameState, format: BasicGameFormatSettings
   state.pointTimerPausedElapsed = null;
   state.currentLine = [];
   state.pointLines = [];
-  state.lineConfirmedForNextPoint = false;
+  state.lineSkippedForNextPoint = false;
 }
 
 /** Elapsed ms of the current point, or undefined when the point timer has not started. */
@@ -102,7 +102,7 @@ export function revertLastGoal(state: GameState, goal: GoalEvent) {
   // currentPoint is now the in-progress point, so its records stay
   state.pointLines = state.pointLines.filter((record) => record.pointNumber <= state.currentPoint);
   state.currentLine = getLatestLineForPoint(state.pointLines, state.currentPoint);
-  state.lineConfirmedForNextPoint = false;
+  state.lineSkippedForNextPoint = false;
   state.events.pop();
 }
 

@@ -42,7 +42,7 @@ export interface GameOverState {
  * - Hardcap (clock at 0): game ends if one team is ahead (universe point rule)
  */
 export function checkGameOver(state: GameOverState): boolean {
-  const { team1Score, team2Score, gameTo, gameClockSecondsLeft } = state;
+  const { team1Score, team2Score, gameClockSecondsLeft } = state;
 
   const isHardcap = gameClockSecondsLeft === 0;
   const notTied = team1Score !== team2Score;
@@ -51,11 +51,17 @@ export function checkGameOver(state: GameOverState): boolean {
     return true;
   }
 
-  const team1ReachedTarget = team1Score >= gameTo;
-  const team2ReachedTarget = team2Score >= gameTo;
-  const reachedGameTo = (team1ReachedTarget || team2ReachedTarget) && notTied;
+  return hasReachedGameTo(state);
+}
 
-  return reachedGameTo;
+/** One team has reached `gameTo` and is ahead, whatever the game clock says. */
+export function hasReachedGameTo({
+  team1Score,
+  team2Score,
+  gameTo,
+}: Pick<GameOverState, 'team1Score' | 'team2Score' | 'gameTo'>): boolean {
+  const notTied = team1Score !== team2Score;
+  return (team1Score >= gameTo || team2Score >= gameTo) && notTied;
 }
 
 /**

@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 import { immer } from 'zustand/middleware/immer';
 
+import { hasReachedGameTo } from '@/lib/basic/gameUtils';
 import { reportHydrationError } from '@/lib/sentry';
 import type { SavedGame } from '@/lib/storage/types';
 import { isRecord } from '@/lib/utils';
@@ -121,7 +122,7 @@ export const useGameStore = create<GameState>()(
             timeoutTimeLeft: state.timeoutTimeLeft,
             currentLine: state.currentLine,
             pointLines: state.pointLines,
-            lineConfirmedForNextPoint: state.lineConfirmedForNextPoint,
+            lineSkippedForNextPoint: state.lineSkippedForNextPoint,
             ...(hasAsyncStorageSavedGames ? { savedGames: state.asyncStorageSavedGames } : {}),
             ...legacyTeamColors,
           };
@@ -130,3 +131,31 @@ export const useGameStore = create<GameState>()(
     ),
   ),
 );
+
+/**
+ * A stat-tracking game has no point in play from each goal until Start point. Score-only games
+ * never do; their score buttons stay live between points.
+ */
+function hasNoPointInPlay(state: GameState): boolean {
+  return (
+    state.statTrackingEnabled &&
+    state.currentGameStatus === 'inProgress' &&
+    !state.isHalftimeBreak &&
+    state.currentPointStartTime === null &&
+    state.pendingStatEntry === null
+  );
+}
+
+/** Between points with the score short of the game total, so the next point can start. */
+export function selectIsBetweenPoints(state: GameState): boolean {
+  return hasNoPointInPlay(state) && !hasReachedGameTo(state);
+}
+
+/**
+ * Between points with the game total reached. It stays true until the finish flow marks the game
+ * finished, including after a failed save. The hard cap never decides a game between points: the
+ * next point is still played, and its goal ends the game.
+ */
+export function selectIsDecidedBetweenPoints(state: GameState): boolean {
+  return hasNoPointInPlay(state) && hasReachedGameTo(state);
+}
