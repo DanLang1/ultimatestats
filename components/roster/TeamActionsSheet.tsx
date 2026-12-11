@@ -53,7 +53,7 @@ export function TeamActionsSheet({
   };
 
   return (
-    <BottomSheet onDismiss={onDismiss} sheetStyle={{ backgroundColor: palette.secondary }}>
+    <BottomSheet onDismiss={onDismiss} sheetStyle={{ backgroundColor: palette.elevatedBg }}>
       <View style={styles.sheet}>
         <BottomSheetActionRow
           testID="team-actions-toggle-view"

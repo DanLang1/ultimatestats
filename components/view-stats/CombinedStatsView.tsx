@@ -124,9 +124,7 @@ export default function CombinedStatsView({
     mainContent = (
       <View style={styles.statusState}>
         <ActivityIndicator color={palette.accent} />
-        <ThemedText style={[styles.statusTitle, { color: palette.textInverse }]}>
-          Loading combined stats
-        </ThemedText>
+        <ThemedText style={styles.statusTitle}>Loading combined stats</ThemedText>
       </View>
     );
   } else if (state.status === 'unavailable' || state.status === 'notFound') {
@@ -139,9 +137,7 @@ export default function CombinedStatsView({
           size={scaleBySizeClass(28, sizeClass)}
           color={palette.accent}
         />
-        <ThemedText style={[styles.statusTitle, { color: palette.textInverse }]}>
-          Combined stats unavailable
-        </ThemedText>
+        <ThemedText style={styles.statusTitle}>Combined stats unavailable</ThemedText>
         <ThemedText style={[styles.statusText, { color: palette.textMuted }]}>{message}</ThemedText>
         <Pressable
           style={[styles.statusButton, { backgroundColor: palette.accent }]}
@@ -189,7 +185,7 @@ export default function CombinedStatsView({
   }
 
   return (
-    <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
       <ScreenHeader
         title="COMBINED STATS"
         onBack={() => router.back()}

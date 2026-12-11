@@ -1,6 +1,6 @@
 import { usePausableCountdown } from '@/hooks/basic/usePausableCountdown';
 import { MAX_TIMEOUT_SECONDS, MIN_TIMEOUT_SECONDS } from '@/lib/constants';
-import { useGameStore } from '@/store/basic/gameStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
 
 /** Timeout countdown, adjusted in seconds. Resumes the point timer when the timeout ends. */
 export function useTimeoutTimer() {
@@ -13,7 +13,7 @@ export function useTimeoutTimer() {
     pointTimerPausedElapsed,
     currentPointStartTime,
     togglePointTimerPause,
-  } = useGameStore();
+  } = useTrackedGameStore();
 
   const countdown = usePausableCountdown({
     endTime: timeoutEndTime,

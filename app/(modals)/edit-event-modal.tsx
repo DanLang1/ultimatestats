@@ -12,8 +12,8 @@ import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { TurnoverType } from '@/lib/basic/types';
 import { getAllPlayersByPoint } from '@/lib/lineUtils';
 import { getPlayerName } from '@/lib/playerUtils';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
 import { useCurrentTeam } from '@/store/teamStore';
 import { Fonts } from '@/theme/theme';
 
@@ -71,9 +71,8 @@ export default function EditEventModal() {
   }>();
 
   const currentTeam = useCurrentTeam();
-  const { events, pointLines, updateEvent, deleteEvent } = useGameStore();
-  const updateSavedGameEvent = useSavedBasicGamesStore((state) => state.updateSavedGameEvent);
-  const deleteSavedGameEvent = useSavedBasicGamesStore((state) => state.deleteSavedGameEvent);
+  const { events, pointLines, updateEvent, deleteEvent } = useTrackedGameStore();
+  const { updateSavedGameEvent, deleteSavedGameEvent } = useTrackedSavedBasicGamesStore();
 
   const isSavedGame = params.gameId && params.gameId !== 'current';
   const savedGame = useSavedBasicGame(isSavedGame ? params.gameId : null);
@@ -280,7 +279,7 @@ export default function EditEventModal() {
   return (
     <BottomSheet
       onDismiss={handleDismiss}
-      sheetStyle={[styles.sheet, { backgroundColor: palette.modalBg }]}>
+      sheetStyle={[styles.sheet, { backgroundColor: palette.background }]}>
       {confirmingDelete ? (
         <View style={styles.confirmContainer}>
           <MaterialCommunityIcons
@@ -288,10 +287,10 @@ export default function EditEventModal() {
             size={scaleBySizeClass(44, sizeClass)}
             color={palette.danger}
           />
-          <ThemedText style={[styles.confirmTitle, { color: palette.modalText }]}>
+          <ThemedText style={[styles.confirmTitle, { color: palette.text }]}>
             Delete Event?
           </ThemedText>
-          <ThemedText style={[styles.confirmMessage, { color: palette.modalTextMuted }]}>
+          <ThemedText style={[styles.confirmMessage, { color: palette.textMuted }]}>
             {deleteMessage}
           </ThemedText>
           <View style={styles.confirmButtons}>
@@ -307,7 +306,7 @@ export default function EditEventModal() {
                 },
               ]}
               onPress={() => setConfirmingDelete(false)}>
-              <ThemedText style={[styles.confirmButtonText, { color: palette.modalText }]}>
+              <ThemedText style={[styles.confirmButtonText, { color: palette.text }]}>
                 Cancel
               </ThemedText>
             </Pressable>
@@ -325,7 +324,7 @@ export default function EditEventModal() {
       ) : (
         <>
           <View style={[styles.header, { borderBottomColor: palette.overlay15 }]}>
-            <ThemedText style={[styles.headerTitle, { color: palette.modalText }]}>
+            <ThemedText style={[styles.headerTitle, { color: palette.text }]}>
               {headerTitle}
             </ThemedText>
             <View style={styles.headerActions}>
@@ -336,7 +335,7 @@ export default function EditEventModal() {
                     accessibilityRole="button"
                     accessibilityLabel="Delete event"
                     hitSlop={12}
-                    style={[styles.headerButton, { backgroundColor: palette.dangerOverlay15 }]}>
+                    style={[styles.headerButton, { backgroundColor: palette.dangerTintStrong }]}>
                     <MaterialCommunityIcons
                       name="trash-can-outline"
                       size={scaleBySizeClass(20, sizeClass)}
@@ -348,7 +347,7 @@ export default function EditEventModal() {
                     accessibilityRole="button"
                     accessibilityLabel="Save event changes"
                     hitSlop={12}
-                    style={[styles.headerButton, { backgroundColor: palette.accentOverlay30 }]}>
+                    style={[styles.headerButton, { backgroundColor: palette.accentTintBorder }]}>
                     <MaterialCommunityIcons
                       name="check"
                       size={scaleBySizeClass(20, sizeClass)}
@@ -363,7 +362,7 @@ export default function EditEventModal() {
                   accessibilityRole="button"
                   accessibilityLabel="Save event changes"
                   hitSlop={12}
-                  style={[styles.headerButton, { backgroundColor: palette.accentOverlay30 }]}>
+                  style={[styles.headerButton, { backgroundColor: palette.accentTintBorder }]}>
                   <MaterialCommunityIcons
                     name="check"
                     size={scaleBySizeClass(20, sizeClass)}
@@ -391,7 +390,7 @@ export default function EditEventModal() {
             nestedScrollEnabled>
             {isTurnover && (
               <View style={styles.section}>
-                <ThemedText style={[styles.sectionLabel, { color: palette.textSecondary }]}>
+                <ThemedText style={[styles.sectionLabel, { color: palette.textMuted }]}>
                   EVENT TYPE
                 </ThemedText>
                 <View style={styles.typeGrid}>
@@ -403,7 +402,7 @@ export default function EditEventModal() {
                         {
                           backgroundColor:
                             selectedSubtype === type.value
-                              ? palette.accentOverlay30
+                              ? palette.accentTintBorder
                               : palette.overlay10,
                           borderColor:
                             selectedSubtype === type.value ? palette.accent : 'transparent',
@@ -420,8 +419,7 @@ export default function EditEventModal() {
                         style={[
                           styles.typeChipText,
                           {
-                            color:
-                              selectedSubtype === type.value ? palette.accent : palette.modalText,
+                            color: selectedSubtype === type.value ? palette.accent : palette.text,
                           },
                         ]}>
                         {type.label}
@@ -439,7 +437,7 @@ export default function EditEventModal() {
               selectedSubtype !== 'opponentBlock' &&
               (!isFiftyFifty || fiftyFiftyStep === 1) && (
                 <View style={styles.section}>
-                  <ThemedText style={[styles.sectionLabel, { color: palette.textSecondary }]}>
+                  <ThemedText style={[styles.sectionLabel, { color: palette.textMuted }]}>
                     {playerSectionLabel}
                   </ThemedText>
                   <View style={styles.chipsContainer}>
@@ -476,7 +474,7 @@ export default function EditEventModal() {
                   style={[
                     styles.throwerBadge,
                     {
-                      backgroundColor: palette.accentOverlay30,
+                      backgroundColor: palette.accentTintBorder,
                       borderColor: palette.accent,
                     },
                   ]}>
@@ -505,7 +503,7 @@ export default function EditEventModal() {
                     style={[
                       styles.throwerBadge,
                       {
-                        backgroundColor: palette.successOverlay15,
+                        backgroundColor: palette.successTintStrong,
                         borderColor: palette.success,
                         marginTop: 10,
                       },
@@ -520,7 +518,7 @@ export default function EditEventModal() {
                 )}
 
                 <ThemedText
-                  style={[styles.sectionLabel, { color: palette.textSecondary, marginTop: 16 }]}>
+                  style={[styles.sectionLabel, { color: palette.textMuted, marginTop: 16 }]}>
                   STEP 2: RECEIVER (Who dropped it?)
                 </ThemedText>
                 <View style={styles.chipsContainer}>
@@ -543,7 +541,7 @@ export default function EditEventModal() {
 
             {isGoal && (
               <View style={styles.section}>
-                <ThemedText style={[styles.sectionLabel, { color: palette.textSecondary }]}>
+                <ThemedText style={[styles.sectionLabel, { color: palette.textMuted }]}>
                   {params.editField === 'scorer' ? 'GOAL SCORED BY' : 'ASSISTED BY'}
                 </ThemedText>
                 <View style={styles.chipsContainer}>

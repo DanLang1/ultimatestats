@@ -50,15 +50,13 @@ export const DevDebugModal = ({ visible, onClose, data }: DevDebugModalProps) =>
           style={[
             styles.panel,
             {
-              backgroundColor: palette.primary,
+              backgroundColor: palette.background,
               borderColor: palette.overlay20,
             },
           ]}>
           <View style={[styles.header, { borderBottomColor: palette.overlay10 }]}>
             <View>
-              <ThemedText style={[styles.title, { color: palette.textInverse }]}>
-                Debug Data
-              </ThemedText>
+              <ThemedText style={styles.title}>Debug Data</ThemedText>
               <ThemedText style={[styles.subtitle, { color: palette.textMuted }]}>
                 Selectable JSON for the current advanced game
               </ThemedText>
@@ -71,7 +69,7 @@ export const DevDebugModal = ({ visible, onClose, data }: DevDebugModalProps) =>
               <MaterialCommunityIcons
                 name="close"
                 size={scaleBySizeClass(22, sizeClass)}
-                color={palette.textInverse}
+                color={palette.text}
               />
             </Pressable>
           </View>
@@ -82,8 +80,8 @@ export const DevDebugModal = ({ visible, onClose, data }: DevDebugModalProps) =>
               style={[
                 styles.copyButton,
                 {
-                  backgroundColor: copied ? palette.successOverlay10 : palette.accentOverlay10,
-                  borderColor: copied ? palette.successOverlay15 : palette.accentOverlay30,
+                  backgroundColor: copied ? palette.successTint : palette.accentTint,
+                  borderColor: copied ? palette.successTintStrong : palette.accentTintBorder,
                 },
               ]}>
               <MaterialCommunityIcons
@@ -104,10 +102,7 @@ export const DevDebugModal = ({ visible, onClose, data }: DevDebugModalProps) =>
           <ScrollView
             style={[styles.scrollBox, { backgroundColor: palette.overlay05 }]}
             contentContainerStyle={styles.scrollContent}>
-            <ThemedText
-              testID="tracker-debug-json"
-              style={[styles.codeText, { color: palette.textInverse }]}
-              selectable>
+            <ThemedText testID="tracker-debug-json" style={styles.codeText} selectable>
               {debugText}
             </ThemedText>
           </ScrollView>

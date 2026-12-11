@@ -13,7 +13,7 @@ export default function HelpScreen() {
   const styles = createStyles(sizeClass);
 
   return (
-    <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <ScreenHeader

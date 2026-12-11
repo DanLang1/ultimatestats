@@ -6,9 +6,10 @@ import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/context/ThemeContext';
 import { getSizeClassValue, scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { normalizePlayerNumber } from '@/lib/advancedTracking/voiceNumberUtils';
+import { getContrastingTextColor } from '@/lib/colorUtils';
 import { MAX_PLAYER_NUMBER_LENGTH } from '@/lib/constants';
 import { MatchingType, Player, PlayerRole } from '@/lib/storage/types';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 import { Fonts } from '@/theme/theme';
 
 interface QuickEditPlayerRowProps {
@@ -40,7 +41,9 @@ export function QuickEditPlayerRow({
 }: QuickEditPlayerRowProps) {
   const { sizeClass } = useLayout();
   const { palette } = useTheme();
-  const { mmpColor, fmpColor } = useSettingsStore();
+  const { mmpColor, fmpColor } = useTrackedSettingsStore();
+  const fmpTextColor = getContrastingTextColor(fmpColor);
+  const mmpTextColor = getContrastingTextColor(mmpColor);
   const styles = createStyles(isLandscape, sizeClass);
   const metrics = createMetrics(sizeClass);
   const [draftNumber, setDraftNumber] = useState(player.number ?? '');
@@ -70,7 +73,7 @@ export function QuickEditPlayerRow({
           <ThemedText
             style={[
               styles.playerName,
-              { color: player.isActive ? palette.textInverse : palette.textMuted },
+              { color: player.isActive ? palette.text : palette.textMuted },
             ]}
             numberOfLines={1}>
             {player.name}
@@ -117,7 +120,7 @@ export function QuickEditPlayerRow({
               {
                 borderColor: palette.overlay20,
                 backgroundColor: palette.overlay08,
-                color: palette.textInverse,
+                color: palette.text,
               },
             ]}
             value={draftNumber}
@@ -150,7 +153,7 @@ export function QuickEditPlayerRow({
                 style={[
                   styles.pillText,
                   {
-                    color: player.matchingType === 'fmp' ? palette.textOnAccent : palette.textMuted,
+                    color: player.matchingType === 'fmp' ? fmpTextColor : palette.textMuted,
                   },
                 ]}>
                 FMP
@@ -171,7 +174,7 @@ export function QuickEditPlayerRow({
                 style={[
                   styles.pillText,
                   {
-                    color: player.matchingType === 'mmp' ? palette.textOnAccent : palette.textMuted,
+                    color: player.matchingType === 'mmp' ? mmpTextColor : palette.textMuted,
                   },
                 ]}>
                 MMP

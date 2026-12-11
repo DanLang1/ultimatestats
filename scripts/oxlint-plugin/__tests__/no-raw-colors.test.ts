@@ -3,8 +3,8 @@ import { createRuleTester } from './rule-tester.ts';
 
 createRuleTester().run('no-raw-colors', rule, {
   valid: [
-    `const styles = { backgroundColor: palette.surface };`,
-    `const styles = { color: palette.textPrimary };`,
+    `const styles = { backgroundColor: palette.background };`,
+    `const styles = { color: palette.text };`,
     `const styles = { borderColor: palette.border };`,
     `const styles = { backgroundColor: 'transparent' };`,
     `const styles = { borderColor: 'transparent' };`,

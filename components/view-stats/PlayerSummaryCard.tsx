@@ -28,7 +28,7 @@ export default function PlayerSummaryCard({
   const { palette } = useTheme();
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
-  let impactColor = palette.textInverse;
+  let impactColor = palette.text;
   if (plusMinus > 0) impactColor = palette.success;
   else if (plusMinus < 0) impactColor = palette.danger;
   return (

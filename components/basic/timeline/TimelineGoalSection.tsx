@@ -86,7 +86,7 @@ export default function TimelineGoalSection({
           style={[
             styles.eventRow,
             {
-              backgroundColor: palette.successOverlay15,
+              backgroundColor: palette.successTintStrong,
               borderColor: palette.success,
               borderWidth: 1,
             },
@@ -123,10 +123,7 @@ export default function TimelineGoalSection({
           ]}>
           <ThemedText style={[styles.eventLabel, { color: teamColor }]}>GOAL</ThemedText>
           <ThemedText
-            style={[
-              styles.eventPlayer,
-              { color: isTeam1 ? goalMatchingColor : palette.textInverse },
-            ]}
+            style={[styles.eventPlayer, { color: isTeam1 ? goalMatchingColor : palette.text }]}
             numberOfLines={1}>
             {isTeam1 ? goalName || 'Unknown' : team2Name}
           </ThemedText>

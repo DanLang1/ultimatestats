@@ -87,11 +87,9 @@ export function TrackerHelpSheet({
       <BottomSheet
         onDismiss={onClose}
         testID="tracker-help-sheet"
-        sheetStyle={[styles.sheet, { backgroundColor: palette.modalBg }]}>
+        sheetStyle={[styles.sheet, { backgroundColor: palette.background }]}>
         <View style={styles.header}>
-          <ThemedText
-            accessibilityRole="header"
-            style={[styles.title, { color: palette.modalText }]}>
+          <ThemedText accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
             What happened?
           </ThemedText>
           <Pressable
@@ -103,7 +101,7 @@ export function TrackerHelpSheet({
             <MaterialCommunityIcons
               name="close"
               size={scaleBySizeClass(24, sizeClass)}
-              color={palette.modalText}
+              color={palette.text}
             />
           </Pressable>
         </View>
@@ -114,14 +112,14 @@ export function TrackerHelpSheet({
                 <MaterialCommunityIcons
                   name={row.icon}
                   size={scaleBySizeClass(26, sizeClass)}
-                  color={palette.modalText}
+                  color={palette.text}
                   style={styles.rowIcon}
                 />
                 <View style={styles.rowText}>
-                  <ThemedText style={[styles.event, { color: palette.modalText }]}>
+                  <ThemedText style={[styles.event, { color: palette.text }]}>
                     {row.event}
                   </ThemedText>
-                  <ThemedText style={[styles.body, { color: palette.modalTextMuted }]}>
+                  <ThemedText style={[styles.body, { color: palette.textMuted }]}>
                     {row.instruction}
                   </ThemedText>
                 </View>
@@ -130,7 +128,7 @@ export function TrackerHelpSheet({
           </View>
 
           <View style={styles.referenceSection}>
-            <ThemedText style={[styles.sectionLabel, { color: palette.modalTextMuted }]}>
+            <ThemedText style={[styles.sectionLabel, { color: palette.textMuted }]}>
               RED ZONE
             </ThemedText>
             <View style={styles.row}>
@@ -138,7 +136,7 @@ export function TrackerHelpSheet({
                 <View style={[styles.redZoneDot, { backgroundColor: palette.danger }]} />
               </View>
               <View style={styles.rowText}>
-                <ThemedText style={[styles.body, { color: palette.modalTextMuted }]}>
+                <ThemedText style={[styles.body, { color: palette.textMuted }]}>
                   Tap RZ when either team is in their endzone set.
                 </ThemedText>
               </View>
@@ -147,7 +145,7 @@ export function TrackerHelpSheet({
 
           {onAdvancedTutorial && (
             <View style={styles.referenceSection}>
-              <ThemedText style={[styles.sectionLabel, { color: palette.modalTextMuted }]}>
+              <ThemedText style={[styles.sectionLabel, { color: palette.textMuted }]}>
                 PRACTICE
               </ThemedText>
               {tutorialRows.map((row) => (
@@ -160,15 +158,15 @@ export function TrackerHelpSheet({
                   <MaterialCommunityIcons
                     name={row.icon}
                     size={scaleBySizeClass(26, sizeClass)}
-                    color={palette.modalText}
+                    color={palette.text}
                   />
-                  <ThemedText style={[styles.event, styles.rowText, { color: palette.modalText }]}>
+                  <ThemedText style={[styles.event, styles.rowText, { color: palette.text }]}>
                     {row.label}
                   </ThemedText>
                   <MaterialCommunityIcons
                     name="chevron-right"
                     size={scaleBySizeClass(22, sizeClass)}
-                    color={palette.modalTextMuted}
+                    color={palette.textMuted}
                   />
                 </Pressable>
               ))}

@@ -33,7 +33,7 @@ export default function AboutScreen() {
   });
 
   return (
-    <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <ScreenHeader
@@ -54,9 +54,7 @@ export default function AboutScreen() {
               accessibilityLabel="U-Stat logo"
             />
             <View style={styles.appInfoText}>
-              <ThemedText style={[styles.appName, { color: palette.textInverse }]}>
-                U-Stat
-              </ThemedText>
+              <ThemedText style={styles.appName}>U-Stat</ThemedText>
               <ThemedText style={[styles.appVersion, { color: palette.textMuted }]}>
                 Version {currentVersion}
               </ThemedText>
@@ -112,9 +110,7 @@ export default function AboutScreen() {
             ]}>
             <DiscordIcon size={metrics.linkIconSize} color={palette.discordBg} />
             <View style={styles.linkText}>
-              <ThemedText style={[styles.linkTitle, { color: palette.textInverse }]}>
-                Join the Discord
-              </ThemedText>
+              <ThemedText style={styles.linkTitle}>Join the Discord</ThemedText>
               <ThemedText style={[styles.linkSubtitle, { color: palette.textMuted }]}>
                 Share feedback and suggest features
               </ThemedText>
@@ -139,9 +135,7 @@ export default function AboutScreen() {
               color={palette.accent}
             />
             <View style={styles.linkText}>
-              <ThemedText style={[styles.linkTitle, { color: palette.textInverse }]}>
-                View on GitHub
-              </ThemedText>
+              <ThemedText style={styles.linkTitle}>View on GitHub</ThemedText>
               <ThemedText style={[styles.linkSubtitle, { color: palette.textMuted }]}>
                 Open source: browse the code / contribute
               </ThemedText>

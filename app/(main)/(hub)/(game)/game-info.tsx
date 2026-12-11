@@ -19,8 +19,8 @@ import { usePointTimer } from '@/hooks/basic/usePointTimer';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { getCapStatusMessage } from '@/lib/basic/capStatusUtils';
 import { formatRatioFull, getExpectedRatio, getSequenceNumber } from '@/lib/genderRatioUtils';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 import { useCurrentTeam } from '@/store/teamStore';
 import { Fonts } from '@/theme/theme';
 
@@ -44,9 +44,9 @@ export default function GameInfoScreen() {
     currentPoint,
     gameHalf,
     pauseGameClock,
-  } = useGameStore();
+  } = useTrackedGameStore();
 
-  const { genderRatioEnabled, firstPointRatio } = useSettingsStore();
+  const { genderRatioEnabled, firstPointRatio } = useTrackedSettingsStore();
 
   const [showAbbaModal, setShowAbbaModal] = useState(false);
 
@@ -119,7 +119,7 @@ export default function GameInfoScreen() {
   const actionIconSize = scaleBySizeClass(20, sizeClass);
 
   return (
-    <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <ScreenHeader
@@ -141,7 +141,7 @@ export default function GameInfoScreen() {
             <MaterialCommunityIcons
               name="clipboard-text-outline"
               size={actionIconSize}
-              color={palette.textInverse}
+              color={palette.text}
             />
           </Pressable>
         }
@@ -157,9 +157,7 @@ export default function GameInfoScreen() {
                 ellipsizeMode="tail">
                 {team1Name}
               </ThemedText>
-              <ThemedText style={[styles.teamColumnScore, { color: palette.textInverse }]}>
-                {team1Score}
-              </ThemedText>
+              <ThemedText style={styles.teamColumnScore}>{team1Score}</ThemedText>
               <ThemedText style={[styles.teamColumnStats, { color: palette.textMuted }]}>
                 {formatTimeoutStats(team1Timeouts, team1Floater)}
               </ThemedText>
@@ -183,18 +181,14 @@ export default function GameInfoScreen() {
                       <MaterialCommunityIcons
                         name="sword-cross"
                         size={universeIconSize}
-                        color={palette.textInverse}
+                        color={palette.text}
                       />
-                      <ThemedText
-                        style={[styles.universePointText, { color: palette.textInverse }]}>
-                        Universe Point
-                      </ThemedText>
+                      <ThemedText style={styles.universePointText}>Universe Point</ThemedText>
                     </View>
                   )}
                   {capStatus.kind === 'hardcap-lead' && (
                     <>
-                      <ThemedText
-                        style={[styles.hardcapWinnerText, { color: palette.textInverse }]}>
+                      <ThemedText style={styles.hardcapWinnerText}>
                         {capStatus.leadingTeam}
                       </ThemedText>
                       <ThemedText style={[styles.capStatusText, { color: palette.textMuted }]}>
@@ -208,20 +202,16 @@ export default function GameInfoScreen() {
                   <ThemedText style={[styles.centerLabel, { color: palette.accent }]}>
                     GAME TO
                   </ThemedText>
-                  <ThemedText style={[styles.centerNumber, { color: palette.textInverse }]}>
-                    {gameTo}
-                  </ThemedText>
+                  <ThemedText style={styles.centerNumber}>{gameTo}</ThemedText>
                   <HalfIndicator gameHalf={gameHalf} />
                   {capStatus.kind === 'softcap-active' && (
                     <View style={styles.capStatusBadge}>
                       <MaterialCommunityIcons
                         name="hat-fedora"
                         size={softcapIconSize}
-                        color={palette.textInverse}
+                        color={palette.text}
                       />
-                      <ThemedText style={[styles.capStatusText, { color: palette.textInverse }]}>
-                        {capStatus.message}
-                      </ThemedText>
+                      <ThemedText style={styles.capStatusText}>{capStatus.message}</ThemedText>
                     </View>
                   )}
                   {capStatus.kind === 'softcap-pending' && (
@@ -229,12 +219,10 @@ export default function GameInfoScreen() {
                       <FlashingIcon
                         name="hat-fedora"
                         size={softcapIconSize}
-                        color={palette.textInverse}
+                        color={palette.text}
                         isFlashing
                       />
-                      <ThemedText style={[styles.capStatusText, { color: palette.textInverse }]}>
-                        {capStatus.message}
-                      </ThemedText>
+                      <ThemedText style={styles.capStatusText}>{capStatus.message}</ThemedText>
                     </View>
                   )}
                 </>
@@ -263,7 +251,7 @@ export default function GameInfoScreen() {
                     <ThemedText
                       style={[
                         styles.pointTimerValue,
-                        { color: isPaused ? palette.warning : palette.textInverse },
+                        { color: isPaused ? palette.warning : palette.text },
                       ]}>
                       {formatElapsed(elapsedSeconds)}
                     </ThemedText>
@@ -292,9 +280,7 @@ export default function GameInfoScreen() {
                 ellipsizeMode="tail">
                 {team2Name}
               </ThemedText>
-              <ThemedText style={[styles.teamColumnScore, { color: palette.textInverse }]}>
-                {team2Score}
-              </ThemedText>
+              <ThemedText style={styles.teamColumnScore}>{team2Score}</ThemedText>
               <ThemedText style={[styles.teamColumnStats, { color: palette.textMuted }]}>
                 {formatTimeoutStats(team2Timeouts, team2Floater)}
               </ThemedText>
@@ -310,9 +296,7 @@ export default function GameInfoScreen() {
                   ellipsizeMode="tail">
                   {team1Name}
                 </ThemedText>
-                <ThemedText style={[styles.teamColumnScore, { color: palette.textInverse }]}>
-                  {team1Score}
-                </ThemedText>
+                <ThemedText style={styles.teamColumnScore}>{team1Score}</ThemedText>
                 <ThemedText style={[styles.teamColumnStats, { color: palette.textMuted }]}>
                   {formatTimeoutStats(team1Timeouts, team1Floater)}
                 </ThemedText>
@@ -327,9 +311,7 @@ export default function GameInfoScreen() {
                   ellipsizeMode="tail">
                   {team2Name}
                 </ThemedText>
-                <ThemedText style={[styles.teamColumnScore, { color: palette.textInverse }]}>
-                  {team2Score}
-                </ThemedText>
+                <ThemedText style={styles.teamColumnScore}>{team2Score}</ThemedText>
                 <ThemedText style={[styles.teamColumnStats, { color: palette.textMuted }]}>
                   {formatTimeoutStats(team2Timeouts, team2Floater)}
                 </ThemedText>
@@ -354,18 +336,14 @@ export default function GameInfoScreen() {
                       <MaterialCommunityIcons
                         name="sword-cross"
                         size={universeIconSize}
-                        color={palette.textInverse}
+                        color={palette.text}
                       />
-                      <ThemedText
-                        style={[styles.universePointText, { color: palette.textInverse }]}>
-                        Universe Point
-                      </ThemedText>
+                      <ThemedText style={styles.universePointText}>Universe Point</ThemedText>
                     </View>
                   )}
                   {capStatus.kind === 'hardcap-lead' && (
                     <>
-                      <ThemedText
-                        style={[styles.hardcapWinnerText, { color: palette.textInverse }]}>
+                      <ThemedText style={styles.hardcapWinnerText}>
                         {capStatus.leadingTeam}
                       </ThemedText>
                       <ThemedText style={[styles.capStatusText, { color: palette.textMuted }]}>
@@ -379,20 +357,16 @@ export default function GameInfoScreen() {
                   <ThemedText style={[styles.centerLabel, { color: palette.accent }]}>
                     GAME TO
                   </ThemedText>
-                  <ThemedText style={[styles.centerNumber, { color: palette.textInverse }]}>
-                    {gameTo}
-                  </ThemedText>
+                  <ThemedText style={styles.centerNumber}>{gameTo}</ThemedText>
                   <HalfIndicator gameHalf={gameHalf} />
                   {capStatus.kind === 'softcap-active' && (
                     <View style={styles.capStatusBadge}>
                       <MaterialCommunityIcons
                         name="hat-fedora"
                         size={softcapIconSize}
-                        color={palette.textInverse}
+                        color={palette.text}
                       />
-                      <ThemedText style={[styles.capStatusText, { color: palette.textInverse }]}>
-                        {capStatus.message}
-                      </ThemedText>
+                      <ThemedText style={styles.capStatusText}>{capStatus.message}</ThemedText>
                     </View>
                   )}
                   {capStatus.kind === 'softcap-pending' && (
@@ -400,12 +374,10 @@ export default function GameInfoScreen() {
                       <FlashingIcon
                         name="hat-fedora"
                         size={softcapIconSize}
-                        color={palette.textInverse}
+                        color={palette.text}
                         isFlashing
                       />
-                      <ThemedText style={[styles.capStatusText, { color: palette.textInverse }]}>
-                        {capStatus.message}
-                      </ThemedText>
+                      <ThemedText style={styles.capStatusText}>{capStatus.message}</ThemedText>
                     </View>
                   )}
                 </>
@@ -434,7 +406,7 @@ export default function GameInfoScreen() {
                     <ThemedText
                       style={[
                         styles.pointTimerValue,
-                        { color: isPaused ? palette.warning : palette.textInverse },
+                        { color: isPaused ? palette.warning : palette.text },
                       ]}>
                       {formatElapsed(elapsedSeconds)}
                     </ThemedText>
@@ -468,7 +440,7 @@ export default function GameInfoScreen() {
               <Pressable
                 onPress={() => setShowAbbaModal(true)}
                 style={({ pressed }) => [styles.ratioValueRow, pressed && { opacity: 0.7 }]}>
-                <ThemedText style={[styles.ratioValue, { color: palette.textInverse }]}>
+                <ThemedText style={styles.ratioValue}>
                   {formatRatioFull(
                     getExpectedRatio(currentPoint, firstPointRatio),
                     getSequenceNumber(currentPoint),
@@ -499,10 +471,10 @@ export default function GameInfoScreen() {
                 style={({ pressed }) => [
                   styles.actionButton,
                   {
-                    backgroundColor: palette.accentOverlay10,
-                    borderColor: palette.accentOverlay30,
+                    backgroundColor: palette.accentTint,
+                    borderColor: palette.accentTintBorder,
                   },
-                  pressed && { backgroundColor: palette.accentOverlay15 },
+                  pressed && { backgroundColor: palette.accentTintStrong },
                 ]}>
                 <View style={styles.actionIconSlot}>
                   <MaterialCommunityIcons
@@ -520,8 +492,8 @@ export default function GameInfoScreen() {
               onPress={endGame}
               style={({ pressed }) => [
                 styles.actionButton,
-                { backgroundColor: palette.accentOverlay10, borderColor: palette.accentOverlay30 },
-                pressed && { backgroundColor: palette.accentOverlay15 },
+                { backgroundColor: palette.accentTint, borderColor: palette.accentTintBorder },
+                pressed && { backgroundColor: palette.accentTintStrong },
               ]}>
               <View style={styles.actionIconSlot}>
                 <MaterialCommunityIcons
@@ -554,7 +526,7 @@ export default function GameInfoScreen() {
                 numberOfLines={1}>
                 1ST MAJORITY
               </ThemedText>
-              <ThemedText style={[styles.ratioInfoValue, { color: palette.textInverse }]}>
+              <ThemedText style={styles.ratioInfoValue}>
                 {firstPointRatio === 'more-women' ? 'FMP' : 'MMP'}
               </ThemedText>
             </View>
@@ -562,7 +534,7 @@ export default function GameInfoScreen() {
               <ThemedText style={[styles.ratioInfoLabel, { color: palette.textMuted }]}>
                 NEXT POINT
               </ThemedText>
-              <ThemedText style={[styles.ratioInfoValue, { color: palette.textInverse }]}>
+              <ThemedText style={styles.ratioInfoValue}>
                 {formatRatioFull(
                   getExpectedRatio(currentPoint + 1, firstPointRatio),
                   getSequenceNumber(currentPoint + 1),

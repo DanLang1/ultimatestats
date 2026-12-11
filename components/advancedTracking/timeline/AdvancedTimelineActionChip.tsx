@@ -9,6 +9,7 @@ import type {
   AdvancedTimelineAction,
 } from '@/lib/advancedTracking/advancedTimelineUtils';
 import { formatClockDuration } from '@/lib/durationFormatUtils';
+import { assertNever } from '@/lib/utils';
 import { Fonts } from '@/theme/theme';
 
 interface AdvancedTimelineActionChipProps {
@@ -29,8 +30,9 @@ function getToneColor(tone: ActionTone, palette: Record<string, string>) {
     case 'accent':
       return palette.accent;
     case 'muted':
+      return palette.text;
     default:
-      return palette.textInverse;
+      return assertNever(tone, 'Unsupported action tone');
   }
 }
 

@@ -261,19 +261,19 @@ export default function AdvancedStatsTable({
   const plusMinusColor = (v: number) => {
     if (v > 0) return palette.success;
     if (v < 0) return palette.danger;
-    return palette.textInverse;
+    return palette.text;
   };
 
   const oEffColor = (stats: AdvancedPlayerStats) => {
-    if (stats.oPoints === 0) return palette.textInverse;
+    if (stats.oPoints === 0) return palette.text;
     const v = stats.oEfficiency ?? 0;
     if (v >= 0.6) return palette.success;
     if (v <= 0.4) return palette.danger;
-    return palette.textInverse;
+    return palette.text;
   };
 
   const dEffColor = (stats: AdvancedPlayerStats) => {
-    if (stats.dPoints === 0) return palette.textInverse;
+    if (stats.dPoints === 0) return palette.text;
     const v = stats.dEfficiency ?? 0;
     if (v >= 0.25) return palette.success;
     return palette.danger;
@@ -284,7 +284,7 @@ export default function AdvancedStatsTable({
     if (key === 'pointPlusMinus') return plusMinusColor(stats.pointPlusMinus);
     if (key === 'oEfficiency') return oEffColor(stats);
     if (key === 'dEfficiency') return dEffColor(stats);
-    return palette.textInverse;
+    return palette.text;
   };
 
   const scrollableMinWidth = visibleStatColumns.reduce((sum, c) => sum + (c.width ?? 58), 0);
@@ -355,9 +355,7 @@ export default function AdvancedStatsTable({
           <View style={styles.legendGrid}>
             {standardLegendItems.map((item) => (
               <View key={`${activeGroupKey}-${item.abbr}`} style={styles.legendItem}>
-                <ThemedText style={[styles.legendAbbr, { color: palette.textInverse }]}>
-                  {item.abbr}
-                </ThemedText>
+                <ThemedText style={styles.legendAbbr}>{item.abbr}</ThemedText>
                 <ThemedText style={[styles.legendLabel, { color: palette.textMuted }]}>
                   {item.label}
                 </ThemedText>
@@ -373,7 +371,7 @@ export default function AdvancedStatsTable({
               style={[styles.pointPlusMinusLegendRow, { borderTopColor: palette.overlay10 }]}>
               <View style={styles.pointPlusMinusHeader}>
                 <View style={styles.pointPlusMinusIdentity}>
-                  <ThemedText style={[styles.pointPlusMinusAbbr, { color: palette.textInverse }]}>
+                  <ThemedText style={styles.pointPlusMinusAbbr}>
                     {pointPlusMinusLegendItem.abbr}
                   </ThemedText>
                   <ThemedText style={[styles.pointPlusMinusLabel, { color: palette.textMuted }]}>
@@ -450,7 +448,7 @@ export default function AdvancedStatsTable({
                 styles.tableRow,
                 { borderBottomColor: palette.overlay10 },
                 index === sorted.length - 1 && { borderBottomWidth: 0 },
-                index % 2 === 1 && { backgroundColor: palette.overlay02 },
+                index % 2 === 1 && { backgroundColor: palette.overlay05 },
               ]}>
               <ThemedText
                 style={[
@@ -461,7 +459,7 @@ export default function AdvancedStatsTable({
                     color:
                       onPlayerPress && stats.participantId !== UNKNOWN_PARTICIPANT_ID
                         ? palette.accent
-                        : palette.textInverse,
+                        : palette.text,
                   },
                 ]}
                 numberOfLines={1}>
@@ -517,7 +515,7 @@ export default function AdvancedStatsTable({
                   styles.tableRow,
                   { borderBottomColor: palette.overlay10 },
                   index === sorted.length - 1 && { borderBottomWidth: 0 },
-                  index % 2 === 1 && { backgroundColor: palette.overlay02 },
+                  index % 2 === 1 && { backgroundColor: palette.overlay05 },
                 ]}>
                 {visibleStatColumns.map((col) => {
                   const color = getCellColor(stats, col.key);

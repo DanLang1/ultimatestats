@@ -37,7 +37,7 @@ export const TrackerVoiceFeedbackPill = ({ controls }: TrackerVoiceFeedbackPillP
         styles.pill,
         {
           backgroundColor: palette.glassBg,
-          borderColor: controls.isListening ? palette.accentOverlay30 : palette.overlay15,
+          borderColor: controls.isListening ? palette.accentTintBorder : palette.overlay15,
           shadowColor: palette.shadow,
         },
       ]}>

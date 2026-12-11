@@ -22,21 +22,19 @@ export const GoalHeader = ({ goalInfo }: GoalHeaderProps) => {
       <View style={styles.row}>
         {goalInfo.assisterName && (
           <>
-            <ThemedText numberOfLines={1} style={[styles.bold, { color: palette.textInverse }]}>
+            <ThemedText numberOfLines={1} style={styles.bold}>
               {goalInfo.assisterName}
             </ThemedText>
             <ThemedText style={[styles.sep, { color: palette.textMuted }]}>+</ThemedText>
           </>
         )}
         {goalInfo.scorerName && (
-          <ThemedText numberOfLines={1} style={[styles.bold, { color: palette.textInverse }]}>
+          <ThemedText numberOfLines={1} style={styles.bold}>
             {goalInfo.scorerName}
           </ThemedText>
         )}
         <ThemedText style={[styles.sep, { color: palette.textMuted }]}>·</ThemedText>
-        <ThemedText style={[styles.label, { color: palette.textInverse }]}>
-          {goalInfo.isCallahan ? 'CALLAHAN' : 'GOAL'}
-        </ThemedText>
+        <ThemedText style={styles.label}>{goalInfo.isCallahan ? 'CALLAHAN' : 'GOAL'}</ThemedText>
       </View>
     );
   }

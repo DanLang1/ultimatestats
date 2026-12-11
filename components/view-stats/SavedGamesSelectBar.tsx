@@ -107,12 +107,13 @@ export default function SavedGamesSelectBar({
   return (
     <View
       testID="saved-games-select-bar"
-      style={[styles.bar, { backgroundColor: palette.primary, borderTopColor: palette.overlay08 }]}>
+      style={[
+        styles.bar,
+        { backgroundColor: palette.background, borderTopColor: palette.overlay08 },
+      ]}>
       <View style={styles.summaryRow}>
         <View style={styles.summaryTextRow}>
-          <ThemedText
-            style={[styles.summaryText, { color: palette.textInverse }]}
-            numberOfLines={1}>
+          <ThemedText style={styles.summaryText} numberOfLines={1}>
             {selectionSummary}
           </ThemedText>
           {hasScoredGames && (

@@ -40,7 +40,7 @@ export default function SavedGamesOtherTeamRow({
         showDivider && { borderBottomColor: palette.overlay08, borderBottomWidth: 1 },
         pressed && { backgroundColor: palette.overlay05 },
       ]}>
-      <ThemedText style={[styles.label, { color: palette.textInverse }]} numberOfLines={1}>
+      <ThemedText style={styles.label} numberOfLines={1}>
         {label}
       </ThemedText>
       <ThemedText style={[styles.detail, { color: palette.textMuted }]}>{detail}</ThemedText>

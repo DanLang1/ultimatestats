@@ -16,7 +16,7 @@ export default function NotFoundScreen() {
   const styles = createStyles(sizeClass);
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <SafeAreaView style={[styles.container, { backgroundColor: palette.background }]}>
       <View style={styles.header}>
         <Pressable
           onPress={() => router.replace('/')}
@@ -25,7 +25,7 @@ export default function NotFoundScreen() {
           <MaterialCommunityIcons
             name="arrow-left"
             size={scaleBySizeClass(24, sizeClass)}
-            color={palette.textInverse}
+            color={palette.text}
           />
         </Pressable>
         <ThemedText style={[styles.headerTitle, { color: palette.textMuted }]}>
@@ -41,9 +41,7 @@ export default function NotFoundScreen() {
           color={palette.textMuted}
         />
 
-        <ThemedText style={[styles.title, { color: palette.textInverse }]}>
-          Page Not Found
-        </ThemedText>
+        <ThemedText style={styles.title}>Page Not Found</ThemedText>
 
         <ThemedText style={[styles.message, { color: palette.textMuted }]}>
           If you came from a share link, it may have expired.

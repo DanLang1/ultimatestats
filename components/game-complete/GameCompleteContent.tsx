@@ -92,9 +92,7 @@ export function GameCompleteContent({
       ]}
       onPress={secondaryAction.onPress}>
       <View style={styles.actionCopy}>
-        <ThemedText style={[styles.secondaryActionTitle, { color: palette.textInverse }]}>
-          {secondaryAction.title}
-        </ThemedText>
+        <ThemedText style={styles.secondaryActionTitle}>{secondaryAction.title}</ThemedText>
         <ThemedText style={[styles.secondaryActionText, { color: palette.textMuted }]}>
           {secondaryAction.text}
         </ThemedText>
@@ -108,7 +106,7 @@ export function GameCompleteContent({
   ) : null;
 
   return (
-    <ThemedView style={[styles.screen, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.screen, { backgroundColor: palette.background }]}>
       <ScreenHeader title={headerTitle} titleColor={palette.textMuted} />
 
       <ScrollView
@@ -133,7 +131,7 @@ export function GameCompleteContent({
           </View>
 
           <ThemedText style={[styles.eyebrow, { color: palette.textMuted }]}>{eyebrow}</ThemedText>
-          <ThemedText style={[styles.winnerName, { color: palette.textInverse }]} numberOfLines={2}>
+          <ThemedText style={styles.winnerName} numberOfLines={2}>
             {heroTitle}
           </ThemedText>
           {heroSubhead ? (
@@ -149,9 +147,7 @@ export function GameCompleteContent({
                 numberOfLines={1}>
                 {leftTeamLabel}
               </ThemedText>
-              <ThemedText style={[styles.scoreValue, { color: palette.textInverse }]}>
-                {leftScore}
-              </ThemedText>
+              <ThemedText style={styles.scoreValue}>{leftScore}</ThemedText>
             </View>
 
             <ThemedText style={[styles.scoreDivider, { color: palette.textMuted }]}>-</ThemedText>
@@ -162,9 +158,7 @@ export function GameCompleteContent({
                 numberOfLines={1}>
                 {rightTeamLabel}
               </ThemedText>
-              <ThemedText style={[styles.scoreValue, { color: palette.textInverse }]}>
-                {rightScore}
-              </ThemedText>
+              <ThemedText style={styles.scoreValue}>{rightScore}</ThemedText>
             </View>
           </View>
         </View>

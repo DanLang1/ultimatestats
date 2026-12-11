@@ -61,7 +61,7 @@ export default function TimelinePointHeader({
             {pointNumber}
           </ThemedText>
         </View>
-        <ThemedText style={[styles.scoreText, { color: palette.textInverse }]}>
+        <ThemedText style={styles.scoreText}>
           {scoreAfter.team1} – {scoreAfter.team2}
         </ThemedText>
       </View>

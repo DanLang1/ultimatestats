@@ -7,7 +7,7 @@ import { getSizeClassValue, scaleBySizeClass, SizeClass, useLayout } from '@/hoo
 import { useCountdownSeconds } from '@/hooks/useTimer';
 import { MIN_HALFTIME_BREAK_SECONDS } from '@/lib/constants';
 import { formatTimerSeconds } from '@/lib/utils';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
 import { Fonts } from '@/theme/theme';
 
 const TIMER_MAX_WIDTH: Record<SizeClass, number> = { small: 340, medium: 560, large: 760 };
@@ -27,7 +27,7 @@ export const HalftimeTimer = () => {
     halftimeTimerStartedAt,
     pauseHalftimeTimer,
     startHalftimeTimer,
-  } = useAdvancedTrackingStore();
+  } = useTrackedAdvancedTrackingStore();
 
   const timeLeft = useCountdownSeconds({
     startedAt: halftimeTimerStartedAt,
@@ -36,7 +36,7 @@ export const HalftimeTimer = () => {
   const timerIsRunning = halftimeTimerStartedAt !== null;
   const isOvertime = timeLeft < 0;
 
-  let timerColor = palette.textInverse;
+  let timerColor = palette.text;
   if (isOvertime) {
     timerColor = palette.danger;
   } else if (timeLeft === 0) {
@@ -72,7 +72,7 @@ export const HalftimeTimer = () => {
           <MaterialCommunityIcons
             name="minus"
             size={scaleBySizeClass(18, sizeClass)}
-            color={timeLeft <= MIN_HALFTIME_BREAK_SECONDS ? palette.textMuted : palette.textInverse}
+            color={timeLeft <= MIN_HALFTIME_BREAK_SECONDS ? palette.textMuted : palette.text}
           />
         </Pressable>
 
@@ -97,7 +97,7 @@ export const HalftimeTimer = () => {
           <MaterialCommunityIcons
             name="plus"
             size={scaleBySizeClass(18, sizeClass)}
-            color={palette.textInverse}
+            color={palette.text}
           />
         </Pressable>
       </View>

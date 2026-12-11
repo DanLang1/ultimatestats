@@ -35,11 +35,7 @@ export function ErrorFallback({ error, actionLabel, onAction }: ErrorFallbackPro
           size={scaleBySizeClass(48, sizeClass)}
           color={palette.danger}
         />
-        <ThemedText
-          style={[
-            styles.title,
-            { color: palette.textInverse, fontSize: scaleBySizeClass(18, sizeClass) },
-          ]}>
+        <ThemedText style={[styles.title, { fontSize: scaleBySizeClass(18, sizeClass) }]}>
           Something went wrong
         </ThemedText>
         <ThemedText

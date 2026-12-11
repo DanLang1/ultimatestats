@@ -29,10 +29,10 @@ import {
   SHARE_DATA_UPLOAD_ERROR_MESSAGE,
 } from '@/lib/sharing/shareActionUtils';
 import { leaveStatsScreen, type StatsScreenOrigin } from '@/lib/statsRouteScope';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
-import { useTeamStore } from '@/store/teamStore';
-import { useTournamentStore } from '@/store/tournamentStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
+import { useTrackedTeamStore } from '@/store/teamStore';
+import { useTrackedTournamentStore } from '@/store/tournamentStore';
 import { Fonts } from '@/theme/theme';
 
 const MIN_PLAYED_AT_DATE = new Date(MIN_PLAYED_AT_YEAR, 0, 1);
@@ -43,11 +43,11 @@ export default function SavedGameStatsScreen() {
   const { palette, themeMode } = useTheme();
   const { isLandscape, sizeClass } = useLayout();
   const styles = createStyles(isLandscape, sizeClass);
-  const deleteSavedGames = useGameStore((state) => state.deleteSavedGames);
-  const updateSavedGamePlayedAt = useSavedBasicGamesStore((state) => state.updateSavedGamePlayedAt);
-  const teams = useTeamStore((state) => state.teams);
+  const { deleteSavedGames } = useTrackedGameStore();
+  const { updateSavedGamePlayedAt } = useTrackedSavedBasicGamesStore();
+  const { teams } = useTrackedTeamStore();
   const selectedGame = useSavedBasicGame(gameId);
-  const removeGameFromTournament = useTournamentStore((state) => state.removeGameFromTournament);
+  const { removeGameFromTournament } = useTrackedTournamentStore();
   const [pendingShareAction, setPendingShareAction] = useState<(() => Promise<string>) | null>(
     null,
   );
@@ -213,7 +213,7 @@ export default function SavedGameStatsScreen() {
   ];
 
   return (
-    <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <ScreenHeader
         title="SAVED GAME"
@@ -285,7 +285,7 @@ export default function SavedGameStatsScreen() {
                 <ThemedText style={[styles.dateLabel, { color: palette.textMuted }]}>
                   PLAYED AT
                 </ThemedText>
-                <ThemedText style={[styles.dateValue, { color: palette.textInverse }]}>
+                <ThemedText style={styles.dateValue}>
                   {formatDate(getGameDisplayTimestamp(selectedGame))}
                 </ThemedText>
                 {selectedGame.playedAt ? (

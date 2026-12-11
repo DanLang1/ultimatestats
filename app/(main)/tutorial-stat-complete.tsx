@@ -28,16 +28,14 @@ export default function TutorialStatCompleteRoute() {
       <View style={styles.content}>
         <View style={styles.leftColumn}>
           <Animated.View entering={FadeInDown.delay(200).springify()} style={styles.heroSection}>
-            <View style={[styles.heroIconContainer, { backgroundColor: palette.accentOverlay15 }]}>
+            <View style={[styles.heroIconContainer, { backgroundColor: palette.accentTintStrong }]}>
               <MaterialCommunityIcons
                 name="chart-bar"
                 size={getSizeClassValue({ small: 52, medium: 60, large: 68 }, sizeClass)}
                 color={palette.accent}
               />
             </View>
-            <ThemedText style={[styles.title, { color: palette.textInverse }]}>
-              Stats Tutorial Complete!
-            </ThemedText>
+            <ThemedText style={styles.title}>Stats Tutorial Complete!</ThemedText>
           </Animated.View>
         </View>
 
@@ -58,7 +56,7 @@ export default function TutorialStatCompleteRoute() {
                   <View
                     style={[
                       styles.optionIconContainer,
-                      { backgroundColor: palette.accentOverlay15 },
+                      { backgroundColor: palette.accentTintStrong },
                     ]}>
                     <MaterialCommunityIcons
                       name="scoreboard-outline"
@@ -67,9 +65,7 @@ export default function TutorialStatCompleteRoute() {
                     />
                   </View>
                   <View style={styles.optionText}>
-                    <ThemedText style={[styles.optionTitle, { color: palette.textInverse }]}>
-                      Return Home
-                    </ThemedText>
+                    <ThemedText style={styles.optionTitle}>Return Home</ThemedText>
                     <ThemedText style={[styles.optionDescription, { color: palette.textMuted }]}>
                       Head to the dashboard.
                     </ThemedText>

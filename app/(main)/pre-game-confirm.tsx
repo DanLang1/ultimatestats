@@ -19,11 +19,11 @@ import { useOpponentNameDraft } from '@/hooks/useOpponentNameDraft';
 import { getContrastingTextColor } from '@/lib/colorUtils';
 import { MAX_TEAM_NAME_LENGTH } from '@/lib/constants';
 import { formatRatioFull, GenderRatio } from '@/lib/genderRatioUtils';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useNumberPickerStore } from '@/store/numberPickerStore';
-import { useSettingsStore } from '@/store/settingsStore';
-import { useCurrentTeam, useTeamStore } from '@/store/teamStore';
-import { useTutorialStore } from '@/store/tutorialStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedNumberPickerStore } from '@/store/numberPickerStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
+import { useCurrentTeam, useTrackedTeamStore } from '@/store/teamStore';
+import { useTrackedTutorialStore } from '@/store/tutorialStore';
 import { Fonts } from '@/theme/theme';
 
 export default function PreGameConfirm() {
@@ -33,7 +33,7 @@ export default function PreGameConfirm() {
   const { finishActiveGameSession } = useGameSessionActions();
 
   const currentTeam = useCurrentTeam();
-  const teams = useTeamStore((state) => state.teams);
+  const { teams } = useTrackedTeamStore();
   const {
     possession,
     statTrackingEnabled,
@@ -42,7 +42,7 @@ export default function PreGameConfirm() {
     setPointTimerEnabled,
     setStatTrackingEnabled,
     startGame,
-  } = useGameStore();
+  } = useTrackedGameStore();
 
   const {
     genderRatioEnabled,
@@ -67,11 +67,13 @@ export default function PreGameConfirm() {
     setFloaterEnabled,
     team1Color: t1Color,
     team2Color: t2Color,
-  } = useSettingsStore();
-  const { hasSeenStatsTutorial, queueStatsTutorialForNextGameStart } = useTutorialStore();
+    mmpColor,
+    fmpColor,
+  } = useTrackedSettingsStore();
+  const { hasSeenStatsTutorial, queueStatsTutorialForNextGameStart } = useTrackedTutorialStore();
   const statsTutorialPending = useStatsTutorialPending();
 
-  const openPicker = useNumberPickerStore((s) => s.open);
+  const { open: openPicker } = useTrackedNumberPickerStore();
 
   const team1Name = currentTeam.name;
   const {
@@ -100,11 +102,10 @@ export default function PreGameConfirm() {
 
   const t1TextColor = getContrastingTextColor(t1Color);
   const t2TextColor = getContrastingTextColor(t2Color);
-  const fmpTextColor = getContrastingTextColor(palette.fmpColor);
-  const mmpTextColor = getContrastingTextColor(palette.mmpColor);
+  const fmpTextColor = getContrastingTextColor(fmpColor);
+  const mmpTextColor = getContrastingTextColor(mmpColor);
   const selectedTeamOrbitColor = selectedTeam === 'team2' ? t2Color : t1Color;
-  const selectedRatioOrbitColor =
-    selectedRatio === 'more-men' ? palette.mmpColor : palette.fmpColor;
+  const selectedRatioOrbitColor = selectedRatio === 'more-men' ? mmpColor : fmpColor;
 
   const opensFirstLine = statTrackingEnabled && lineCallingEnabled;
   const startLabel = opensFirstLine ? 'Set Line' : 'Start Game';
@@ -156,7 +157,7 @@ export default function PreGameConfirm() {
   };
 
   return (
-    <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <ScreenHeader
@@ -178,7 +179,7 @@ export default function PreGameConfirm() {
             <MaterialCommunityIcons
               name="cog-outline"
               size={scaleBySizeClass(22, sizeClass)}
-              color={palette.textInverse}
+              color={palette.text}
             />
           </Pressable>
         }
@@ -188,7 +189,7 @@ export default function PreGameConfirm() {
         bottomOffset={16}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={styles.scrollContent}>
-        <View style={[styles.lockInfo, { backgroundColor: palette.dangerOverlay15 }]}>
+        <View style={[styles.lockInfo, { backgroundColor: palette.dangerTintStrong }]}>
           <MaterialCommunityIcons
             name="lock-outline"
             size={scaleBySizeClass(16, sizeClass)}
@@ -218,9 +219,7 @@ export default function PreGameConfirm() {
                     onChange: setGameTo,
                   })
                 }>
-                <ThemedText style={[styles.settingValue, { color: palette.textInverse }]}>
-                  {gameTo}
-                </ThemedText>
+                <ThemedText style={styles.settingValue}>{gameTo}</ThemedText>
               </EditableSettingCard>
 
               <EditableSettingCard
@@ -242,9 +241,7 @@ export default function PreGameConfirm() {
                     },
                   })
                 }>
-                <ThemedText style={[styles.settingValue, { color: palette.textInverse }]}>
-                  {hardCapMins} min
-                </ThemedText>
+                <ThemedText style={styles.settingValue}>{hardCapMins} min</ThemedText>
               </EditableSettingCard>
 
               <EditableSettingCard
@@ -260,9 +257,7 @@ export default function PreGameConfirm() {
                     onChange: (val) => setSoftCapMins(hardCapMins - val),
                   })
                 }>
-                <ThemedText style={[styles.settingValue, { color: palette.textInverse }]}>
-                  {softCapTime} min
-                </ThemedText>
+                <ThemedText style={styles.settingValue}>{softCapTime} min</ThemedText>
               </EditableSettingCard>
 
               <PlayersSettingCard lineSize={numPlayers} onChange={setNumPlayers} />
@@ -427,13 +422,13 @@ export default function PreGameConfirm() {
                     {
                       value: 'more-women',
                       label: formatRatioFull('more-women'),
-                      activeColor: palette.fmpColor,
+                      activeColor: fmpColor,
                       activeTextColor: fmpTextColor,
                     },
                     {
                       value: 'more-men',
                       label: formatRatioFull('more-men'),
-                      activeColor: palette.mmpColor,
+                      activeColor: mmpColor,
                       activeTextColor: mmpTextColor,
                     },
                   ]}
@@ -445,12 +440,8 @@ export default function PreGameConfirm() {
                   showRequired={needRatio && selectedRatio === ''}
                   highlightBorder={needRatio && selectedRatio === ''}
                   highlightColor={palette.warning}
-                  highlightLeftColor={
-                    needRatio && selectedRatio === '' ? palette.fmpColor : undefined
-                  }
-                  highlightRightColor={
-                    needRatio && selectedRatio === '' ? palette.mmpColor : undefined
-                  }
+                  highlightLeftColor={needRatio && selectedRatio === '' ? fmpColor : undefined}
+                  highlightRightColor={needRatio && selectedRatio === '' ? mmpColor : undefined}
                   attentionColor={selectedRatioOrbitColor}
                   attentionRunKey={ratioOrbitRunKey}
                 />

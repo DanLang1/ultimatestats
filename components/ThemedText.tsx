@@ -16,7 +16,7 @@ export function ThemedText({ style, type = 'default', ...rest }: ThemedTextProps
   return (
     <Text
       style={[
-        { color: palette.textPrimary },
+        { color: palette.text },
         type === 'default' && styles.default,
         type === 'title' && styles.title,
         type === 'defaultSemiBold' && styles.defaultSemiBold,

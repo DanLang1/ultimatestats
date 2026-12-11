@@ -142,8 +142,8 @@ export default function RelativePlayerStatsSection({
                 style={[
                   styles.toggleButton,
                   mode === 'avg' && {
-                    backgroundColor: palette.accentOverlay15,
-                    borderColor: palette.accentOverlay30,
+                    backgroundColor: palette.accentTintStrong,
+                    borderColor: palette.accentTintBorder,
                   },
                 ]}>
                 <ThemedText
@@ -161,8 +161,8 @@ export default function RelativePlayerStatsSection({
                 style={[
                   styles.toggleButton,
                   mode === 'max' && {
-                    backgroundColor: palette.accentOverlay15,
-                    borderColor: palette.accentOverlay30,
+                    backgroundColor: palette.accentTintStrong,
+                    borderColor: palette.accentTintBorder,
                   },
                 ]}>
                 <ThemedText
@@ -178,7 +178,7 @@ export default function RelativePlayerStatsSection({
             <View style={styles.legendSlot}>
               {mode === 'avg' && (
                 <View style={styles.legendItem}>
-                  <View style={[styles.legendMarker, { backgroundColor: palette.textInverse }]} />
+                  <View style={[styles.legendMarker, { backgroundColor: palette.text }]} />
                   <ThemedText style={[styles.legendText, { color: palette.textMuted }]}>
                     = Team Avg
                   </ThemedText>
@@ -274,7 +274,7 @@ function renderGroup(
           } else if (tone === 'bad') {
             relativeColor = palette.danger;
           } else {
-            relativeColor = palette.textInverse;
+            relativeColor = palette.text;
           }
 
           const isDiverging = mode === 'avg';
@@ -304,7 +304,7 @@ function renderGroup(
                     styles.marker,
                     {
                       left: `${avgPct * 100}%`,
-                      backgroundColor: palette.textInverse,
+                      backgroundColor: palette.text,
                       // If the marker is at the right edge, push it left so it's not clipped.
                       marginLeft: avgPct > 0.5 ? -scaleBySizeClass(2, sizeClass) : 0,
                     },
@@ -317,9 +317,7 @@ function renderGroup(
           return (
             <View key={`${metric.category}-${metric.key}`} style={styles.row}>
               <View style={styles.rowTop}>
-                <ThemedText style={[styles.metricLabel, { color: palette.textInverse }]}>
-                  {metric.label}
-                </ThemedText>
+                <ThemedText style={styles.metricLabel}>{metric.label}</ThemedText>
 
                 <ThemedText style={[styles.relativeText, { color: relativeColor }]}>
                   {getRelativeLabel(metric, mode)}

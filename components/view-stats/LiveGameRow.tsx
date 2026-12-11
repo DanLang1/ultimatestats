@@ -15,7 +15,7 @@ export default function LiveGameRow() {
   const styles = createStyles(sizeClass);
   const liveScore = useLiveGameScore();
   // In a scrimmage neither side is the opponent, so both names keep full weight.
-  const opponentColor = liveScore.isScrimmage ? palette.textInverse : palette.textMuted;
+  const opponentColor = liveScore.isScrimmage ? palette.text : palette.textMuted;
 
   return (
     <Pressable
@@ -28,13 +28,13 @@ export default function LiveGameRow() {
         { backgroundColor: palette.overlay05 },
         pressed && styles.pressed,
       ]}>
-      <View style={[styles.liveBadge, { backgroundColor: palette.dangerOverlay15 }]}>
+      <View style={[styles.liveBadge, { backgroundColor: palette.dangerTintStrong }]}>
         <View style={[styles.liveDot, { backgroundColor: palette.danger }]} />
         <ThemedText style={[styles.liveBadgeText, { color: palette.danger }]}>LIVE</ThemedText>
       </View>
 
       <View style={styles.details}>
-        <ThemedText style={[styles.matchup, { color: palette.textInverse }]} numberOfLines={1}>
+        <ThemedText style={styles.matchup} numberOfLines={1}>
           {liveScore.myTeamName}
           <ThemedText style={[styles.matchup, { color: palette.textMuted }]}> vs </ThemedText>
           <ThemedText style={[styles.matchup, { color: opponentColor }]}>

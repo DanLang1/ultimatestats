@@ -173,6 +173,14 @@ export default defineConfig({
         'typescript/no-misused-new': 'error',
         'typescript/no-namespace': 'error',
         'typescript/no-non-null-assertion': 'error',
+        'typescript/switch-exhaustiveness-check': [
+          'error',
+          {
+            allowDefaultCaseForExhaustiveSwitch: true,
+            considerDefaultExhaustiveForUnions: false,
+            requireDefaultForNonUnion: false,
+          },
+        ],
         'typescript/no-non-null-asserted-optional-chain': 'error',
         'typescript/no-unnecessary-boolean-literal-compare': 'off',
         'typescript/no-require-imports': [
@@ -193,13 +201,16 @@ export default defineConfig({
         'typescript/prefer-namespace-keyword': 'error',
         'typescript/triple-slash-reference': 'error',
         'local/no-advanced-storage-boundary': 'error',
+        'local/no-field-store-selector': 'error',
         'local/no-font-weight': 'error',
         'local/no-raw-colors': 'error',
         'local/no-raw-text': 'error',
         'local/no-react-namespace-hooks': 'error',
         'local/no-restricted-hooks': 'error',
         'local/no-sizeclass-prop': 'error',
+        'local/no-theme-mode-branch': 'error',
         'local/no-unscaled-sizes': 'error',
+        'local/require-store-selector': 'error',
       },
     },
     {
@@ -233,6 +244,11 @@ export default defineConfig({
           },
         ],
       },
+    },
+    {
+      // The one place a theme picks its palette.
+      files: ['context/ThemeContext.tsx'],
+      rules: { 'local/no-theme-mode-branch': 'off' },
     },
     {
       files: ['hooks/useLayout.ts'],

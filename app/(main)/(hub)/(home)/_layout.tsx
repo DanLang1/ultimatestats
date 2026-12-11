@@ -12,7 +12,7 @@ export default function HubHomeLayout() {
       screenOptions={{
         headerShown: false,
         animation: 'none',
-        contentStyle: { backgroundColor: palette.primary },
+        contentStyle: { backgroundColor: palette.background },
       }}
     />
   );

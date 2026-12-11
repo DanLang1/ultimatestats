@@ -15,7 +15,7 @@ import type { AdvancedTrackedGame, Participant, TrackedPoint } from '@/lib/advan
 import { isStandaloneUndo } from '@/lib/advancedTracking/undoOperations';
 import { DEFAULT_TIMEOUT_SECONDS } from '@/lib/constants';
 import { formatTimerSeconds, hasItems } from '@/lib/utils';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
 import { Fonts } from '@/theme/theme';
 
 import {
@@ -73,7 +73,7 @@ export const BetweenPointDisplay = ({
 
   const styles = createStyles(sizeClass, isDense);
   const { cancelBetweenPointTimeout, endBetweenPointTimeout, undoLastOperation, undoStack } =
-    useAdvancedTrackingStore();
+    useTrackedAdvancedTrackingStore();
 
   const point = getCurrentPoint(game);
   const activeTimeout = getActiveBetweenPointTimeout(game);
@@ -125,7 +125,7 @@ export const BetweenPointDisplay = ({
   const renderAttributionItem = (label: string, name: string | null) => (
     <View style={styles.statItem}>
       <ThemedText style={[styles.statLabel, { color: palette.textMuted }]}>{label}</ThemedText>
-      <ThemedText style={[styles.statName, { color: palette.textInverse }]} numberOfLines={1}>
+      <ThemedText style={styles.statName} numberOfLines={1}>
         {name ?? '-'}
       </ThemedText>
     </View>
@@ -173,9 +173,7 @@ export const BetweenPointDisplay = ({
                 pressed && { opacity: 0.7 },
               ]}
               onPress={() => endBetweenPointTimeout(activeTimeout.transition.id)}>
-              <ThemedText style={[styles.actionBtnText, { color: palette.textInverse }]}>
-                END TIMEOUT
-              </ThemedText>
+              <ThemedText style={styles.actionBtnText}>END TIMEOUT</ThemedText>
             </Pressable>
             <Pressable
               testID="between-point-cancel-timeout"
@@ -186,9 +184,7 @@ export const BetweenPointDisplay = ({
                 pressed && { opacity: 0.7 },
               ]}
               onPress={() => cancelBetweenPointTimeout(activeTimeout.transition.id)}>
-              <ThemedText style={[styles.actionBtnText, { color: palette.textInverse }]}>
-                CANCEL
-              </ThemedText>
+              <ThemedText style={styles.actionBtnText}>CANCEL</ThemedText>
             </Pressable>
           </View>
         </View>
@@ -209,31 +205,27 @@ export const BetweenPointDisplay = ({
               {outcomeLabel}
             </ThemedText>
             <View style={styles.metricCardRow}>
-              <View style={[styles.metricCard, { backgroundColor: palette.accentOverlay10 }]}>
+              <View style={[styles.metricCard, { backgroundColor: palette.accentTint }]}>
                 <MaterialCommunityIcons
                   name="swap-horizontal"
                   size={scaleBySizeClass(18, sizeClass)}
-                  color={palette.textInverse}
+                  color={palette.text}
                 />
                 <View style={styles.metricTextBlock}>
-                  <ThemedText style={[styles.metricValue, { color: palette.textInverse }]}>
-                    {pointDetails.passCount}
-                  </ThemedText>
+                  <ThemedText style={styles.metricValue}>{pointDetails.passCount}</ThemedText>
                   <ThemedText style={[styles.metricLabel, { color: palette.textMuted }]}>
                     {pointDetails.passCount === 1 ? 'pass' : 'passes'}
                   </ThemedText>
                 </View>
               </View>
-              <View style={[styles.metricCard, { backgroundColor: palette.accentOverlay10 }]}>
+              <View style={[styles.metricCard, { backgroundColor: palette.accentTint }]}>
                 <MaterialCommunityIcons
                   name="rotate-3d-variant"
                   size={scaleBySizeClass(18, sizeClass)}
-                  color={palette.textInverse}
+                  color={palette.text}
                 />
                 <View style={styles.metricTextBlock}>
-                  <ThemedText style={[styles.metricValue, { color: palette.textInverse }]}>
-                    {pointDetails.turnCount}
-                  </ThemedText>
+                  <ThemedText style={styles.metricValue}>{pointDetails.turnCount}</ThemedText>
                   <ThemedText style={[styles.metricLabel, { color: palette.textMuted }]}>
                     {pointDetails.turnCount === 1 ? 'turn' : 'turns'}
                   </ThemedText>
@@ -242,16 +234,14 @@ export const BetweenPointDisplay = ({
               {pointContextStats.map((stat) => (
                 <View
                   key={stat.label}
-                  style={[styles.metricCard, { backgroundColor: palette.accentOverlay10 }]}>
+                  style={[styles.metricCard, { backgroundColor: palette.accentTint }]}>
                   <MaterialCommunityIcons
                     name={stat.icon}
                     size={scaleBySizeClass(18, sizeClass)}
-                    color={palette.textInverse}
+                    color={palette.text}
                   />
                   <View style={styles.metricTextBlock}>
-                    <ThemedText style={[styles.metricValue, { color: palette.textInverse }]}>
-                      {stat.value}
-                    </ThemedText>
+                    <ThemedText style={styles.metricValue}>{stat.value}</ThemedText>
                     <ThemedText style={[styles.metricLabel, { color: palette.textMuted }]}>
                       {stat.label}
                     </ThemedText>
@@ -322,7 +312,7 @@ export const BetweenPointDisplay = ({
               <MaterialCommunityIcons
                 name="undo"
                 size={scaleBySizeClass(22, sizeClass)}
-                color={palette.textInverse}
+                color={palette.text}
               />
             </Pressable>
           )}
@@ -339,7 +329,7 @@ export const BetweenPointDisplay = ({
               styles.primaryBtn,
               {
                 borderColor: palette.accent,
-                backgroundColor: palette.accentOverlay10,
+                backgroundColor: palette.accentTint,
               },
               pressed && { opacity: 0.7 },
             ]}

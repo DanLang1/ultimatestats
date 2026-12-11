@@ -6,6 +6,7 @@ import { immer } from 'zustand/middleware/immer';
 import { reportHydrationError } from '@/lib/sentry';
 import { LinePreset } from '@/lib/storage/types';
 import { generateId } from '@/lib/utils';
+import { createTrackedStoreHook } from '@/store/createTrackedStoreHook';
 
 interface LinePresetsState {
   presets: LinePreset[];
@@ -86,3 +87,5 @@ export const useLinePresetsStore = create<LinePresetsState>()(
     ),
   ),
 );
+
+export const useTrackedLinePresetsStore = createTrackedStoreHook(useLinePresetsStore);

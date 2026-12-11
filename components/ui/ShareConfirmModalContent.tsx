@@ -82,7 +82,7 @@ export function ShareConfirmModalContent({
               styles.linkBox,
               { backgroundColor: palette.overlay05, borderColor: palette.overlay10 },
             ]}>
-            <ThemedText style={[styles.linkText, { color: palette.modalText }]} numberOfLines={2}>
+            <ThemedText style={[styles.linkText, { color: palette.text }]} numberOfLines={2}>
               {shareUrl}
             </ThemedText>
           </View>
@@ -117,7 +117,7 @@ export function ShareConfirmModalContent({
               pressed && styles.buttonPressed,
             ]}
             onPress={handleCancel}>
-            <ThemedText style={[styles.buttonText, { color: palette.modalText }]}>Close</ThemedText>
+            <ThemedText style={[styles.buttonText, { color: palette.text }]}>Close</ThemedText>
           </Pressable>
         ) : (
           <Pressable
@@ -131,9 +131,7 @@ export function ShareConfirmModalContent({
             testID="share-confirm-cancel"
             onPress={handleCancel}
             disabled={isLoading}>
-            <ThemedText style={[styles.buttonText, { color: palette.modalText }]}>
-              Cancel
-            </ThemedText>
+            <ThemedText style={[styles.buttonText, { color: palette.text }]}>Cancel</ThemedText>
           </Pressable>
         )}
         <Pressable

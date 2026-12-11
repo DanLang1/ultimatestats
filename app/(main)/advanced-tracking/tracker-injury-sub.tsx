@@ -17,7 +17,7 @@ import {
 } from '@/lib/advancedTracking/trackingUtils';
 import {
   persistCurrentLiveGame,
-  useAdvancedTrackingStore,
+  useTrackedAdvancedTrackingStore,
 } from '@/store/advancedTracking/trackingStore';
 import type { InjurySubChange } from '@/store/advancedTracking/trackingStore.types';
 
@@ -27,7 +27,7 @@ export default function TrackerInjurySubScreen() {
     currentGame: game,
     recordInjurySubs,
     updateInjurySubs,
-  } = useAdvancedTrackingStore();
+  } = useTrackedAdvancedTrackingStore();
   const { showAlert } = useAlert();
   const [sideIndex, setSideIndex] = useState(0);
   const [draftLinesBySide, setDraftLinesBySide] = useState<Record<string, string[]>>({});

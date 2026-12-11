@@ -62,7 +62,7 @@ export default function AdvancedEventTimeline({
         </ThemedText>
         <ThemedText style={[styles.headerDivider, { color: palette.textMuted }]}>–</ThemedText>
         <ThemedText style={[styles.headerScore, { color: palette.danger }]}>{oppScore}</ThemedText>
-        <ThemedText style={[styles.headerLabel, { color: palette.textSecondary }]}>
+        <ThemedText style={[styles.headerLabel, { color: palette.textMuted }]}>
           {gameStatus === 'in_progress' ? 'In Progress' : 'Final'}
         </ThemedText>
       </View>

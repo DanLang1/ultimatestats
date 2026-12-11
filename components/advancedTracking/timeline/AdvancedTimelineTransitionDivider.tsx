@@ -29,7 +29,7 @@ export default function AdvancedTimelineTransitionDivider({
     transition.transitionType === 'soft_cap' ||
     transition.transitionType === 'hard_cap';
   const color = isGameTransition ? palette.warning : palette.accent;
-  const backgroundColor = isGameTransition ? palette.warningOverlay10 : palette.accentOverlay10;
+  const backgroundColor = isGameTransition ? palette.warningTint : palette.accentTint;
   const sideLabel =
     'sideId' in transition && transition.sideId != null ? sideLabels[transition.sideId] : undefined;
 

@@ -14,7 +14,7 @@ export default function MissingPlayerStatsGame() {
   const styles = createStyles(sizeClass);
 
   return (
-    <View style={[styles.container, { backgroundColor: palette.primary }]}>
+    <View style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <ScreenHeader
         title="PLAYER STATS"

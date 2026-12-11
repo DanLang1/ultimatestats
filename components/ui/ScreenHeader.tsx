@@ -60,7 +60,7 @@ export function ScreenHeader({
           <MaterialCommunityIcons
             name="arrow-left"
             size={metrics.backIconSize}
-            color={palette.textInverse}
+            color={palette.text}
           />
         ) : (
           <View style={styles.headerSpacer} />

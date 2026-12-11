@@ -46,9 +46,7 @@ export default function HelpContent({
                 />
               </View>
               <View style={styles.legendTextContainer}>
-                <ThemedText style={[styles.legendLabel, { color: palette.textInverse }]}>
-                  OPP D
-                </ThemedText>
+                <ThemedText style={styles.legendLabel}>OPP D</ThemedText>
                 <ThemedText style={[styles.legendDescription, { color: palette.textMuted }]}>
                   Opponent made a defensive play
                 </ThemedText>
@@ -63,9 +61,7 @@ export default function HelpContent({
                 />
               </View>
               <View style={styles.legendTextContainer}>
-                <ThemedText style={[styles.legendLabel, { color: palette.textInverse }]}>
-                  DROP
-                </ThemedText>
+                <ThemedText style={styles.legendLabel}>DROP</ThemedText>
                 <ThemedText style={[styles.legendDescription, { color: palette.textMuted }]}>
                   Your team dropped the disc
                 </ThemedText>
@@ -80,9 +76,7 @@ export default function HelpContent({
                 />
               </View>
               <View style={styles.legendTextContainer}>
-                <ThemedText style={[styles.legendLabel, { color: palette.textInverse }]}>
-                  T/A
-                </ThemedText>
+                <ThemedText style={styles.legendLabel}>T/A</ThemedText>
                 <ThemedText style={[styles.legendDescription, { color: palette.textMuted }]}>
                   Your team threw it away (incomplete pass)
                 </ThemedText>
@@ -98,9 +92,7 @@ export default function HelpContent({
                 />
               </View>
               <View style={styles.legendTextContainer}>
-                <ThemedText style={[styles.legendLabel, { color: palette.textInverse }]}>
-                  50/50
-                </ThemedText>
+                <ThemedText style={styles.legendLabel}>50/50</ThemedText>
                 <ThemedText style={[styles.legendDescription, { color: palette.textMuted }]}>
                   Partial blame on thrower and receiver
                 </ThemedText>
@@ -121,9 +113,7 @@ export default function HelpContent({
                 />
               </View>
               <View style={styles.legendTextContainer}>
-                <ThemedText style={[styles.legendLabel, { color: palette.textInverse }]}>
-                  BLOCK
-                </ThemedText>
+                <ThemedText style={styles.legendLabel}>BLOCK</ThemedText>
                 <ThemedText style={[styles.legendDescription, { color: palette.textMuted }]}>
                   Your team got a block
                 </ThemedText>
@@ -138,9 +128,7 @@ export default function HelpContent({
                 />
               </View>
               <View style={styles.legendTextContainer}>
-                <ThemedText style={[styles.legendLabel, { color: palette.textInverse }]}>
-                  OPP TURN
-                </ThemedText>
+                <ThemedText style={styles.legendLabel}>OPP TURN</ThemedText>
                 <ThemedText style={[styles.legendDescription, { color: palette.textMuted }]}>
                   Opponent made an unforced error
                 </ThemedText>
@@ -168,9 +156,7 @@ export default function HelpContent({
                 />
               </View>
               <View style={styles.legendTextContainer}>
-                <ThemedText style={[styles.legendLabel, { color: palette.textInverse }]}>
-                  Softcap Pending
-                </ThemedText>
+                <ThemedText style={styles.legendLabel}>Softcap Pending</ThemedText>
                 <ThemedText style={[styles.legendDescription, { color: palette.textMuted }]}>
                   Softcap has not activated yet but will after the next score
                 </ThemedText>
@@ -181,13 +167,11 @@ export default function HelpContent({
                 <MaterialCommunityIcons
                   name="hat-fedora"
                   size={metrics.legendIconSize}
-                  color={palette.textInverse}
+                  color={palette.text}
                 />
               </View>
               <View style={styles.legendTextContainer}>
-                <ThemedText style={[styles.legendLabel, { color: palette.textInverse }]}>
-                  Softcap Active
-                </ThemedText>
+                <ThemedText style={styles.legendLabel}>Softcap Active</ThemedText>
                 <ThemedText style={[styles.legendDescription, { color: palette.textMuted }]}>
                   Softcap is in effect - game is to current score + 1
                 </ThemedText>
@@ -198,13 +182,11 @@ export default function HelpContent({
                 <MaterialCommunityIcons
                   name="hard-hat"
                   size={metrics.legendIconSize}
-                  color={palette.textInverse}
+                  color={palette.text}
                 />
               </View>
               <View style={styles.legendTextContainer}>
-                <ThemedText style={[styles.legendLabel, { color: palette.textInverse }]}>
-                  Hardcap
-                </ThemedText>
+                <ThemedText style={styles.legendLabel}>Hardcap</ThemedText>
                 <ThemedText style={[styles.legendDescription, { color: palette.textMuted }]}>
                   Timer reached zero - game ends after next score unless tied
                 </ThemedText>
@@ -228,9 +210,7 @@ export default function HelpContent({
           color={palette.accent}
         />
         <View style={styles.tutorialButtonContent}>
-          <ThemedText style={[styles.tutorialButtonTitle, { color: palette.textInverse }]}>
-            Advanced Tracker Guide
-          </ThemedText>
+          <ThemedText style={styles.tutorialButtonTitle}>Advanced Tracker Guide</ThemedText>
           <ThemedText style={[styles.tutorialButtonSubtitle, { color: palette.textMuted }]}>
             Gestures and quick reference
           </ThemedText>
@@ -258,9 +238,7 @@ export default function HelpContent({
           color={palette.accent}
         />
         <View style={styles.tutorialButtonContent}>
-          <ThemedText style={[styles.tutorialButtonTitle, { color: palette.textInverse }]}>
-            Advanced Tutorial: Buttons
-          </ThemedText>
+          <ThemedText style={styles.tutorialButtonTitle}>Advanced Tutorial: Buttons</ThemedText>
           <ThemedText style={[styles.tutorialButtonSubtitle, { color: palette.textMuted }]}>
             Practice line selection and the action buttons
           </ThemedText>
@@ -288,9 +266,7 @@ export default function HelpContent({
           color={palette.accent}
         />
         <View style={styles.tutorialButtonContent}>
-          <ThemedText style={[styles.tutorialButtonTitle, { color: palette.textInverse }]}>
-            Advanced Tutorial: Gestures
-          </ThemedText>
+          <ThemedText style={styles.tutorialButtonTitle}>Advanced Tutorial: Gestures</ThemedText>
           <ThemedText style={[styles.tutorialButtonSubtitle, { color: palette.textMuted }]}>
             Practice line selection and swipe gestures
           </ThemedText>
@@ -315,9 +291,7 @@ export default function HelpContent({
           color={palette.accent}
         />
         <View style={styles.tutorialButtonContent}>
-          <ThemedText style={[styles.tutorialButtonTitle, { color: palette.textInverse }]}>
-            Basic Scoreboard Guide
-          </ThemedText>
+          <ThemedText style={styles.tutorialButtonTitle}>Basic Scoreboard Guide</ThemedText>
           <ThemedText style={[styles.tutorialButtonSubtitle, { color: palette.textMuted }]}>
             Learn scoring, timers, and undo
           </ThemedText>
@@ -342,9 +316,7 @@ export default function HelpContent({
           color={palette.accent}
         />
         <View style={styles.tutorialButtonContent}>
-          <ThemedText style={[styles.tutorialButtonTitle, { color: palette.textInverse }]}>
-            Basic Stats Guide
-          </ThemedText>
+          <ThemedText style={styles.tutorialButtonTitle}>Basic Stats Guide</ThemedText>
           <ThemedText style={[styles.tutorialButtonSubtitle, { color: palette.textMuted }]}>
             How to track player statistics
           </ThemedText>
@@ -371,9 +343,7 @@ export default function HelpContent({
           color={palette.accent}
         />
         <View style={styles.tutorialButtonContent}>
-          <ThemedText style={[styles.tutorialButtonTitle, { color: palette.textInverse }]}>
-            Privacy Policy
-          </ThemedText>
+          <ThemedText style={styles.tutorialButtonTitle}>Privacy Policy</ThemedText>
           <ThemedText style={[styles.tutorialButtonSubtitle, { color: palette.textMuted }]}>
             TLDR: Local first with options for sharing
           </ThemedText>

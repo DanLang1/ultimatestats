@@ -50,7 +50,7 @@ Principles 1–8 come from decisions the user made while redesigning Saved Games
 4. **No outlines; at most one surface.** Prefer a single borderless filled surface
    (`palette.overlay05` or the analytics card tokens) over outlined boxes. Never nest a box inside a
    box. Inside a surface, separate rows with a hairline (`palette.overlay08`) or spacing only.
-   Show selection with a tint (`palette.accentOverlay10`), not a border.
+   Show selection with a tint (`palette.accentTint`), not a border.
 5. **Group repeated items; don't card each one.** Lists of similar items become grouped rows under a
    section header that summarizes the group (Saved Games groups by day, with that day's record
    when it has more than one game).
@@ -85,7 +85,7 @@ Most redesigns end up with less than they started with; a change that only adds 
   `inlineStyle: 'text'`, plus an `accessibilityLabel` when the word needs context ("Select games").
   Keep icons for glyphs everyone reads the same way, like share.
 - **Spend emphasis deliberately.** One filled primary action per view. Secondary actions are tonal:
-  a borderless `palette.accentOverlay15` fill with accent text, so the tap target stays obvious
+  a borderless `palette.accentTintStrong` fill with accent text, so the tap target stays obvious
   without an outline. Text-only (ghost) styling is for header actions. Red only on the destructive
   action itself. At most one highlighted surface per card (a winner's row, a colored header).
 - **Similar things look identical.** Items of the same kind share exact styling; a repeated leading

@@ -7,7 +7,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { Player, PointLineRecord } from '@/lib/storage/types';
 import { pluralize } from '@/lib/utils';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 import { Fonts } from '@/theme/theme';
 
 import { ModalPlayerGrid } from './ModalPlayerGrid';
@@ -40,13 +40,13 @@ export function PresetEditView({
   const { palette } = useTheme();
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
-  const { linePlayerSortOrder } = useSettingsStore();
+  const { linePlayerSortOrder } = useTrackedSettingsStore();
   const nameInputRef = useRef<TextInput>(null);
 
   const canSave = presetName.trim().length > 0 && selectedIds.length > 0;
 
   return (
-    <View style={[styles.container, { backgroundColor: palette.primary, paddingTop: 12 }]}>
+    <View style={[styles.container, { backgroundColor: palette.background, paddingTop: 12 }]}>
       <View style={styles.headerRow}>
         <Pressable
           onPress={onBack}
@@ -58,7 +58,7 @@ export function PresetEditView({
           <MaterialCommunityIcons
             name="arrow-left"
             size={scaleBySizeClass(22, sizeClass)}
-            color={palette.textInverse}
+            color={palette.text}
           />
         </Pressable>
 
@@ -69,7 +69,7 @@ export function PresetEditView({
             onPress={() => nameInputRef.current?.focus()}>
             <TextInput
               ref={nameInputRef}
-              style={[styles.presetNameInput, { color: palette.textInverse }]}
+              style={[styles.presetNameInput, { color: palette.text }]}
               value={presetName}
               onChangeText={onPresetNameChange}
               placeholder="Preset Name"

@@ -40,7 +40,7 @@ export default function SavedGamesHeader({
   const styles = createStyles(sizeClass);
 
   // A switchable team reads as the screen's main control, so it gets the primary text color.
-  const titleColor = onSwitchTeam ? palette.textInverse : palette.textMuted;
+  const titleColor = onSwitchTeam ? palette.text : palette.textMuted;
   const titleText = (
     <ThemedText
       style={[styles.title, { color: titleColor }]}
@@ -62,7 +62,7 @@ export default function SavedGamesHeader({
         <MaterialCommunityIcons
           name="arrow-left"
           size={scaleBySizeClass(24, sizeClass)}
-          color={palette.textInverse}
+          color={palette.text}
         />
       </Pressable>
 
@@ -81,7 +81,7 @@ export default function SavedGamesHeader({
             onPress={onSwitchTeam}
             style={({ pressed }) => [
               styles.teamSwitcher,
-              { backgroundColor: pressed ? palette.overlay12 : palette.overlay08 },
+              { backgroundColor: pressed ? palette.overlay10 : palette.overlay08 },
             ]}>
             {titleText}
             <MaterialCommunityIcons

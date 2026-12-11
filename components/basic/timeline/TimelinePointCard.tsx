@@ -80,12 +80,12 @@ export default function TimelinePointCard({
   const goalMatchingColor = getMatchingTypeColor(goalMatchingType, {
     mmpColor,
     fmpColor,
-    fallbackColor: palette.textInverse,
+    fallbackColor: palette.text,
   });
   const assistMatchingColor = getMatchingTypeColor(assistMatchingType, {
     mmpColor,
     fmpColor,
-    fallbackColor: palette.textInverse,
+    fallbackColor: palette.text,
   });
   const { isCallahan, mergedEvents, hasVisibleEvents, splitToGoalMs } = buildPointCardTimelineData(
     point,

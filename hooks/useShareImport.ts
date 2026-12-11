@@ -13,7 +13,7 @@ import {
 } from '@/lib/sharing';
 import { SavedGame, SavedTeam } from '@/lib/storage';
 import { supabase } from '@/lib/supabase';
-import { useTeamStore } from '@/store/teamStore';
+import { useTrackedTeamStore } from '@/store/teamStore';
 
 type GamePayload = Extract<SharedPayload, { type: 'game' }>;
 type AdvancedGamePayload = Extract<SharedPayload, { type: 'advanced-game' }>;
@@ -98,7 +98,7 @@ function isExpectedShareImportError(error: Error): boolean {
 }
 
 export function useShareImport(shareId: string | undefined) {
-  const teams = useTeamStore((state) => state.teams);
+  const { teams } = useTrackedTeamStore();
   const savedGames = useSavedBasicGames();
   const { data: advancedGameSummaries } = useAdvancedGameSummaries();
   // Only set after a user action (import confirmed/cancelled) to override the derived state

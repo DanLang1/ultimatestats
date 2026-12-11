@@ -32,8 +32,9 @@ import {
   selectIsOnHalftimeBreak,
   selectNextPointLineStatus,
   useGameStore,
+  useTrackedGameStore,
 } from '@/store/basic/gameStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 import { useCurrentTeam } from '@/store/teamStore';
 
 export default function LiveScoreboard() {
@@ -73,14 +74,14 @@ export default function LiveScoreboard() {
     pendingTimeoutModal,
     eventToastSignal,
     clearEventToastSignal,
-  } = useGameStore();
+  } = useTrackedGameStore();
   const isBetweenPoints = useGameStore(selectIsBetweenPoints);
   const hasReachedGameTotal = useGameStore(selectIsDecidedBetweenPoints);
   const isOnHalftimeBreak = useGameStore(selectIsOnHalftimeBreak);
   const nextPointLineStatus = useGameStore(selectNextPointLineStatus);
   const finishGame = useFinishBasicGame();
   const [isFinishingGame, setIsFinishingGame] = useState(false);
-  const { lineCallingEnabled, team1Color, team2Color } = useSettingsStore();
+  const { lineCallingEnabled, team1Color, team2Color } = useTrackedSettingsStore();
   const [pendingTurnoverType, setPendingTurnoverType] = useState<TurnoverType | null>(null);
 
   const { handleContinue: endTimeout } = useTimeoutTimer();

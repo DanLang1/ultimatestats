@@ -52,17 +52,15 @@ export default function TutorialTurnoverEntry({
         ]}>
         <View style={styles.content}>
           <View style={styles.header}>
-            <ThemedText style={[styles.teamName, { color: palette.modalText }]}>
-              {teamName}
-            </ThemedText>
-            <ThemedText style={[styles.question, { color: palette.modalText }]}>
+            <ThemedText style={[styles.teamName, { color: palette.text }]}>{teamName}</ThemedText>
+            <ThemedText style={[styles.question, { color: palette.text }]}>
               Who made the block?
             </ThemedText>
             <Animated.View
               entering={FadeIn}
               style={[
                 styles.badge,
-                { backgroundColor: palette.successOverlay15, borderColor: palette.success },
+                { backgroundColor: palette.successTintStrong, borderColor: palette.success },
               ]}>
               <ThemedText style={[styles.badgeLabel, { color: palette.success }]}>EVENT</ThemedText>
               <ThemedText style={[styles.badgeValue, { color: palette.success }]}>

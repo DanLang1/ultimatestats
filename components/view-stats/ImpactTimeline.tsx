@@ -357,7 +357,7 @@ export default function ImpactTimeline({ data }: ImpactTimelineProps) {
                   style={{
                     fontSize: toggleFontSize,
                     fontFamily: Fonts.semiBold,
-                    color: isActive ? palette.textPrimary : palette.textMuted,
+                    color: isActive ? palette.text : palette.textMuted,
                   }}>
                   {mode === 'event' ? 'Event' : 'Game'}
                 </ThemedText>

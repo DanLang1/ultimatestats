@@ -39,9 +39,9 @@ import {
   SHARE_DATA_UPLOAD_ERROR_MESSAGE,
 } from '@/lib/sharing/shareActionUtils';
 import { leaveStatsScreen, type StatsScreenOrigin } from '@/lib/statsRouteScope';
-import { useSavedAdvancedGamesStore } from '@/store/advancedTracking/savedGamesStore';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
-import { useTournamentStore } from '@/store/tournamentStore';
+import { useTrackedSavedAdvancedGamesStore } from '@/store/advancedTracking/savedGamesStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedTournamentStore } from '@/store/tournamentStore';
 import { Fonts } from '@/theme/theme';
 
 const MIN_PLAYED_AT_DATE = new Date(MIN_PLAYED_AT_YEAR, 0, 1);
@@ -57,9 +57,9 @@ export default function AdvancedSavedGameStatsScreen({
   const { isLandscape, sizeClass } = useLayout();
   const styles = createStyles(isLandscape, sizeClass);
   const { showAlert } = useAlert();
-  const { deleteSavedGame } = useAdvancedTrackingStore();
-  const removeGameFromTournament = useTournamentStore((state) => state.removeGameFromTournament);
-  const saveAdvancedGame = useSavedAdvancedGamesStore((state) => state.saveGame);
+  const { deleteSavedGame } = useTrackedAdvancedTrackingStore();
+  const { removeGameFromTournament } = useTrackedTournamentStore();
+  const { saveGame: saveAdvancedGame } = useTrackedSavedAdvancedGamesStore();
   const { data: rawGame, isLoading } = useAdvancedGame(gameId);
   const [pendingShareAction, setPendingShareAction] = useState<(() => Promise<string>) | null>(
     null,
@@ -250,7 +250,7 @@ export default function AdvancedSavedGameStatsScreen({
   ];
 
   return (
-    <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <ScreenHeader
         title="ADVANCED GAME"
@@ -319,9 +319,7 @@ export default function AdvancedSavedGameStatsScreen({
               <ThemedText style={[styles.dateLabel, { color: palette.textMuted }]}>
                 PLAYED AT
               </ThemedText>
-              <ThemedText style={[styles.dateValue, { color: palette.textInverse }]}>
-                {formatDate(timestamp)}
-              </ThemedText>
+              <ThemedText style={styles.dateValue}>{formatDate(timestamp)}</ThemedText>
               {hasPlayedAt ? (
                 <ThemedText style={[styles.dateSecondary, { color: palette.textMuted }]}>
                   Recorded {formatDate(rawGame.createdAt)}

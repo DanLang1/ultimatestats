@@ -38,7 +38,7 @@ export default function SavedGamesFilterChip({
       onPress={onPress}
       style={({ pressed }) => [
         styles.chip,
-        { backgroundColor: palette.accentOverlay15 },
+        { backgroundColor: palette.accentTintStrong },
         pressed && styles.chipPressed,
       ]}>
       {leadingIcon != null && (

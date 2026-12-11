@@ -24,7 +24,7 @@ export function TeamActionsBarButton({
   const { sizeClass } = useLayout();
   const { palette } = useTheme();
   const styles = createStyles(sizeClass);
-  const color = variant === 'danger' ? palette.danger : palette.textInverse;
+  const color = variant === 'danger' ? palette.danger : palette.text;
 
   return (
     <Pressable

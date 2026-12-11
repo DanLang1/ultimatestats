@@ -78,18 +78,18 @@ export function ImportGamePreviewContent({
         size={metrics.statusIconMedium}
         color={palette.accent}
       />
-      <ThemedText style={[styles.title, { color: palette.modalText }]}>Import game?</ThemedText>
+      <ThemedText style={[styles.title, { color: palette.text }]}>Import game?</ThemedText>
       {state.isUpdate && (
-        <ThemedText style={[styles.subtitle, { color: palette.modalTextMuted }]}>
+        <ThemedText style={[styles.subtitle, { color: palette.textMuted }]}>
           You already have this game. Importing will replace your saved copy.
         </ThemedText>
       )}
       <View style={styles.previewCard}>
-        <ThemedText style={[styles.previewTeams, { color: palette.modalText }]}>
+        <ThemedText style={[styles.previewTeams, { color: palette.text }]}>
           {teamName} vs {opponentName}
         </ThemedText>
         <ScoreBadge score1={score1} score2={score2} size="large" />
-        <ThemedText style={[styles.previewMeta, { color: palette.modalTextMuted }]}>
+        <ThemedText style={[styles.previewMeta, { color: palette.textMuted }]}>
           {formatDate(timestamp)} &middot; {pointsTracked} point
           {pointsTracked !== 1 ? 's' : ''} tracked
         </ThemedText>
@@ -98,7 +98,7 @@ export function ImportGamePreviewContent({
         <Pressable
           style={[styles.button, { backgroundColor: palette.overlay10 }]}
           onPress={onDismiss}>
-          <ThemedText style={[styles.buttonText, { color: palette.modalText }]}>Cancel</ThemedText>
+          <ThemedText style={[styles.buttonText, { color: palette.text }]}>Cancel</ThemedText>
         </Pressable>
         <Pressable style={[styles.button, { backgroundColor: palette.accent }]} onPress={onImport}>
           <ThemedText style={[styles.buttonText, { color: palette.textOnAccent }]}>

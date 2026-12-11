@@ -62,7 +62,7 @@ export const ScoreBarMainRow = ({
         timeoutDotsTestID="timeout-dots-focus"
       />
 
-      <View style={[styles.centerCard, { backgroundColor: palette.primary }]}>
+      <View style={[styles.centerCard, { backgroundColor: palette.background }]}>
         <View style={styles.centerTimerRow}>
           {showPointTimer && canPause && (
             <Pressable testID="scorebar-pause" onPress={handlePause} hitSlop={8}>
@@ -79,7 +79,7 @@ export const ScoreBarMainRow = ({
             showPointTimer={showPointTimer}
             pointIsOver={pointIsOver}
             isPointTimerPaused={isPointTimerPaused}
-            style={[styles.centerTimer, { color: palette.textInverse }]}
+            style={[styles.centerTimer, { color: palette.text }]}
           />
         </View>
         {isPointTimerPaused && (

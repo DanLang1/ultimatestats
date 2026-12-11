@@ -7,7 +7,7 @@ export function HalftimeHeader() {
   const { palette } = useTheme();
   const timer = useHalftimeTimer();
 
-  let countdownColor: string = palette.textInverse;
+  let countdownColor: string = palette.text;
   if (timer.isOvertime) {
     countdownColor = palette.danger;
   } else if (timer.isComplete) {

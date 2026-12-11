@@ -21,7 +21,7 @@ export function ImportStatusContent(props: ImportStatusContentProps) {
     return (
       <View style={styles.content}>
         <ActivityIndicator size="large" color={palette.accent} />
-        <ThemedText style={[styles.title, { color: palette.modalText }]}>
+        <ThemedText style={[styles.title, { color: palette.text }]}>
           {props.status === 'saving' ? 'Importing...' : 'Loading shared data...'}
         </ThemedText>
       </View>
@@ -35,14 +35,14 @@ export function ImportStatusContent(props: ImportStatusContentProps) {
         size={metrics.statusIconLarge}
         color={palette.danger}
       />
-      <ThemedText style={[styles.title, { color: palette.modalText }]}>Import Failed</ThemedText>
-      <ThemedText style={[styles.subtitle, { color: palette.modalTextMuted }]}>
+      <ThemedText style={[styles.title, { color: palette.text }]}>Import Failed</ThemedText>
+      <ThemedText style={[styles.subtitle, { color: palette.textMuted }]}>
         {props.message}
       </ThemedText>
       <Pressable
         style={[styles.button, { backgroundColor: palette.overlay10 }]}
         onPress={props.onDismiss}>
-        <ThemedText style={[styles.buttonText, { color: palette.modalText }]}>OK</ThemedText>
+        <ThemedText style={[styles.buttonText, { color: palette.text }]}>OK</ThemedText>
       </Pressable>
     </View>
   );

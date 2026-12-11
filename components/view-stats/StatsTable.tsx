@@ -17,7 +17,7 @@ import { GameEvent } from '@/lib/basic/types';
 import { getPlayerName } from '@/lib/playerUtils';
 import { BASIC_PLAYER_STATS_PATHNAME, type StatsRouteScope } from '@/lib/statsRouteScope';
 import { Player, PointLineRecord, SavedGame } from '@/lib/storage';
-import { usePlayerStatsStore } from '@/store/playerStatsStore';
+import { useTrackedPlayerStatsStore } from '@/store/playerStatsStore';
 import { Fonts } from '@/theme/theme';
 
 type SortKey =
@@ -90,7 +90,7 @@ export default function StatsTable({
     return playingTimeStats?.get(playerId) ?? null;
   };
 
-  const { openPlayerStats } = usePlayerStatsStore();
+  const { openPlayerStats } = useTrackedPlayerStatsStore();
 
   const handlePlayerPress = (playerId: string) => {
     openPlayerStats(
@@ -240,65 +240,49 @@ export default function StatsTable({
           ]}>
           <View style={styles.legendGrid}>
             <View style={styles.legendItem}>
-              <ThemedText style={[styles.legendAbbr, { color: palette.textInverse }]}>
-                +/-
-              </ThemedText>
+              <ThemedText style={styles.legendAbbr}>+/-</ThemedText>
               <ThemedText style={[styles.legendLabel, { color: palette.textMuted }]}>
                 Plus/Minus
               </ThemedText>
             </View>
             <View style={styles.legendItem}>
-              <ThemedText style={[styles.legendAbbr, { color: palette.textInverse }]}>
-                Ast
-              </ThemedText>
+              <ThemedText style={styles.legendAbbr}>Ast</ThemedText>
               <ThemedText style={[styles.legendLabel, { color: palette.textMuted }]}>
                 Assists
               </ThemedText>
             </View>
             <View style={styles.legendItem}>
-              <ThemedText style={[styles.legendAbbr, { color: palette.textInverse }]}>
-                Blk
-              </ThemedText>
+              <ThemedText style={styles.legendAbbr}>Blk</ThemedText>
               <ThemedText style={[styles.legendLabel, { color: palette.textMuted }]}>
                 Blocks
               </ThemedText>
             </View>
             <View style={styles.legendItem}>
-              <ThemedText style={[styles.legendAbbr, { color: palette.textInverse }]}>
-                T/A
-              </ThemedText>
+              <ThemedText style={styles.legendAbbr}>T/A</ThemedText>
               <ThemedText style={[styles.legendLabel, { color: palette.textMuted }]}>
                 Throwaways
               </ThemedText>
             </View>
             <View style={styles.legendItem}>
-              <ThemedText style={[styles.legendAbbr, { color: palette.textInverse }]}>
-                Drp
-              </ThemedText>
+              <ThemedText style={styles.legendAbbr}>Drp</ThemedText>
               <ThemedText style={[styles.legendLabel, { color: palette.textMuted }]}>
                 Drops
               </ThemedText>
             </View>
             <View style={styles.legendItem}>
-              <ThemedText style={[styles.legendAbbr, { color: palette.textInverse }]}>
-                O-Eff
-              </ThemedText>
+              <ThemedText style={styles.legendAbbr}>O-Eff</ThemedText>
               <ThemedText style={[styles.legendLabel, { color: palette.textMuted }]}>
                 Off. Efficiency
               </ThemedText>
             </View>
             <View style={styles.legendItem}>
-              <ThemedText style={[styles.legendAbbr, { color: palette.textInverse }]}>
-                D-Eff
-              </ThemedText>
+              <ThemedText style={styles.legendAbbr}>D-Eff</ThemedText>
               <ThemedText style={[styles.legendLabel, { color: palette.textMuted }]}>
                 Def. Efficiency
               </ThemedText>
             </View>
             <View style={styles.legendItem}>
-              <ThemedText style={[styles.legendAbbr, { color: palette.textInverse }]}>
-                PP
-              </ThemedText>
+              <ThemedText style={styles.legendAbbr}>PP</ThemedText>
               <ThemedText style={[styles.legendLabel, { color: palette.textMuted }]}>
                 Points Played
               </ThemedText>
@@ -345,44 +329,32 @@ export default function StatsTable({
                   styles.tableRow,
                   { borderBottomColor: palette.overlay10 },
                   index === sortedStats.length - 1 && { borderBottomWidth: 0 },
-                  index % 2 === 1 && { backgroundColor: palette.overlay02 },
+                  index % 2 === 1 && { backgroundColor: palette.overlay05 },
                 ]}
                 onPress={() => handlePlayerPress(player.id)}>
-                <ThemedText style={[styles.cell, styles.nameCell, { color: palette.textInverse }]}>
-                  {player.name}
-                </ThemedText>
+                <ThemedText style={[styles.cell, styles.nameCell]}>{player.name}</ThemedText>
                 <ThemedText
                   style={[
                     styles.cell,
                     styles.plusMinusCell,
-                    { color: palette.textInverse },
+                    { color: palette.text },
                     player.plusMinus > 0 && { color: palette.success },
                     player.plusMinus < 0 && { color: palette.danger },
                   ]}>
                   {player.plusMinus > 0 ? '+' : ''}
                   {player.plusMinus}
                 </ThemedText>
-                <ThemedText style={[styles.cell, { color: palette.textInverse }]}>
-                  {player.goals || '-'}
-                </ThemedText>
-                <ThemedText style={[styles.cell, { color: palette.textInverse }]}>
-                  {player.assists || '-'}
-                </ThemedText>
-                <ThemedText style={[styles.cell, { color: palette.textInverse }]}>
-                  {player.blocks || '-'}
-                </ThemedText>
-                <ThemedText style={[styles.cell, { color: palette.textInverse }]}>
-                  {player.throwaways || '-'}
-                </ThemedText>
-                <ThemedText style={[styles.cell, { color: palette.textInverse }]}>
-                  {player.drops || '-'}
-                </ThemedText>
+                <ThemedText style={styles.cell}>{player.goals || '-'}</ThemedText>
+                <ThemedText style={styles.cell}>{player.assists || '-'}</ThemedText>
+                <ThemedText style={styles.cell}>{player.blocks || '-'}</ThemedText>
+                <ThemedText style={styles.cell}>{player.throwaways || '-'}</ThemedText>
+                <ThemedText style={styles.cell}>{player.drops || '-'}</ThemedText>
                 {hasPlayingTimeData && (
                   <>
                     <ThemedText
                       style={[
                         styles.cell,
-                        { color: palette.textInverse },
+                        { color: palette.text },
                         (pStats?.oPoints ?? 0) > 0 &&
                           (pStats?.oEfficiency ?? 0) >= 0.6 && {
                             color: palette.success,
@@ -399,7 +371,7 @@ export default function StatsTable({
                     <ThemedText
                       style={[
                         styles.cell,
-                        { color: palette.textInverse },
+                        { color: palette.text },
                         (pStats?.dPoints ?? 0) > 0 &&
                           (pStats?.dEfficiency ?? 0) >= 0.25 && {
                             color: palette.success,
@@ -413,9 +385,7 @@ export default function StatsTable({
                         ? formatEfficiency(pStats.dEfficiency)
                         : '-'}
                     </ThemedText>
-                    <ThemedText style={[styles.cell, { color: palette.textInverse }]}>
-                      {pStats?.pointsPlayed ?? '-'}
-                    </ThemedText>
+                    <ThemedText style={styles.cell}>{pStats?.pointsPlayed ?? '-'}</ThemedText>
                   </>
                 )}
               </TouchableOpacity>
@@ -471,7 +441,7 @@ export default function StatsTable({
                     styles.portraitTableRow,
                     { borderBottomColor: palette.overlay10 },
                     index === sortedStats.length - 1 && { borderBottomWidth: 0 },
-                    index % 2 === 1 && { backgroundColor: palette.overlay02 },
+                    index % 2 === 1 && { backgroundColor: palette.overlay05 },
                   ]}
                   onPress={() => handlePlayerPress(player.id)}>
                   {visibleColumns.map((column) => {
@@ -484,7 +454,6 @@ export default function StatsTable({
                             styles.portraitNameCell,
                             {
                               width: getPortraitColumnWidth(column.key),
-                              color: palette.textInverse,
                             },
                           ]}>
                           {player.name}
@@ -500,7 +469,7 @@ export default function StatsTable({
                             styles.plusMinusCell,
                             {
                               width: getPortraitColumnWidth(column.key),
-                              color: palette.textInverse,
+                              color: palette.text,
                             },
                             player.plusMinus > 0 && { color: palette.success },
                             player.plusMinus < 0 && { color: palette.danger },
@@ -518,7 +487,6 @@ export default function StatsTable({
                             styles.portraitCell,
                             {
                               width: getPortraitColumnWidth(column.key),
-                              color: palette.textInverse,
                             },
                           ]}>
                           {player.goals || '-'}
@@ -533,7 +501,6 @@ export default function StatsTable({
                             styles.portraitCell,
                             {
                               width: getPortraitColumnWidth(column.key),
-                              color: palette.textInverse,
                             },
                           ]}>
                           {player.assists || '-'}
@@ -548,7 +515,6 @@ export default function StatsTable({
                             styles.portraitCell,
                             {
                               width: getPortraitColumnWidth(column.key),
-                              color: palette.textInverse,
                             },
                           ]}>
                           {player.blocks || '-'}
@@ -563,7 +529,6 @@ export default function StatsTable({
                             styles.portraitCell,
                             {
                               width: getPortraitColumnWidth(column.key),
-                              color: palette.textInverse,
                             },
                           ]}>
                           {player.throwaways || '-'}
@@ -578,7 +543,6 @@ export default function StatsTable({
                             styles.portraitCell,
                             {
                               width: getPortraitColumnWidth(column.key),
-                              color: palette.textInverse,
                             },
                           ]}>
                           {player.drops || '-'}
@@ -593,7 +557,7 @@ export default function StatsTable({
                             styles.portraitCell,
                             {
                               width: getPortraitColumnWidth(column.key),
-                              color: palette.textInverse,
+                              color: palette.text,
                             },
                             (pStats?.oPoints ?? 0) > 0 &&
                               (pStats?.oEfficiency ?? 0) >= 0.6 && {
@@ -618,7 +582,7 @@ export default function StatsTable({
                             styles.portraitCell,
                             {
                               width: getPortraitColumnWidth(column.key),
-                              color: palette.textInverse,
+                              color: palette.text,
                             },
                             (pStats?.dPoints ?? 0) > 0 &&
                               (pStats?.dEfficiency ?? 0) >= 0.25 && {
@@ -640,7 +604,7 @@ export default function StatsTable({
                         key={`${player.id}-${column.key}`}
                         style={[
                           styles.portraitCell,
-                          { width: getPortraitColumnWidth(column.key), color: palette.textInverse },
+                          { width: getPortraitColumnWidth(column.key) },
                         ]}>
                         {pStats?.pointsPlayed ?? '-'}
                       </ThemedText>

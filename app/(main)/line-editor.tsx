@@ -16,9 +16,9 @@ import {
   getSequenceNumber,
 } from '@/lib/genderRatioUtils';
 import { getRecentLines, RecentLine } from '@/lib/lineUtils';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useLinePresetsStore } from '@/store/linePresetsStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedLinePresetsStore } from '@/store/linePresetsStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 import { useCurrentTeam } from '@/store/teamStore';
 import { Fonts } from '@/theme/theme';
 
@@ -37,12 +37,12 @@ export default function LineEditor() {
     setCurrentLine,
     recordLineForPoint,
     setLineSkippedForNextPoint,
-  } = useGameStore();
+  } = useTrackedGameStore();
 
   const { genderRatioEnabled, firstPointRatio, numPlayers, linePlayerSortOrder } =
-    useSettingsStore();
+    useTrackedSettingsStore();
 
-  const allPresets = useLinePresetsStore((state) => state.presets);
+  const { presets: allPresets } = useTrackedLinePresetsStore();
   const presets = allPresets.filter((p) => p.teamId === currentTeam.id);
   const recentLines: RecentLine[] = getRecentLines(pointLines, currentPoint);
 
@@ -153,7 +153,7 @@ export default function LineEditor() {
     : `Set Line · Point ${currentPoint}`;
 
   return (
-    <View style={[styles.container, { backgroundColor: palette.primary }]}>
+    <View style={[styles.container, { backgroundColor: palette.background }]}>
       <View style={[styles.header, { borderBottomColor: palette.border }]}>
         <View style={styles.headerTop}>
           <Pressable
@@ -173,9 +173,7 @@ export default function LineEditor() {
             />
           </Pressable>
           <View style={styles.headerTitleRow}>
-            <ThemedText style={[styles.headerTitle, { color: palette.textInverse }]}>
-              {headerTitle}
-            </ThemedText>
+            <ThemedText style={styles.headerTitle}>{headerTitle}</ThemedText>
           </View>
           {isLandscape && (genderRatioEnabled || showRatioWarning) && (
             <View style={styles.ratioInline}>
@@ -263,9 +261,7 @@ export default function LineEditor() {
               size={scaleBySizeClass(18, sizeClass)}
               color={palette.textMuted}
             />
-            <ThemedText style={[styles.loadLineText, { color: palette.textInverse }]}>
-              {sourceLabel}
-            </ThemedText>
+            <ThemedText style={styles.loadLineText}>{sourceLabel}</ThemedText>
             <MaterialCommunityIcons
               name="chevron-down"
               size={scaleBySizeClass(20, sizeClass)}
@@ -331,7 +327,7 @@ export default function LineEditor() {
                   style={[
                     styles.subTypeChipText,
                     {
-                      color: subType === 'injury' ? palette.textOnAccent : palette.textInverse,
+                      color: subType === 'injury' ? palette.textOnAccent : palette.text,
                     },
                   ]}>
                   Injury Sub
@@ -351,7 +347,7 @@ export default function LineEditor() {
                   style={[
                     styles.subTypeChipText,
                     {
-                      color: subType === 'replacement' ? palette.textOnAccent : palette.textInverse,
+                      color: subType === 'replacement' ? palette.textOnAccent : palette.text,
                     },
                   ]}>
                   Replace Line
@@ -398,9 +394,7 @@ export default function LineEditor() {
               size={scaleBySizeClass(48, sizeClass)}
               color={palette.textMuted}
             />
-            <ThemedText style={[styles.emptyStateTitle, { color: palette.textInverse }]}>
-              No Active Players
-            </ThemedText>
+            <ThemedText style={styles.emptyStateTitle}>No Active Players</ThemedText>
             <ThemedText style={[styles.emptyStateText, { color: palette.textMuted }]}>
               Add players to your roster to set a line for the next point
             </ThemedText>

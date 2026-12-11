@@ -125,7 +125,7 @@ export function ResponsiveHeaderActions({
           <BottomSheet
             onDismiss={() => setIsMenuVisible(false)}
             overlayColor={palette.overlayDark88}
-            sheetStyle={[styles.advancedSheet, { backgroundColor: palette.primary }]}
+            sheetStyle={[styles.advancedSheet, { backgroundColor: palette.background }]}
             minBottomPadding={12}>
             <View accessible={false} style={styles.advancedContent}>
               <View
@@ -179,7 +179,7 @@ export function ResponsiveHeaderActions({
               style={[
                 styles.menuSheet,
                 {
-                  backgroundColor: palette.modalBg,
+                  backgroundColor: palette.background,
                   borderColor: palette.overlay15,
                   bottom: Math.max(insets.bottom, 12),
                 },
@@ -194,7 +194,7 @@ export function ResponsiveHeaderActions({
                   disabled={action.disabled}
                   onPress={() => handleMenuAction(action.onPress)}>
                   {action.menuIcon ?? action.inlineIcon}
-                  <ThemedText style={[styles.menuActionText, { color: palette.modalText }]}>
+                  <ThemedText style={[styles.menuActionText, { color: palette.text }]}>
                     {action.label}
                   </ThemedText>
                 </Pressable>
@@ -206,7 +206,7 @@ export function ResponsiveHeaderActions({
                   pressed && styles.buttonPressed,
                 ]}
                 onPress={() => setIsMenuVisible(false)}>
-                <ThemedText style={[styles.menuCancelText, { color: palette.modalText }]}>
+                <ThemedText style={[styles.menuCancelText, { color: palette.text }]}>
                   Cancel
                 </ThemedText>
               </Pressable>

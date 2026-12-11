@@ -42,8 +42,8 @@ export default function TimeOfPossessionSection({
   const { palette } = useTheme();
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
-  // palette.primary approximates the card background well enough for contrast checks
-  const cardBg = palette.primary;
+  // palette.background approximates the card background well enough for contrast checks
+  const cardBg = palette.background;
   // Bar: 3:1 contrast (WCAG minimum for UI elements)
   const t1BarColor = team1Color ? ensureContrast(team1Color, cardBg, 3) : palette.accent;
   const t2BarColor = team2Color ? ensureContrast(team2Color, cardBg, 3) : palette.overlay20;

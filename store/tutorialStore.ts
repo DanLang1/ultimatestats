@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { reportHydrationError } from '@/lib/sentry';
+import { createTrackedStoreHook } from '@/store/createTrackedStoreHook';
 
 interface TutorialState {
   // Persisted
@@ -86,3 +87,5 @@ export const useTutorialStore = create<TutorialState>()(
     },
   ),
 );
+
+export const useTrackedTutorialStore = createTrackedStoreHook(useTutorialStore);

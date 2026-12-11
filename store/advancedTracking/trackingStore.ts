@@ -81,6 +81,7 @@ import {
 import { reportError, reportHydrationError } from '@/lib/sentry';
 import { generateId, isRecord } from '@/lib/utils';
 import { useSavedAdvancedGamesStore } from '@/store/advancedTracking/savedGamesStore';
+import { createTrackedStoreHook } from '@/store/createTrackedStoreHook';
 import { useSettingsStore } from '@/store/settingsStore';
 import { selectCurrentTeam, useTeamStore } from '@/store/teamStore';
 
@@ -880,3 +881,5 @@ useTeamStore.subscribe((teamState) => {
     }
   });
 });
+
+export const useTrackedAdvancedTrackingStore = createTrackedStoreHook(useAdvancedTrackingStore);

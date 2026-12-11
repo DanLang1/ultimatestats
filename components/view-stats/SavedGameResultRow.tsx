@@ -35,7 +35,7 @@ export default function SavedGameResultRow({
 
   const gameIsScrimmage = isScrimmage(game);
   // In a scrimmage neither side is the opponent, so both names keep full weight.
-  const opponentColor = gameIsScrimmage ? palette.textInverse : palette.textMuted;
+  const opponentColor = gameIsScrimmage ? palette.text : palette.textMuted;
 
   return (
     <Pressable
@@ -48,13 +48,13 @@ export default function SavedGameResultRow({
       style={({ pressed }) => [
         styles.row,
         showDivider && { borderBottomColor: palette.overlay08, borderBottomWidth: 1 },
-        isSelected && { backgroundColor: palette.accentOverlay10 },
+        isSelected && { backgroundColor: palette.accentTint },
         pressed && !selectionMode && { backgroundColor: palette.overlay05 },
       ]}>
       {selectionMode && <GameSelectionCheckbox isSelected={isSelected} />}
 
       <View style={styles.details}>
-        <ThemedText style={[styles.matchup, { color: palette.textInverse }]} numberOfLines={1}>
+        <ThemedText style={styles.matchup} numberOfLines={1}>
           {game.myTeamName}
           <ThemedText style={[styles.matchup, { color: palette.textMuted }]}> vs </ThemedText>
           <ThemedText style={[styles.matchup, { color: opponentColor }]}>

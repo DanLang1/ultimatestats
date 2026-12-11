@@ -4,30 +4,34 @@ import { ThemedText } from '@/components/ThemedText';
 import { TeamColorPicker } from '@/components/ui/ColorPicker';
 import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
-import { useSettingsStore } from '@/store/settingsStore';
+import {
+  DEFAULT_TEAM1_COLOR,
+  DEFAULT_TEAM2_COLOR,
+  useTrackedSettingsStore,
+} from '@/store/settingsStore';
 import { Fonts } from '@/theme/theme';
 
 export function ColorSettingsSection() {
   const { palette } = useTheme();
   const { isLandscape, sizeClass } = useLayout();
   const styles = createStyles(isLandscape, sizeClass);
-  const mmpColor = useSettingsStore((state) => state.mmpColor);
-  const fmpColor = useSettingsStore((state) => state.fmpColor);
-  const setMmpColor = useSettingsStore((state) => state.setMmpColor);
-  const setFmpColor = useSettingsStore((state) => state.setFmpColor);
-  const resetMatchingTypeColors = useSettingsStore((state) => state.resetMatchingTypeColors);
-  const team1Color = useSettingsStore((state) => state.team1Color);
-  const team2Color = useSettingsStore((state) => state.team2Color);
-  const setTeam1Color = useSettingsStore((state) => state.setTeam1Color);
-  const setTeam2Color = useSettingsStore((state) => state.setTeam2Color);
+  const {
+    mmpColor,
+    fmpColor,
+    setMmpColor,
+    setFmpColor,
+    resetMatchingTypeColors,
+    team1Color,
+    team2Color,
+    setTeam1Color,
+    setTeam2Color,
+  } = useTrackedSettingsStore();
   const compact = sizeClass !== 'small';
 
   return (
     <>
       <View style={[styles.divider, { backgroundColor: palette.overlay10 }]} />
-      <ThemedText style={[styles.sectionTitle, { color: palette.textInverse }]}>
-        TEAM COLORS
-      </ThemedText>
+      <ThemedText style={styles.sectionTitle}>TEAM COLORS</ThemedText>
       {compact ? (
         <View style={styles.compactColorGrid}>
           <View style={styles.compactColorItem}>
@@ -55,8 +59,8 @@ export function ColorSettingsSection() {
       <Pressable
         style={({ pressed }) => [styles.resetColorsButton, pressed && { opacity: 0.7 }]}
         onPress={() => {
-          setTeam1Color(palette.surface);
-          setTeam2Color(palette.primary);
+          setTeam1Color(DEFAULT_TEAM1_COLOR);
+          setTeam2Color(DEFAULT_TEAM2_COLOR);
         }}>
         <ThemedText style={[styles.resetColorsButtonText, { color: palette.textMuted }]}>
           Reset to Default
@@ -64,9 +68,7 @@ export function ColorSettingsSection() {
       </Pressable>
 
       <View style={[styles.divider, { backgroundColor: palette.overlay10 }]} />
-      <ThemedText style={[styles.sectionTitle, { color: palette.textInverse }]}>
-        PLAYER NAME COLORS
-      </ThemedText>
+      <ThemedText style={styles.sectionTitle}>PLAYER NAME COLORS</ThemedText>
       {compact ? (
         <View style={styles.compactColorGrid}>
           <View style={styles.compactColorItem}>

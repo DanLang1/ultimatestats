@@ -80,12 +80,12 @@ export default function AdvancedTimelinePointCard({
               {point.pointNumber}
             </ThemedText>
           </View>
-          <ThemedText style={[styles.scoreText, { color: palette.textInverse }]}>
+          <ThemedText style={styles.scoreText}>
             {focusScore} – {oppScore}
           </ThemedText>
           {point.half === 2 && (
-            <View style={[styles.halfBadge, { backgroundColor: palette.overlay12 }]}>
-              <ThemedText style={[styles.halfBadgeText, { color: palette.textSecondary }]}>
+            <View style={[styles.halfBadge, { backgroundColor: palette.overlay10 }]}>
+              <ThemedText style={[styles.halfBadgeText, { color: palette.textMuted }]}>
                 2H
               </ThemedText>
             </View>
@@ -104,7 +104,7 @@ export default function AdvancedTimelinePointCard({
               </ThemedText>
             </View>
           )}
-          <View style={[styles.stateChip, { backgroundColor: palette.overlay12 }]}>
+          <View style={[styles.stateChip, { backgroundColor: palette.overlay10 }]}>
             <ThemedText style={[styles.stateChipText, { color: headerColor }]}>
               {stateLabel.toUpperCase()}
             </ThemedText>
@@ -154,10 +154,7 @@ export default function AdvancedTimelinePointCard({
           />
           <ThemedText
             numberOfLines={2}
-            style={[
-              styles.noteText,
-              { color: point.note ? palette.textInverse : palette.textMuted },
-            ]}>
+            style={[styles.noteText, { color: point.note ? palette.text : palette.textMuted }]}>
             {point.note ?? 'Add note'}
           </ThemedText>
           {point.note && (

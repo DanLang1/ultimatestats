@@ -32,9 +32,9 @@ import { seedTestTeam } from '@/lib/maestroUtils';
 import { LAST_DISMISSED_REMOTE_VERSION_KEY } from '@/lib/remoteVersionUtils';
 import { reportError } from '@/lib/sentry';
 import { LAST_SEEN_VERSION_KEY } from '@/lib/versionUtils';
-import { useGameStore } from '@/store/basic/gameStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
 import { selectCurrentTeam, useTeamStore } from '@/store/teamStore';
-import { useTutorialStore } from '@/store/tutorialStore';
+import { useTrackedTutorialStore, useTutorialStore } from '@/store/tutorialStore';
 import { Fonts } from '@/theme/theme';
 
 const CONTENT_PADDING = 24;
@@ -46,7 +46,7 @@ export default function DashboardScreen() {
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
   const metrics = createMetrics(sizeClass);
-  const { resetStatsTutorial } = useTutorialStore();
+  const { resetStatsTutorial } = useTrackedTutorialStore();
   const {
     isNewGameSheetVisible,
     activeGameKind,
@@ -64,7 +64,7 @@ export default function DashboardScreen() {
     activeSession.kind === 'none'
       ? 'Tap to update'
       : 'Finish your current game, then tap to update';
-  const statTrackingEnabled = useGameStore((state) => state.statTrackingEnabled);
+  const { statTrackingEnabled } = useTrackedGameStore();
   const team1Name = useTeamStore((state) => selectCurrentTeam(state).name);
   const rosterCount = useTeamStore((state) => selectCurrentTeam(state).roster.length);
   const mostRecentGame = useMostRecentSavedGame();
@@ -157,7 +157,7 @@ export default function DashboardScreen() {
   ];
 
   return (
-    <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <NewGameSheet
         visible={isNewGameSheetVisible}
@@ -182,8 +182,8 @@ export default function DashboardScreen() {
             style={({ pressed }) => [
               styles.updateBanner,
               {
-                backgroundColor: palette.accentOverlay10,
-                borderColor: palette.accentOverlay30,
+                backgroundColor: palette.accentTint,
+                borderColor: palette.accentTintBorder,
               },
               pressed && styles.pressed,
             ]}>

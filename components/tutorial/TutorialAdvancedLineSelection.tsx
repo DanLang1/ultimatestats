@@ -90,7 +90,7 @@ export default function TutorialAdvancedLineSelection({
   return (
     <View
       testID="tutorial-line-select-screen"
-      style={[styles.container, { backgroundColor: palette.primary }]}>
+      style={[styles.container, { backgroundColor: palette.background }]}>
       <View style={[styles.header, { borderBottomColor: palette.border }]}>
         <View style={styles.headerTop}>
           <Pressable
@@ -102,12 +102,10 @@ export default function TutorialAdvancedLineSelection({
             <MaterialCommunityIcons
               name="arrow-left"
               size={scaleBySizeClass(22, sizeClass)}
-              color={palette.textInverse}
+              color={palette.text}
             />
           </Pressable>
-          <ThemedText
-            testID="line-select-title"
-            style={[styles.headerTitle, { color: palette.textInverse }]}>
+          <ThemedText testID="line-select-title" style={styles.headerTitle}>
             {headerTitle}
           </ThemedText>
         </View>
@@ -128,14 +126,14 @@ export default function TutorialAdvancedLineSelection({
                   styles.quickPresetBtn,
                   {
                     borderColor: selectedPreset ? palette.accent : palette.border,
-                    backgroundColor: selectedPreset ? palette.accentOverlay15 : 'transparent',
+                    backgroundColor: selectedPreset ? palette.accentTintStrong : 'transparent',
                   },
                   pressed && styles.pressed,
                 ]}>
                 <ThemedText
                   style={[
                     styles.quickPresetText,
-                    { color: selectedPreset ? palette.accent : palette.textInverse },
+                    { color: selectedPreset ? palette.accent : palette.text },
                   ]}>
                   D-Line
                 </ThemedText>
@@ -158,9 +156,7 @@ export default function TutorialAdvancedLineSelection({
         <ThemedText style={[styles.instructionStep, { color: palette.accent }]}>
           LINE SELECTION
         </ThemedText>
-        <ThemedText style={[styles.instructionTitle, { color: palette.textInverse }]}>
-          {content.title}
-        </ThemedText>
+        <ThemedText style={styles.instructionTitle}>{content.title}</ThemedText>
         <ThemedText style={[styles.instructionMessage, { color: palette.textMuted }]}>
           {feedback ?? content.message}
         </ThemedText>
@@ -185,7 +181,7 @@ export default function TutorialAdvancedLineSelection({
             <ThemedText
               style={[
                 styles.count,
-                { color: selectionDifference > 0 ? palette.warning : palette.textInverse },
+                { color: selectionDifference > 0 ? palette.warning : palette.text },
               ]}>
               {selectedIds.length}/{DEFAULT_LINE_SIZE}
             </ThemedText>

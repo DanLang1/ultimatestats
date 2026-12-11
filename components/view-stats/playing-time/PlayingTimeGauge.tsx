@@ -68,7 +68,7 @@ export default function PlayingTimeGauge({
           />
         </Svg>
         <View style={[styles.centerContent, { paddingHorizontal: strokeWidth * 1.5 }]}>
-          <ThemedText style={[centerLabelStyle, { color: palette.textInverse }]} numberOfLines={1}>
+          <ThemedText style={[centerLabelStyle, { color: palette.text }]} numberOfLines={1}>
             {centerLabel}
           </ThemedText>
           <ThemedText

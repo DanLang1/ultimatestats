@@ -4,7 +4,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import type { GameClockPause } from '@/lib/advancedTracking/types';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
 import { Fonts } from '@/theme/theme';
 
 interface GameClockPauseOverlayProps {
@@ -15,7 +15,7 @@ export const GameClockPauseOverlay = ({ pause }: GameClockPauseOverlayProps) => 
   const { palette } = useTheme();
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
-  const { resumeGameClockPause } = useAdvancedTrackingStore();
+  const { resumeGameClockPause } = useTrackedAdvancedTrackingStore();
 
   const handleResume = () => {
     resumeGameClockPause(pause.id);
@@ -32,7 +32,7 @@ export const GameClockPauseOverlay = ({ pause }: GameClockPauseOverlayProps) => 
             styles.actionBtn,
             {
               borderColor: palette.success,
-              backgroundColor: palette.successOverlay10,
+              backgroundColor: palette.successTint,
             },
             pressed && { opacity: 0.7 },
           ]}

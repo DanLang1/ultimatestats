@@ -75,7 +75,7 @@ export default function TutorialAdvancedRareActionsSheet({
         sheetStyle={[
           styles.sheet,
           {
-            backgroundColor: palette.primary,
+            backgroundColor: palette.background,
             borderColor: palette.overlay20,
             shadowColor: palette.shadow,
           },

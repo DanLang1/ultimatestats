@@ -41,10 +41,7 @@ export function TimeoutButton({
   return (
     <View style={styles.action}>
       <ThemedText
-        style={[
-          styles.teamName,
-          { color: canCallTimeout ? palette.textInverse : palette.textMuted },
-        ]}
+        style={[styles.teamName, { color: canCallTimeout ? palette.text : palette.textMuted }]}
         numberOfLines={1}>
         {teamName}
       </ThemedText>

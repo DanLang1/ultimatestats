@@ -10,7 +10,7 @@ import { useGameSessionActions } from '@/hooks/useGameSessionActions';
 import { getFocusGameOutcome } from '@/lib/advancedTracking/buildAnalyticsGame';
 import { getGameScore, isAdvancedGameOver } from '@/lib/advancedTracking/trackingUtils';
 import { reportError } from '@/lib/sentry';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
 
 export default function TrackerGameCompleteScreen() {
   const { palette } = useTheme();
@@ -26,7 +26,7 @@ export default function TrackerGameCompleteScreen() {
     finishTerminatedGame,
     undoLastOperation,
     undoStack,
-  } = useAdvancedTrackingStore();
+  } = useTrackedAdvancedTrackingStore();
   const { finishActiveGameSession, restoreAdvancedGameSession } = useGameSessionActions();
 
   if (!game) {

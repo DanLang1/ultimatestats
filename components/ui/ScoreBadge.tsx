@@ -20,19 +20,19 @@ export function ScoreBadge({ score1, score2, size = 'medium', style }: ScoreBadg
   let colors;
   if (isWin) {
     colors = {
-      bg: palette.successOverlay15,
+      bg: palette.successTintStrong,
       border: palette.success,
       text: palette.success,
     };
   } else if (isLoss) {
     colors = {
-      bg: palette.dangerOverlay15,
+      bg: palette.dangerTintStrong,
       border: palette.danger,
       text: palette.danger,
     };
   } else {
     colors = {
-      bg: palette.warningOverlay15,
+      bg: palette.warningTintStrong,
       border: palette.warning,
       text: palette.warning,
     };

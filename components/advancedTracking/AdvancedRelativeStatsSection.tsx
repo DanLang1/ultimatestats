@@ -263,7 +263,7 @@ export default function AdvancedRelativeStatsSection({
             } else if (!isGood && diff !== 0) {
               relativeColor = palette.danger;
             } else {
-              relativeColor = palette.textInverse;
+              relativeColor = palette.text;
             }
 
             const range = metric.teamMax - metric.teamMin;
@@ -293,9 +293,7 @@ export default function AdvancedRelativeStatsSection({
             return (
               <View key={metric.key} style={styles.row}>
                 <View style={styles.rowTop}>
-                  <ThemedText style={[styles.metricLabel, { color: palette.textInverse }]}>
-                    {metric.label}
-                  </ThemedText>
+                  <ThemedText style={styles.metricLabel}>{metric.label}</ThemedText>
                   <ThemedText style={[styles.relativeText, { color: relativeColor }]}>
                     {relativeLabel}
                   </ThemedText>
@@ -319,7 +317,7 @@ export default function AdvancedRelativeStatsSection({
                         styles.marker,
                         {
                           left: `${avgPct * 100}%`,
-                          backgroundColor: palette.textInverse,
+                          backgroundColor: palette.text,
                           marginLeft: avgPct > 0.5 ? -scaleBySizeClass(2, sizeClass) : 0,
                         },
                       ]}
@@ -365,8 +363,8 @@ export default function AdvancedRelativeStatsSection({
                 style={[
                   styles.toggleButton,
                   mode === 'avg' && {
-                    backgroundColor: palette.accentOverlay15,
-                    borderColor: palette.accentOverlay30,
+                    backgroundColor: palette.accentTintStrong,
+                    borderColor: palette.accentTintBorder,
                   },
                 ]}>
                 <ThemedText
@@ -384,8 +382,8 @@ export default function AdvancedRelativeStatsSection({
                 style={[
                   styles.toggleButton,
                   mode === 'max' && {
-                    backgroundColor: palette.accentOverlay15,
-                    borderColor: palette.accentOverlay30,
+                    backgroundColor: palette.accentTintStrong,
+                    borderColor: palette.accentTintBorder,
                   },
                 ]}>
                 <ThemedText
@@ -401,7 +399,7 @@ export default function AdvancedRelativeStatsSection({
             <View style={styles.legendSlot}>
               {mode === 'avg' && (
                 <View style={styles.legendItem}>
-                  <View style={[styles.legendMarker, { backgroundColor: palette.textInverse }]} />
+                  <View style={[styles.legendMarker, { backgroundColor: palette.text }]} />
                   <ThemedText style={[styles.legendText, { color: palette.textMuted }]}>
                     = Team Avg
                   </ThemedText>

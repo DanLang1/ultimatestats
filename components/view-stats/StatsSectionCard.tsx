@@ -44,9 +44,7 @@ export default function StatsSectionCard({ title, testID, info, children }: Stat
       ]}>
       {info ? (
         <View style={[styles.headerRow, { backgroundColor: palette.statsHeaderBg }]}>
-          <ThemedText style={[styles.headerTitle, { color: palette.textInverse }]}>
-            {title}
-          </ThemedText>
+          <ThemedText style={styles.headerTitle}>{title}</ThemedText>
           <Pressable
             accessibilityRole="button"
             accessibilityLabel={info.accessibilityLabel}
@@ -61,9 +59,7 @@ export default function StatsSectionCard({ title, testID, info, children }: Stat
           </Pressable>
         </View>
       ) : (
-        <ThemedText style={[styles.headerTitleBlock, { color: palette.textInverse }]}>
-          {title}
-        </ThemedText>
+        <ThemedText style={styles.headerTitleBlock}>{title}</ThemedText>
       )}
       {children}
     </View>

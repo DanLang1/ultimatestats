@@ -90,7 +90,7 @@ export function TrackerLineContinuationMenu({
         sheetStyle={[
           styles.sheet,
           {
-            backgroundColor: palette.primary,
+            backgroundColor: palette.background,
             borderColor: palette.overlay20,
             shadowColor: palette.shadow,
           },
@@ -101,9 +101,7 @@ export function TrackerLineContinuationMenu({
             <ThemedText style={[styles.eyebrow, { color: palette.textMuted }]}>
               {copy.eyebrow}
             </ThemedText>
-            <ThemedText style={[styles.title, { color: palette.textInverse }]}>
-              {copy.title}
-            </ThemedText>
+            <ThemedText style={styles.title}>{copy.title}</ThemedText>
           </View>
 
           <BottomSheetActionRow

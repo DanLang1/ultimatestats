@@ -10,6 +10,7 @@ import {
 } from '@/lib/storage/migrations/team_store_seed';
 import { SavedTeam } from '@/lib/storage/types';
 import { generateId } from '@/lib/utils';
+import { createTrackedStoreHook } from '@/store/createTrackedStoreHook';
 
 import {
   PersistedTeamState,
@@ -210,3 +211,5 @@ export function useCurrentTeam(): SavedTeam {
 export function getCurrentTeam(): SavedTeam {
   return selectCurrentTeam(useTeamStore.getState());
 }
+
+export const useTrackedTeamStore = createTrackedStoreHook(useTeamStore);

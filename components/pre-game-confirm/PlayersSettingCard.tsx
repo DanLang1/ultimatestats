@@ -37,16 +37,14 @@ export function PlayersSettingCard({ lineSize, onChange }: PlayersSettingCardPro
         icon="account-multiple-outline"
         label="Players"
         onPress={() => setDraftLineSize(lineSize)}>
-        <ThemedText style={[styles.value, { color: palette.textInverse }]}>
+        <ThemedText style={styles.value}>
           {lineSize}v{lineSize}
         </ThemedText>
       </EditableSettingCard>
 
       <AlertModal visible={isPickerOpen} title="Players" onClose={() => setDraftLineSize(null)}>
         <View style={styles.content}>
-          <ThemedText
-            testID="line-size-summary"
-            style={[styles.summary, { color: palette.textInverse }]}>
+          <ThemedText testID="line-size-summary" style={styles.summary}>
             {shownFormat}
           </ThemedText>
 
@@ -67,7 +65,7 @@ export function PlayersSettingCard({ lineSize, onChange }: PlayersSettingCardPro
                       styles.optionText,
                       isSelected
                         ? { color: palette.textOnAccent, fontFamily: Fonts.bold }
-                        : { color: palette.textInverse },
+                        : { color: palette.text },
                     ]}>
                     {option}
                   </ThemedText>

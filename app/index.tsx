@@ -4,17 +4,16 @@ import { ActivityIndicator, StyleSheet } from 'react-native';
 import { ThemedView } from '@/components/ThemedView';
 import { useTheme } from '@/context/ThemeContext';
 import { useActiveGameSession } from '@/hooks/useActiveGameSession';
-import { useTutorialStore } from '@/store/tutorialStore';
+import { useTrackedTutorialStore } from '@/store/tutorialStore';
 
 export default function IndexRoute() {
   const { palette } = useTheme();
   const activeSession = useActiveGameSession();
-  const hasHydrated = useTutorialStore((state) => state.hasHydrated);
-  const hasSeenOnboarding = useTutorialStore((state) => state.hasSeenOnboarding);
+  const { hasHydrated, hasSeenOnboarding } = useTrackedTutorialStore();
 
   if (!hasHydrated) {
     return (
-      <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+      <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
         <ActivityIndicator color={palette.accent} />
       </ThemedView>
     );

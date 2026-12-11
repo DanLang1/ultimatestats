@@ -27,10 +27,15 @@ import { useGameStore } from '@/store/basic/gameStore';
 import { useSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
 import { useGameSessionStore } from '@/store/gameSessionStore';
 import { useLinePresetsStore } from '@/store/linePresetsStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import {
+  DEFAULT_FMP_COLOR,
+  DEFAULT_MMP_COLOR,
+  DEFAULT_TEAM1_COLOR,
+  DEFAULT_TEAM2_COLOR,
+  useSettingsStore,
+} from '@/store/settingsStore';
 import { useTeamStore } from '@/store/teamStore';
 import { useTutorialStore } from '@/store/tutorialStore';
-import { palette } from '@/theme/theme';
 
 const FOCUS_SIDE_ID = 'focus-side';
 const OPP_SIDE_ID = 'opp-side';
@@ -139,8 +144,8 @@ async function clearAdvancedGames(additionalGameIds: string[] = []) {
 
 function resetMaestroSetupState(team: SavedTeam) {
   useSettingsStore.setState({
-    mmpColor: palette.mmpColor,
-    fmpColor: palette.fmpColor,
+    mmpColor: DEFAULT_MMP_COLOR,
+    fmpColor: DEFAULT_FMP_COLOR,
     genderRatioEnabled: false,
     firstPointRatio: null,
     lineCallingEnabled: false,
@@ -154,8 +159,8 @@ function resetMaestroSetupState(team: SavedTeam) {
     timeoutsPerHalf: DEFAULT_TIMEOUTS_PER_HALF,
     autoHalftimeEnabled: true,
     floaterEnabled: true,
-    team1Color: palette.surface,
-    team2Color: palette.primary,
+    team1Color: DEFAULT_TEAM1_COLOR,
+    team2Color: DEFAULT_TEAM2_COLOR,
     advancedSoftCapAtMins: 70,
     advancedHardCapEnabled: true,
     advancedSoftCapEnabled: true,

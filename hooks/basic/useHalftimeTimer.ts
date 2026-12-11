@@ -1,11 +1,11 @@
 import { usePausableCountdown } from '@/hooks/basic/usePausableCountdown';
 import { MAX_HALFTIME_BREAK_SECONDS, MIN_HALFTIME_BREAK_SECONDS } from '@/lib/constants';
-import { useGameStore } from '@/store/basic/gameStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
 
 /** Halftime break countdown, adjusted in whole minutes. */
 export function useHalftimeTimer() {
   const { halftimeEndTime, setHalftimeEndTime, halftimeTimeLeft, setHalftimeTimeLeft } =
-    useGameStore();
+    useTrackedGameStore();
 
   const countdown = usePausableCountdown({
     endTime: halftimeEndTime,

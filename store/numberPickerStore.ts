@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 
+import { createTrackedStoreHook } from '@/store/createTrackedStoreHook';
+
 interface NumberPickerState {
   isActive: boolean;
   value: number;
@@ -63,3 +65,5 @@ export const useNumberPickerStore = create<NumberPickerState>((set, get) => ({
     set({ isActive: false, helperText: undefined, onChange: null });
   },
 }));
+
+export const useTrackedNumberPickerStore = createTrackedStoreHook(useNumberPickerStore);

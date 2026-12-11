@@ -50,7 +50,7 @@ export function ThrowTypePrompt({
                 styles.option,
                 {
                   backgroundColor: palette.overlay05,
-                  borderColor: isSelected ? accentColor : palette.overlay12,
+                  borderColor: isSelected ? accentColor : palette.overlay10,
                 },
                 pressed && { opacity: 0.7 },
               ]}>

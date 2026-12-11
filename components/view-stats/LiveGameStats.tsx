@@ -12,8 +12,8 @@ import { buildAnalyticsGame } from '@/lib/advancedTracking/buildAnalyticsGame';
 import { areBothSidesFullyTracked } from '@/lib/advancedTracking/trackingModeUtils';
 import { getLiveInProgressGame } from '@/lib/advancedTracking/trackingUtils';
 import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 import { useCurrentTeam } from '@/store/teamStore';
 
 /** Live stats for the current game: advanced analytics while one is in progress, else basic. */
@@ -30,9 +30,8 @@ export default function LiveGameStats() {
     gameTo,
     autoHalftimeEnabled,
     pointLines,
-  } = useGameStore();
-  const team1Color = useSettingsStore((state) => state.team1Color);
-  const team2Color = useSettingsStore((state) => state.team2Color);
+  } = useTrackedGameStore();
+  const { team1Color, team2Color } = useTrackedSettingsStore();
   const [selectedSideId, setSelectedSideId] = useState<string | null>(null);
 
   if (liveAdvancedGame == null) {

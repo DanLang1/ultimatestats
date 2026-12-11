@@ -38,18 +38,18 @@ export function ImportTeamPreviewContent({
           size={metrics.statusIconMedium}
           color={palette.accent}
         />
-        <ThemedText style={[styles.title, { color: palette.modalText }]}>
+        <ThemedText style={[styles.title, { color: palette.text }]}>
           You already have {state.existingTeam.name}
         </ThemedText>
-        <ThemedText style={[styles.subtitle, { color: palette.modalTextMuted }]}>
+        <ThemedText style={[styles.subtitle, { color: palette.textMuted }]}>
           Do you want to update your roster to match?
         </ThemedText>
         <View style={styles.previewCard}>
-          <ThemedText style={[styles.previewMeta, { color: palette.modalTextMuted }]}>
+          <ThemedText style={[styles.previewMeta, { color: palette.textMuted }]}>
             Incoming: {incomingTeam.roster.length} player
             {incomingTeam.roster.length !== 1 ? 's' : ''}
           </ThemedText>
-          <ThemedText style={[styles.previewMeta, { color: palette.modalTextMuted }]}>
+          <ThemedText style={[styles.previewMeta, { color: palette.textMuted }]}>
             Your version: {state.existingTeam.roster.length} player
             {state.existingTeam.roster.length !== 1 ? 's' : ''}
           </ThemedText>
@@ -58,9 +58,7 @@ export function ImportTeamPreviewContent({
           <Pressable
             style={[styles.button, { backgroundColor: palette.overlay10 }]}
             onPress={onDismiss}>
-            <ThemedText style={[styles.buttonText, { color: palette.modalText }]}>
-              Keep Mine
-            </ThemedText>
+            <ThemedText style={[styles.buttonText, { color: palette.text }]}>Keep Mine</ThemedText>
           </Pressable>
           <Pressable
             style={[styles.button, { backgroundColor: palette.accent }]}
@@ -83,12 +81,12 @@ export function ImportTeamPreviewContent({
         size={metrics.statusIconMedium}
         color={palette.accent}
       />
-      <ThemedText style={[styles.title, { color: palette.modalText }]}>Import team?</ThemedText>
+      <ThemedText style={[styles.title, { color: palette.text }]}>Import team?</ThemedText>
       <View style={styles.previewCard}>
-        <ThemedText style={[styles.previewTeams, { color: palette.modalText }]}>
+        <ThemedText style={[styles.previewTeams, { color: palette.text }]}>
           {incomingTeam.name}
         </ThemedText>
-        <ThemedText style={[styles.previewMeta, { color: palette.modalTextMuted }]}>
+        <ThemedText style={[styles.previewMeta, { color: palette.textMuted }]}>
           {playerCount} player{playerCount !== 1 ? 's' : ''}
           {presetCount > 0 ? ` · ${presetCount} line preset${presetCount !== 1 ? 's' : ''}` : ''}
         </ThemedText>
@@ -97,7 +95,7 @@ export function ImportTeamPreviewContent({
         <Pressable
           style={[styles.button, { backgroundColor: palette.overlay10 }]}
           onPress={onDismiss}>
-          <ThemedText style={[styles.buttonText, { color: palette.modalText }]}>Cancel</ThemedText>
+          <ThemedText style={[styles.buttonText, { color: palette.text }]}>Cancel</ThemedText>
         </Pressable>
         <Pressable
           style={[styles.button, { backgroundColor: palette.accent }]}

@@ -18,7 +18,7 @@ import { useMoveLegacyPreGameSettings } from '@/hooks/basic/useMoveLegacyPreGame
 import { useOrientationLock } from '@/hooks/useOrientationLock';
 import { queryClient } from '@/lib/queryClient';
 import { initializeSentry } from '@/lib/sentry';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 
 import 'react-native-reanimated';
 
@@ -49,7 +49,7 @@ if (__DEV__) {
 
 function RootLayoutInner() {
   const { palette } = useTheme();
-  const orientationMode = useSettingsStore((state) => state.orientationMode);
+  const { orientationMode } = useTrackedSettingsStore();
   useOrientationLock(orientationMode);
   useLoadSavedBasicGames();
   useMoveLegacyPreGameSettings();

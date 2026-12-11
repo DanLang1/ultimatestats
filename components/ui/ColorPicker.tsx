@@ -87,9 +87,7 @@ export function TeamColorPicker({ label, value, onChange }: ColorPickerProps) {
             { backgroundColor: value, borderColor: palette.overlay20 },
           ]}
         />
-        <ThemedText style={[styles.customButtonText, { color: palette.textInverse }]}>
-          Custom Color
-        </ThemedText>
+        <ThemedText style={styles.customButtonText}>Custom Color</ThemedText>
         <MaterialCommunityIcons
           name="chevron-right"
           size={metrics.customButtonChevronSize}
@@ -107,7 +105,7 @@ export function TeamColorPicker({ label, value, onChange }: ColorPickerProps) {
             <View
               style={[
                 styles.modalContent,
-                { backgroundColor: palette.primary, borderColor: palette.overlay15 },
+                { backgroundColor: palette.background, borderColor: palette.overlay15 },
               ]}>
               <ScrollView
                 style={styles.modalScroll}
@@ -131,9 +129,7 @@ export function TeamColorPicker({ label, value, onChange }: ColorPickerProps) {
                     { backgroundColor: palette.overlay10, borderColor: palette.overlay20 },
                   ]}
                   onPress={handleAdvancedCancel}>
-                  <ThemedText style={[styles.cancelButtonText, { color: palette.textInverse }]}>
-                    Cancel
-                  </ThemedText>
+                  <ThemedText style={styles.cancelButtonText}>Cancel</ThemedText>
                 </Pressable>
                 <Pressable
                   style={[styles.modalButton, { backgroundColor: palette.accent }]}

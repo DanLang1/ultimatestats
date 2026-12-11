@@ -26,14 +26,14 @@ export const ScoreBarPagination = ({ isExpanded }: ScoreBarPaginationProps) => {
         style={[
           styles.dot,
           { backgroundColor: palette.textMuted },
-          !isExpanded && { backgroundColor: palette.textInverse, opacity: 1 },
+          !isExpanded && { backgroundColor: palette.text, opacity: 1 },
         ]}
       />
       <View
         style={[
           styles.dot,
           { backgroundColor: palette.textMuted },
-          isExpanded && { backgroundColor: palette.textInverse, opacity: 1 },
+          isExpanded && { backgroundColor: palette.text, opacity: 1 },
         ]}
       />
     </View>

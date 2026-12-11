@@ -1,5 +1,5 @@
 import { useNow } from '@/hooks/useTimer';
-import { useGameStore } from '@/store/basic/gameStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
 
 export function usePointTimer() {
   const {
@@ -8,7 +8,7 @@ export function usePointTimer() {
     pointTimerEnabled,
     togglePointTimerPause,
     startPoint,
-  } = useGameStore();
+  } = useTrackedGameStore();
 
   const isActive = currentPointStartTime !== null;
   const isPaused = pointTimerPausedElapsed !== null;

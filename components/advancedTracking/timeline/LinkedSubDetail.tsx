@@ -22,14 +22,14 @@ export default function LinkedSubDetail({ subs, stoppageActionId }: LinkedSubDet
   return (
     <View style={styles.subDetail}>
       {hasItems(sub.inNames) && (
-        <View style={[styles.subBadge, { backgroundColor: palette.successOverlay10 }]}>
+        <View style={[styles.subBadge, { backgroundColor: palette.successTint }]}>
           <ThemedText style={[styles.subText, { color: palette.success }]}>
             In: {sub.inNames.join(', ')}
           </ThemedText>
         </View>
       )}
       {hasItems(sub.outNames) && (
-        <View style={[styles.subBadge, { backgroundColor: palette.dangerOverlay10 }]}>
+        <View style={[styles.subBadge, { backgroundColor: palette.dangerTint }]}>
           <ThemedText style={[styles.subText, { color: palette.danger }]}>
             Out: {sub.outNames.join(', ')}
           </ThemedText>

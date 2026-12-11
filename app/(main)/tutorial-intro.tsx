@@ -46,7 +46,7 @@ export default function TutorialIntroRoute() {
         }
         style={({ pressed }) => [
           styles.ctaButton,
-          { backgroundColor: pressed ? palette.accentOverlay30 : palette.accent },
+          { backgroundColor: pressed ? palette.accentTintBorder : palette.accent },
         ]}>
         <ThemedText style={[styles.ctaText, { color: palette.textOnAccent }]}>
           See How It Works
@@ -68,7 +68,7 @@ export default function TutorialIntroRoute() {
       <View style={styles.content}>
         <View style={styles.leftColumn}>
           <Animated.View entering={FadeInDown.delay(200).springify()} style={styles.heroSection}>
-            <ThemedText style={[styles.appName, { color: palette.textInverse }]}>U-Stat</ThemedText>
+            <ThemedText style={styles.appName}>U-Stat</ThemedText>
             <ThemedText style={[styles.tagline, { color: palette.textMuted }]}>
               Open-Source Ultimate Frisbee Stat Tracker
             </ThemedText>
@@ -92,7 +92,7 @@ export default function TutorialIntroRoute() {
                   <View
                     style={[
                       styles.featureIconContainer,
-                      { backgroundColor: palette.accentOverlay15 },
+                      { backgroundColor: palette.accentTintStrong },
                     ]}>
                     <MaterialCommunityIcons
                       name={feature.icon}
@@ -101,9 +101,7 @@ export default function TutorialIntroRoute() {
                     />
                   </View>
                   <View style={styles.featureText}>
-                    <ThemedText style={[styles.featureTitle, { color: palette.textInverse }]}>
-                      {feature.title}
-                    </ThemedText>
+                    <ThemedText style={styles.featureTitle}>{feature.title}</ThemedText>
                     <ThemedText style={[styles.featureDescription, { color: palette.textMuted }]}>
                       {feature.description}
                     </ThemedText>

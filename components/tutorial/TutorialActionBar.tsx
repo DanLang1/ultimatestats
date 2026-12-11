@@ -184,9 +184,7 @@ export default function TutorialActionBar({
                   size={iconSize}
                   color={palette.success}
                 />
-                <ThemedText style={[styles.buttonText, { color: palette.textInverse }]}>
-                  BLOCK
-                </ThemedText>
+                <ThemedText style={styles.buttonText}>BLOCK</ThemedText>
               </Pressable>
             </Animated.View>
             <Pressable
@@ -198,9 +196,7 @@ export default function TutorialActionBar({
                 color={palette.accent}
                 style={{ opacity: 0.4 }}
               />
-              <ThemedText style={[styles.buttonText, { color: palette.textInverse, opacity: 0.4 }]}>
-                OPP TURN
-              </ThemedText>
+              <ThemedText style={[styles.buttonText, { opacity: 0.4 }]}>OPP TURN</ThemedText>
             </Pressable>
           </>
         )}

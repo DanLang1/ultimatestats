@@ -7,7 +7,7 @@ import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/context/ThemeContext';
 import { getSizeClassValue, scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { MODAL_MAX_WIDTH_PICKER } from '@/lib/constants';
-import { useNumberPickerStore } from '@/store/numberPickerStore';
+import { useTrackedNumberPickerStore } from '@/store/numberPickerStore';
 import { Fonts } from '@/theme/theme';
 
 export default function NumberPickerModal() {
@@ -18,7 +18,7 @@ export default function NumberPickerModal() {
   const isShortLandscape = isLandscape && sizeClass !== 'large';
   const styles = createStyles(isShortLandscape, sizeClass);
   const { isActive, value, min, max, label, helperText, suffix, quickOptions, save, close } =
-    useNumberPickerStore();
+    useTrackedNumberPickerStore();
 
   const [inputString, setInputString] = useState(value > 0 ? value.toString() : '');
 
@@ -82,13 +82,13 @@ export default function NumberPickerModal() {
           accessible={false}
           style={[
             styles.container,
-            { backgroundColor: palette.modalBg, borderColor: palette.overlay15 },
+            { backgroundColor: palette.background, borderColor: palette.overlay15 },
           ]}
           onPress={(e) => e.stopPropagation()}>
           <View style={styles.header}>
             <View style={styles.headerTopRow}>
-              <ThemedText style={[styles.title, { color: palette.modalText }]}>{label}</ThemedText>
-              <ThemedText style={[styles.rangeText, { color: palette.modalTextMuted }]}>
+              <ThemedText style={[styles.title, { color: palette.text }]}>{label}</ThemedText>
+              <ThemedText style={[styles.rangeText, { color: palette.textMuted }]}>
                 {min} - {max}
               </ThemedText>
             </View>
@@ -104,13 +104,12 @@ export default function NumberPickerModal() {
               <ThemedText
                 style={[
                   styles.largeValue,
-                  { color: palette.modalText, opacity: inputString ? 1 : 0.4 },
+                  { color: palette.text, opacity: inputString ? 1 : 0.4 },
                 ]}>
                 {inputString || '0'}
               </ThemedText>
               {suffix && (
-                <ThemedText
-                  style={[styles.largeSuffix, { color: palette.modalText, opacity: 0.6 }]}>
+                <ThemedText style={[styles.largeSuffix, { color: palette.text, opacity: 0.6 }]}>
                   {suffix}
                 </ThemedText>
               )}
@@ -129,7 +128,7 @@ export default function NumberPickerModal() {
                         { backgroundColor: palette.overlay15 },
                         pressed && { opacity: 0.6 },
                       ]}>
-                      <ThemedText style={[styles.numpadText, { color: palette.modalText }]}>
+                      <ThemedText style={[styles.numpadText, { color: palette.text }]}>
                         {digit}
                       </ThemedText>
                     </Pressable>
@@ -144,7 +143,7 @@ export default function NumberPickerModal() {
                     <MaterialCommunityIcons
                       name="backspace-outline"
                       size={scaleBySizeClass(24, sizeClass)}
-                      color={palette.modalText}
+                      color={palette.text}
                     />
                   </Pressable>
                 </View>
@@ -160,7 +159,7 @@ export default function NumberPickerModal() {
                         { backgroundColor: palette.overlay15 },
                         pressed && { opacity: 0.6 },
                       ]}>
-                      <ThemedText style={[styles.numpadText, { color: palette.modalText }]}>
+                      <ThemedText style={[styles.numpadText, { color: palette.text }]}>
                         {digit}
                       </ThemedText>
                     </Pressable>
@@ -173,8 +172,7 @@ export default function NumberPickerModal() {
                       { backgroundColor: palette.overlay20 },
                       pressed && { opacity: 0.6 },
                     ]}>
-                    <ThemedText
-                      style={[styles.numpadText, { color: palette.modalText, opacity: 0.6 }]}>
+                    <ThemedText style={[styles.numpadText, { color: palette.text, opacity: 0.6 }]}>
                       C
                     </ThemedText>
                   </Pressable>
@@ -194,7 +192,7 @@ export default function NumberPickerModal() {
                           { backgroundColor: palette.overlay15 },
                           pressed && { opacity: 0.6 },
                         ]}>
-                        <ThemedText style={[styles.numpadText, { color: palette.modalText }]}>
+                        <ThemedText style={[styles.numpadText, { color: palette.text }]}>
                           {digit}
                         </ThemedText>
                       </Pressable>
@@ -211,8 +209,7 @@ export default function NumberPickerModal() {
                       { backgroundColor: palette.overlay20 },
                       pressed && { opacity: 0.6 },
                     ]}>
-                    <ThemedText
-                      style={[styles.numpadText, { color: palette.modalText, opacity: 0.6 }]}>
+                    <ThemedText style={[styles.numpadText, { color: palette.text, opacity: 0.6 }]}>
                       C
                     </ThemedText>
                   </Pressable>
@@ -225,9 +222,7 @@ export default function NumberPickerModal() {
                       { backgroundColor: palette.overlay15 },
                       pressed && { opacity: 0.6 },
                     ]}>
-                    <ThemedText style={[styles.numpadText, { color: palette.modalText }]}>
-                      0
-                    </ThemedText>
+                    <ThemedText style={[styles.numpadText, { color: palette.text }]}>0</ThemedText>
                   </Pressable>
 
                   <Pressable
@@ -240,7 +235,7 @@ export default function NumberPickerModal() {
                     <MaterialCommunityIcons
                       name="backspace-outline"
                       size={scaleBySizeClass(24, sizeClass)}
-                      color={palette.modalText}
+                      color={palette.text}
                     />
                   </Pressable>
                 </View>
@@ -265,7 +260,7 @@ export default function NumberPickerModal() {
                     style={[
                       styles.quickOptionText,
                       {
-                        color: currentValue === opt ? palette.textOnAccent : palette.modalText,
+                        color: currentValue === opt ? palette.textOnAccent : palette.text,
                       },
                     ]}>
                     {opt}
@@ -301,7 +296,7 @@ export default function NumberPickerModal() {
               <ThemedText
                 style={[
                   styles.actionButtonText,
-                  { color: hasInvalidValue ? palette.modalTextMuted : palette.textOnAccent },
+                  { color: hasInvalidValue ? palette.textMuted : palette.textOnAccent },
                 ]}>
                 Save
               </ThemedText>

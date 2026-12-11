@@ -57,9 +57,9 @@ export function BottomSheetActionRow({
       </View>
       <View style={styles.textBlock}>
         <View style={styles.labelRow}>
-          <ThemedText style={[styles.label, { color: palette.textInverse }]}>{label}</ThemedText>
+          <ThemedText style={styles.label}>{label}</ThemedText>
           {badge && (
-            <View style={[styles.badge, { backgroundColor: palette.accentOverlay15 }]}>
+            <View style={[styles.badge, { backgroundColor: palette.accentTintStrong }]}>
               <ThemedText style={[styles.badgeText, { color: palette.accent }]}>{badge}</ThemedText>
             </View>
           )}

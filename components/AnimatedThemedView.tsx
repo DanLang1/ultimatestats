@@ -37,7 +37,7 @@ export function AnimatedThemedView({
       exiting={exiting}
       layout={layout}
       onStartShouldSetResponder={onStartShouldSetResponder}
-      style={[{ backgroundColor: palette.modalBg }, style]}
+      style={[{ backgroundColor: palette.background }, style]}
       {...otherProps}
     />
   );

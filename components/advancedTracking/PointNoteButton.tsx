@@ -25,14 +25,14 @@ export function PointNoteButton({ hasNote, onPress, buttonStyle, testID }: Point
         buttonStyle,
         {
           borderColor: hasNote ? palette.accent : palette.overlay20,
-          backgroundColor: hasNote ? palette.accentOverlay10 : 'transparent',
+          backgroundColor: hasNote ? palette.accentTint : 'transparent',
         },
         pressed && styles.pressed,
       ]}>
       <MaterialCommunityIcons
         name={hasNote ? 'note-edit-outline' : 'note-plus-outline'}
         size={scaleBySizeClass(22, sizeClass)}
-        color={hasNote ? palette.accent : palette.textInverse}
+        color={hasNote ? palette.accent : palette.text}
       />
     </Pressable>
   );

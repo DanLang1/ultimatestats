@@ -31,8 +31,8 @@ import { SavedTeam } from '@/lib/storage';
 import { MatchingType, Player, PlayerRole } from '@/lib/storage/types';
 import { generateId } from '@/lib/utils';
 import { useLinePresetsStore } from '@/store/linePresetsStore';
-import { LinePlayerSortOrder, useSettingsStore } from '@/store/settingsStore';
-import { useCurrentTeam, useTeamStore } from '@/store/teamStore';
+import { LinePlayerSortOrder, useTrackedSettingsStore } from '@/store/settingsStore';
+import { useCurrentTeam, useTrackedTeamStore } from '@/store/teamStore';
 import { Fonts } from '@/theme/theme';
 
 type RoleFilter = PlayerRole | 'unset' | null;
@@ -74,12 +74,10 @@ export default function EditRosterScreen() {
   const metrics = createMetrics(sizeClass);
 
   const currentTeam = useCurrentTeam();
-  const teams = useTeamStore((state) => state.teams);
-  const setCurrentTeam = useTeamStore((state) => state.setCurrentTeam);
-  const addPlayer = useTeamStore((state) => state.addPlayer);
+  const { teams, setCurrentTeam, addPlayer } = useTrackedTeamStore();
   const { showAlert } = useAlert();
   const { palette } = useTheme();
-  const { rosterViewMode, setRosterViewMode, linePlayerSortOrder } = useSettingsStore();
+  const { rosterViewMode, setRosterViewMode, linePlayerSortOrder } = useTrackedSettingsStore();
 
   const roster = currentTeam.roster;
   const { kind: activeGameKind } = useActiveGameSession();
@@ -351,16 +349,12 @@ export default function EditRosterScreen() {
           size={metrics.emptyStateIconLarge}
           color={palette.textMuted}
         />
-        <ThemedText style={[styles.emptyStateText, { color: palette.textInverse }]}>
-          No players yet
-        </ThemedText>
+        <ThemedText style={styles.emptyStateText}>No players yet</ThemedText>
         <ThemedText style={[styles.emptyStateHint, { color: palette.textMuted }]}>
           Add players above, or pick a shortcut
         </ThemedText>
         <View style={styles.quickStartSection}>
-          <ThemedText style={[styles.quickStartTitle, { color: palette.textInverse }]}>
-            Other ways to start
-          </ThemedText>
+          <ThemedText style={styles.quickStartTitle}>Other ways to start</ThemedText>
           {!gameActive && (
             <Pressable
               testID="empty-roster-import-usau"
@@ -374,9 +368,7 @@ export default function EditRosterScreen() {
                 color={palette.accent}
               />
               <View style={styles.quickStartRowText}>
-                <ThemedText style={[styles.quickStartRowTitle, { color: palette.textInverse }]}>
-                  Import from USAU link
-                </ThemedText>
+                <ThemedText style={styles.quickStartRowTitle}>Import from USAU link</ThemedText>
                 <ThemedText style={[styles.quickStartRowHint, { color: palette.textMuted }]}>
                   Paste a roster link to load players
                 </ThemedText>
@@ -401,9 +393,7 @@ export default function EditRosterScreen() {
                 color={palette.textMuted}
               />
               <View style={styles.quickStartRowText}>
-                <ThemedText style={[styles.quickStartRowTitle, { color: palette.textInverse }]}>
-                  Try with sample players
-                </ThemedText>
+                <ThemedText style={styles.quickStartRowTitle}>Try with sample players</ThemedText>
                 <ThemedText style={[styles.quickStartRowHint, { color: palette.textMuted }]}>
                   Load sample players to explore the app
                 </ThemedText>
@@ -483,7 +473,7 @@ export default function EditRosterScreen() {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: palette.primary }]}>
+    <View style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <View style={styles.mainLayout}>
@@ -506,7 +496,7 @@ export default function EditRosterScreen() {
                   <MaterialCommunityIcons
                     name="dots-horizontal"
                     size={scaleBySizeClass(22, sizeClass)}
-                    color={palette.textInverse}
+                    color={palette.text}
                   />
                 </Pressable>
               ) : undefined
@@ -550,7 +540,7 @@ export default function EditRosterScreen() {
                     styles.addPlayerInput,
                     {
                       borderColor: palette.overlay20,
-                      color: palette.textInverse,
+                      color: palette.text,
                       backgroundColor: palette.overlay08,
                     },
                     isDuplicateName && { borderColor: palette.danger },
@@ -630,7 +620,7 @@ export default function EditRosterScreen() {
             styles.alertInput,
             {
               borderColor: teamNameExists ? palette.danger : palette.overlay20,
-              color: palette.textInverse,
+              color: palette.text,
               backgroundColor: palette.overlay05,
             },
           ]}
@@ -655,9 +645,7 @@ export default function EditRosterScreen() {
               pressed && styles.buttonPressed,
             ]}
             onPress={() => setRenameModalVisible(false)}>
-            <ThemedText style={[styles.alertButtonText, { color: palette.textInverse }]}>
-              Cancel
-            </ThemedText>
+            <ThemedText style={styles.alertButtonText}>Cancel</ThemedText>
           </Pressable>
           <Pressable
             style={({ pressed }) => [
@@ -687,7 +675,7 @@ export default function EditRosterScreen() {
             styles.alertInput,
             {
               borderColor: newTeamNameExists ? palette.danger : palette.overlay20,
-              color: palette.textInverse,
+              color: palette.text,
               backgroundColor: palette.overlay05,
             },
           ]}
@@ -712,9 +700,7 @@ export default function EditRosterScreen() {
               pressed && styles.buttonPressed,
             ]}
             onPress={() => setNewTeamModalVisible(false)}>
-            <ThemedText style={[styles.alertButtonText, { color: palette.textInverse }]}>
-              Cancel
-            </ThemedText>
+            <ThemedText style={styles.alertButtonText}>Cancel</ThemedText>
           </Pressable>
           <Pressable
             style={({ pressed }) => [

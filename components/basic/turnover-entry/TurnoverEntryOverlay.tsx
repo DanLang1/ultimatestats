@@ -1,9 +1,9 @@
 import { BasicEntryOverlay } from '@/components/basic/BasicEntryOverlay';
 import { TurnoverType } from '@/lib/basic/types';
 import { hasItems } from '@/lib/utils';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useSettingsStore } from '@/store/settingsStore';
-import { useCurrentTeam, useTeamStore } from '@/store/teamStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
+import { useCurrentTeam, useTrackedTeamStore } from '@/store/teamStore';
 
 import { TurnoverEntryInner } from './TurnoverEntryInner';
 
@@ -14,7 +14,7 @@ interface TurnoverEntryOverlayProps {
 
 export function TurnoverEntryOverlay({ preselectedType, onDismiss }: TurnoverEntryOverlayProps) {
   const currentTeam = useCurrentTeam();
-  const addPlayer = useTeamStore((state) => state.addPlayer);
+  const { addPlayer } = useTrackedTeamStore();
   const {
     pendingTurnoverEntry,
     possession,
@@ -23,8 +23,8 @@ export function TurnoverEntryOverlay({ preselectedType, onDismiss }: TurnoverEnt
     addTurnoverEvent,
     clearPendingTurnoverEntry,
     currentLine,
-  } = useGameStore();
-  const { lineCallingEnabled } = useSettingsStore();
+  } = useTrackedGameStore();
+  const { lineCallingEnabled } = useTrackedSettingsStore();
   if (!pendingTurnoverEntry) {
     return null;
   }

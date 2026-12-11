@@ -5,6 +5,7 @@ import { GameEvent, TurnoverEvent } from '@/lib/basic/types';
 import { EVENT_RECORDED_TOAST_DURATION_MS } from '@/lib/constants';
 import { getPlayerName as getPlayerNameFromRoster, UNKNOWN_PLAYER_ID } from '@/lib/playerUtils';
 import { Player } from '@/lib/storage';
+import { assertNever } from '@/lib/utils';
 import { EventToastSignal } from '@/store/basic/gameStore.types';
 
 export type EventIconInfo = { name: MaterialDesignIconsIconName };
@@ -32,19 +33,12 @@ function getTurnoverMessage(event: TurnoverEvent, roster: Player[], team2Name: s
   const player2Name = getPlayerName(event.player2Id, roster);
 
   if (isOpponent) {
-    switch (event.subtype) {
-      case 'block':
-        // "Opp D" button — their team blocked us
-        return `${team2Name} blocked us`;
-      case 'throwaway':
-        return `${team2Name} turnover`;
-      default:
-        return `${team2Name} turnover`;
-    }
+    // "Opp D" button — their team blocked us
+    if (event.subtype === 'block') return `${team2Name} blocked us`;
+    return `${team2Name} turnover`;
   }
 
   const playerLabel = playerName ?? UNKNOWN_PLAYER_LABEL;
-  const nameLabel = playerName ? ` by ${playerName}` : '';
   switch (event.subtype) {
     case 'block':
       return `${playerLabel} got a block`;
@@ -64,7 +58,7 @@ function getTurnoverMessage(event: TurnoverEvent, roster: Player[], team2Name: s
       return `Turnover by ${player1Label} and ${player2Label}`;
     }
     default:
-      return `Turnover${nameLabel}`;
+      return assertNever(event.subtype, 'Unsupported turnover type');
   }
 }
 
@@ -92,7 +86,7 @@ function getTurnoverIcon(event: TurnoverEvent): EventIconInfo {
     case 'fiftyfifty':
       return { name: 'scale-balance' };
     default:
-      return DEFAULT_ICON;
+      return assertNever(event.subtype, 'Unsupported turnover type');
   }
 }
 
@@ -105,14 +99,8 @@ function getUndoMessage(event: GameEvent, roster: Player[], team2Name: string): 
 
   if (event.type === 'turnover') {
     if (event.team === 'team2') {
-      switch (event.subtype) {
-        case 'block':
-          return `${team2Name} block undone`;
-        case 'throwaway':
-          return `${team2Name} turn undone`;
-        default:
-          return `${team2Name} turn undone`;
-      }
+      if (event.subtype === 'block') return `${team2Name} block undone`;
+      return `${team2Name} turn undone`;
     }
     const player = getPlayerName(event.playerId, roster);
     const player2 = getPlayerName(event.player2Id, roster);
@@ -131,7 +119,7 @@ function getUndoMessage(event: GameEvent, roster: Player[], team2Name: string): 
         return names.length > 0 ? `Turnover by ${names.join(' & ')} undone` : 'Turnover undone';
       }
       default:
-        return player ? `Turnover by ${player} undone` : 'Turnover undone';
+        return assertNever(event.subtype, 'Unsupported turnover type');
     }
   }
 

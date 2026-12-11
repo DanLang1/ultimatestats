@@ -215,14 +215,12 @@ export function AdvancedTurnoverCorrectionModal({
       <BottomSheet
         testID="advanced-turnover-editor"
         onDismiss={handleClose}
-        sheetStyle={[styles.sheet, { backgroundColor: palette.modalBg }]}
+        sheetStyle={[styles.sheet, { backgroundColor: palette.background }]}
         overlayColor={palette.overlayDark88}>
         <View style={styles.content}>
           <View style={[styles.handle, { backgroundColor: palette.overlay20 }]} />
           <View style={styles.header}>
-            <ThemedText style={[styles.title, { color: palette.modalText }]}>
-              Edit Turnover
-            </ThemedText>
+            <ThemedText style={[styles.title, { color: palette.text }]}>Edit Turnover</ThemedText>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close turnover editor"
@@ -232,7 +230,7 @@ export function AdvancedTurnoverCorrectionModal({
               <MaterialCommunityIcons
                 name="close"
                 size={scaleBySizeClass(22, sizeClass)}
-                color={palette.modalTextMuted}
+                color={palette.textMuted}
               />
             </Pressable>
           </View>
@@ -266,7 +264,7 @@ export function AdvancedTurnoverCorrectionModal({
                       style={({ pressed }) => [
                         styles.resultButton,
                         {
-                          backgroundColor: selected ? palette.accent : palette.overlay12,
+                          backgroundColor: selected ? palette.accent : palette.overlay10,
                           borderColor: selected ? palette.accent : palette.overlay20,
                         },
                         pressed && styles.pressed,
@@ -274,7 +272,7 @@ export function AdvancedTurnoverCorrectionModal({
                       <ThemedText
                         style={[
                           styles.resultButtonText,
-                          { color: selected ? palette.textOnAccent : palette.modalText },
+                          { color: selected ? palette.textOnAccent : palette.text },
                         ]}>
                         {getResultLabel(result, isFocusSideTurnover)}
                       </ThemedText>
@@ -367,7 +365,7 @@ export function AdvancedTurnoverCorrectionModal({
                         style={({ pressed }) => [
                           styles.resultButton,
                           {
-                            backgroundColor: selected ? palette.accent : palette.overlay12,
+                            backgroundColor: selected ? palette.accent : palette.overlay10,
                             borderColor: selected ? palette.accent : palette.overlay20,
                           },
                           pressed && styles.pressed,
@@ -375,7 +373,7 @@ export function AdvancedTurnoverCorrectionModal({
                         <ThemedText
                           style={[
                             styles.resultButtonText,
-                            { color: selected ? palette.textOnAccent : palette.modalText },
+                            { color: selected ? palette.textOnAccent : palette.text },
                           ]}>
                           {label}
                         </ThemedText>
@@ -394,11 +392,11 @@ export function AdvancedTurnoverCorrectionModal({
             )}
 
             {hasLinkedHolderPreview && (
-              <View style={[styles.preview, { backgroundColor: palette.accentOverlay10 }]}>
+              <View style={[styles.preview, { backgroundColor: palette.accentTint }]}>
                 <ThemedText style={[styles.previewTitle, { color: palette.accent }]}>
                   LINKED CHANGE
                 </ThemedText>
-                <ThemedText style={[styles.previewText, { color: palette.modalText }]}>
+                <ThemedText style={[styles.previewText, { color: palette.text }]}>
                   Changing the thrower to {selectedThrowerName} will also change the preceding
                   pickup or completion receiver from {currentThrowerName}.
                 </ThemedText>
@@ -423,9 +421,7 @@ export function AdvancedTurnoverCorrectionModal({
                 { backgroundColor: 'transparent', borderColor: palette.overlay20 },
                 pressed && styles.pressed,
               ]}>
-              <ThemedText style={[styles.buttonText, { color: palette.modalText }]}>
-                Cancel
-              </ThemedText>
+              <ThemedText style={[styles.buttonText, { color: palette.text }]}>Cancel</ThemedText>
             </Pressable>
             <Pressable
               testID="advanced-turnover-save"

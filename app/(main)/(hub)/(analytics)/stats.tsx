@@ -37,12 +37,12 @@ import {
   SHARE_DATA_UPLOAD_ERROR_MESSAGE,
 } from '@/lib/sharing/shareActionUtils';
 import { attachTournaments, buildTournamentIndex } from '@/lib/tournamentIndex';
-import { useSavedAdvancedGamesStore } from '@/store/advancedTracking/savedGamesStore';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
-import { useTeamStore } from '@/store/teamStore';
-import { useTournamentStore } from '@/store/tournamentStore';
+import { useTrackedSavedAdvancedGamesStore } from '@/store/advancedTracking/savedGamesStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
+import { useTrackedTeamStore } from '@/store/teamStore';
+import { useTrackedTournamentStore } from '@/store/tournamentStore';
 
 const GAME_NAVIGATION_GUARD_MS = 750;
 
@@ -51,20 +51,20 @@ export default function StatsScreen() {
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
   const hasLiveStats = useHasLiveStats();
-  const deleteSavedGames = useGameStore((state) => state.deleteSavedGames);
-  const teams = useTeamStore((state) => state.teams);
+  const { deleteSavedGames } = useTrackedGameStore();
+  const { teams } = useTrackedTeamStore();
   const savedGames = useSavedBasicGames();
-  const basicGamesLoadStatus = useSavedBasicGamesStore((state) => state.savedGamesLoadStatus);
+  const { savedGamesLoadStatus: basicGamesLoadStatus } = useTrackedSavedBasicGamesStore();
   const { data: completedAdvancedSavedGameSummaries, isLoading: advancedSummariesLoading } =
     useCompletedAdvancedGameSummaries();
   const isLoadingSavedGames = basicGamesLoadStatus === 'loading' || advancedSummariesLoading;
   const didBasicGamesFailToLoad = basicGamesLoadStatus === 'failed';
-  const { deleteSavedGame: deleteAdvancedSavedGame } = useAdvancedTrackingStore();
-  const loadAdvancedGame = useSavedAdvancedGamesStore((state) => state.loadGame);
-  const loadAdvancedGames = useSavedAdvancedGamesStore((state) => state.loadGames);
+  const { deleteSavedGame: deleteAdvancedSavedGame } = useTrackedAdvancedTrackingStore();
+  const { loadGame: loadAdvancedGame, loadGames: loadAdvancedGames } =
+    useTrackedSavedAdvancedGamesStore();
   const { showAlert } = useAlert();
   const { tournaments, gameLinks, addGamesToTournament, removeGameFromTournament } =
-    useTournamentStore();
+    useTrackedTournamentStore();
   // Null shows the team with the newest game.
   const [selectedTeamId, setSelectedTeamId] = useState<string | null>(null);
   const [showTeamSheet, setShowTeamSheet] = useState(false);
@@ -300,7 +300,7 @@ export default function StatsScreen() {
   return (
     <ThemedView
       testID="saved-games-screen"
-      style={[styles.container, { backgroundColor: palette.primary }]}>
+      style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <SavedGamesHeader
@@ -322,7 +322,7 @@ export default function StatsScreen() {
           {didBasicGamesFailToLoad ? (
             <View
               testID="saved-games-load-error"
-              style={[styles.loadError, { backgroundColor: palette.dangerOverlay10 }]}>
+              style={[styles.loadError, { backgroundColor: palette.dangerTint }]}>
               <ThemedText style={[styles.loadErrorText, { color: palette.danger }]}>
                 Could not load your basic saved games. Restart the app to try again.
               </ThemedText>

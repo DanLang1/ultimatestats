@@ -1,14 +1,10 @@
 import { isGameActive } from '@/lib/basic/gameUtils';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 
 export function useIsGameActive(): boolean {
-  const timerEndTime = useGameStore((s) => s.timerEndTime);
-  const team1Score = useGameStore((s) => s.team1Score);
-  const team2Score = useGameStore((s) => s.team2Score);
-  const currentLine = useGameStore((s) => s.currentLine);
-  const pointLines = useGameStore((s) => s.pointLines);
-  const firstPointRatio = useSettingsStore((s) => s.firstPointRatio);
+  const { timerEndTime, team1Score, team2Score, currentLine, pointLines } = useTrackedGameStore();
+  const { firstPointRatio } = useTrackedSettingsStore();
 
   return isGameActive({
     isGameClockRunning: timerEndTime !== null,

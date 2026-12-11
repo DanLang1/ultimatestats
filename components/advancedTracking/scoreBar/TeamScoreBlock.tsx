@@ -2,7 +2,6 @@ import { StyleSheet, View } from 'react-native';
 
 import { TimeoutDots } from '@/components/advancedTracking/scoreBar/TimeoutDots';
 import { ThemedText } from '@/components/ThemedText';
-import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { SideTimeoutState } from '@/lib/advancedTracking/trackingDisplayHelpers';
 import { Fonts } from '@/theme/theme';
@@ -30,7 +29,6 @@ export function TeamScoreBlock({
   onTimeoutDotsPress,
   timeoutDotsTestID,
 }: TeamScoreBlockProps) {
-  const { palette } = useTheme();
   const { sizeClass, isCompactHeight } = useLayout();
   const styles = createStyles(sizeClass, isCompactHeight);
 
@@ -38,7 +36,7 @@ export function TeamScoreBlock({
     <View style={styles.block}>
       <View style={styles.nameWrap}>
         <ThemedText
-          style={[styles.name, { color: palette.textInverse }]}
+          style={styles.name}
           numberOfLines={1}
           adjustsFontSizeToFit
           minimumFontScale={TEAM_NAME_MIN_FONT_SCALE}>

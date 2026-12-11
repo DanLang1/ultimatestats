@@ -32,7 +32,7 @@ export function AdvancedTouchCorrectionTouchSequence({
 
   return (
     <View style={styles.section}>
-      <ThemedText style={[styles.sectionLabel, { color: palette.modalTextMuted }]}>
+      <ThemedText style={[styles.sectionLabel, { color: palette.textMuted }]}>
         SELECT A TOUCH
       </ThemedText>
       <View style={styles.touchRow}>

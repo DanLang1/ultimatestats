@@ -76,15 +76,13 @@ export default function StatRing({
           )}
         </Svg>
         <View style={styles.valueContainer}>
-          <ThemedText
-            testID={testID ? `${testID}-value` : undefined}
-            style={[styles.percentage, { color: palette.textInverse }]}>
+          <ThemedText testID={testID ? `${testID}-value` : undefined} style={styles.percentage}>
             {displayValue}
           </ThemedText>
         </View>
       </View>
       <View style={styles.labelRow}>
-        <ThemedText style={[styles.label, { color: palette.textInverse }]}>{label}</ThemedText>
+        <ThemedText style={styles.label}>{label}</ThemedText>
         {info && (
           <Pressable
             accessibilityRole="button"

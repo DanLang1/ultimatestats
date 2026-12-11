@@ -4,8 +4,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
+import { getContrastingTextColor } from '@/lib/colorUtils';
 import { MatchingType, PlayerRole } from '@/lib/storage/types';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 import { Fonts } from '@/theme/theme';
 
 interface RosterBulkActionsProps {
@@ -25,7 +26,9 @@ export default function RosterBulkActions({
   const { palette } = useTheme();
   const styles = createStyles(sizeClass);
   const iconSize = scaleBySizeClass(14, sizeClass);
-  const { fmpColor, mmpColor } = useSettingsStore();
+  const { fmpColor, mmpColor } = useTrackedSettingsStore();
+  const fmpTextColor = getContrastingTextColor(fmpColor);
+  const mmpTextColor = getContrastingTextColor(mmpColor);
 
   if (!isVisible || selectedCount === 0) return null;
 
@@ -33,7 +36,7 @@ export default function RosterBulkActions({
     <View
       style={[
         styles.bottomBar,
-        { backgroundColor: palette.primary, borderTopColor: palette.overlay20 },
+        { backgroundColor: palette.background, borderTopColor: palette.overlay20 },
       ]}>
       <View style={styles.pillGroup}>
         <Pressable
@@ -44,9 +47,7 @@ export default function RosterBulkActions({
           ]}
           onPress={() => onSetMatching('fmp')}
           testID="roster-bulk-fmp">
-          <ThemedText style={[styles.actionPillText, { color: palette.textOnAccent }]}>
-            FMP
-          </ThemedText>
+          <ThemedText style={[styles.actionPillText, { color: fmpTextColor }]}>FMP</ThemedText>
         </Pressable>
         <Pressable
           style={[
@@ -56,9 +57,7 @@ export default function RosterBulkActions({
           ]}
           onPress={() => onSetMatching('mmp')}
           testID="roster-bulk-mmp">
-          <ThemedText style={[styles.actionPillText, { color: palette.textOnAccent }]}>
-            MMP
-          </ThemedText>
+          <ThemedText style={[styles.actionPillText, { color: mmpTextColor }]}>MMP</ThemedText>
         </Pressable>
       </View>
 
@@ -69,21 +68,15 @@ export default function RosterBulkActions({
             styles.pillShadow,
             styles.rolePill,
             {
-              backgroundColor: palette.primary,
+              backgroundColor: palette.background,
               borderColor: palette.overlay20,
               shadowColor: palette.shadow,
             },
           ]}
           onPress={() => onSetRole('handler')}
           testID="roster-bulk-handler">
-          <MaterialCommunityIcons
-            name="bullseye-arrow"
-            size={iconSize}
-            color={palette.textInverse}
-          />
-          <ThemedText style={[styles.actionPillText, { color: palette.textInverse }]}>
-            Handler
-          </ThemedText>
+          <MaterialCommunityIcons name="bullseye-arrow" size={iconSize} color={palette.text} />
+          <ThemedText style={styles.actionPillText}>Handler</ThemedText>
         </Pressable>
         <Pressable
           style={[
@@ -91,21 +84,15 @@ export default function RosterBulkActions({
             styles.pillShadow,
             styles.rolePill,
             {
-              backgroundColor: palette.primary,
+              backgroundColor: palette.background,
               borderColor: palette.overlay20,
               shadowColor: palette.shadow,
             },
           ]}
           onPress={() => onSetRole('hybrid')}
           testID="roster-bulk-hybrid">
-          <MaterialCommunityIcons
-            name="star-three-points"
-            size={iconSize}
-            color={palette.textInverse}
-          />
-          <ThemedText style={[styles.actionPillText, { color: palette.textInverse }]}>
-            Hybrid
-          </ThemedText>
+          <MaterialCommunityIcons name="star-three-points" size={iconSize} color={palette.text} />
+          <ThemedText style={styles.actionPillText}>Hybrid</ThemedText>
         </Pressable>
         <Pressable
           style={[
@@ -113,17 +100,15 @@ export default function RosterBulkActions({
             styles.pillShadow,
             styles.rolePill,
             {
-              backgroundColor: palette.primary,
+              backgroundColor: palette.background,
               borderColor: palette.overlay20,
               shadowColor: palette.shadow,
             },
           ]}
           onPress={() => onSetRole('cutter')}
           testID="roster-bulk-cutter">
-          <MaterialCommunityIcons name="shoe-print" size={iconSize} color={palette.textInverse} />
-          <ThemedText style={[styles.actionPillText, { color: palette.textInverse }]}>
-            Cutter
-          </ThemedText>
+          <MaterialCommunityIcons name="shoe-print" size={iconSize} color={palette.text} />
+          <ThemedText style={styles.actionPillText}>Cutter</ThemedText>
         </Pressable>
       </View>
     </View>

@@ -64,7 +64,7 @@ export const PullResultStep = ({
     <ThemedView style={styles.container}>
       <ScreenHeader
         title={getPullingSideTitle(isOurPull, sideLabel)}
-        titleColor={palette.textInverse}
+        titleColor={palette.text}
         onBack={onBack}
       />
 
@@ -80,7 +80,7 @@ export const PullResultStep = ({
                 <ThemedText style={[styles.hangtimeBannerLabel, { color: palette.textMuted }]}>
                   HANGTIME
                 </ThemedText>
-                <ThemedText style={[styles.hangtimeBannerValue, { color: palette.textInverse }]}>
+                <ThemedText style={styles.hangtimeBannerValue}>
                   {formatHangtime(hangTimeMs)}
                 </ThemedText>
               </View>
@@ -90,9 +90,7 @@ export const PullResultStep = ({
                 <ThemedText style={[styles.hangtimeBannerLabel, { color: palette.textMuted }]}>
                   PULLER
                 </ThemedText>
-                <ThemedText style={[styles.hangtimeBannerValue, { color: palette.textInverse }]}>
-                  {pullerName}
-                </ThemedText>
+                <ThemedText style={styles.hangtimeBannerValue}>{pullerName}</ThemedText>
               </View>
             )}
           </View>
@@ -110,9 +108,7 @@ export const PullResultStep = ({
                   styles.resultButton,
                   { borderColor: palette.overlay20, backgroundColor: palette.overlay05 },
                 ]}>
-                <ThemedText style={[styles.resultButtonText, { color: palette.textInverse }]}>
-                  {resultOption.label}
-                </ThemedText>
+                <ThemedText style={styles.resultButtonText}>{resultOption.label}</ThemedText>
               </Pressable>
             ))}
           </View>

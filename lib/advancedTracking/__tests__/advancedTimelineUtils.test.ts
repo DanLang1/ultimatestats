@@ -1327,8 +1327,8 @@ describe('getHeaderNodeColorKey', () => {
   });
 
   it('returns secondary for opponent side that did not score', () => {
-    expect(getHeaderNodeColorKey(OPP, 'turned_over', FOCUS, OPP)).toBe('secondary');
-    expect(getHeaderNodeColorKey(OPP, 'terminated', FOCUS, OPP)).toBe('secondary');
+    expect(getHeaderNodeColorKey(OPP, 'turned_over', FOCUS, OPP)).toBe('opponentNode');
+    expect(getHeaderNodeColorKey(OPP, 'terminated', FOCUS, OPP)).toBe('opponentNode');
   });
 
   it('returns neutral for a side that is neither focus nor opponent', () => {

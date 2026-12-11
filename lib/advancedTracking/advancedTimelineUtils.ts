@@ -706,7 +706,7 @@ export function createPointFlowItems(possessions: AdvancedTimelinePossession[]):
   return flowItems;
 }
 
-export type HeaderNodeColorKey = 'accent' | 'danger' | 'secondary' | 'neutral';
+export type HeaderNodeColorKey = 'accent' | 'danger' | 'opponentNode' | 'neutral';
 
 export function getHeaderNodeColorKey(
   sideId: string,
@@ -716,7 +716,7 @@ export function getHeaderNodeColorKey(
 ): HeaderNodeColorKey {
   if (sideId === focusSideId) return 'accent';
   if (sideId === oppSideId && possessionResult === 'scored') return 'danger';
-  if (sideId === oppSideId) return 'secondary';
+  if (sideId === oppSideId) return 'opponentNode';
   return 'neutral';
 }
 

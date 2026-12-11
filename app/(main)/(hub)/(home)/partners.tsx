@@ -151,7 +151,7 @@ function createStyles(sizeClass: SizeClass, palette: Palette) {
   return StyleSheet.create({
     container: {
       flex: 1,
-      backgroundColor: palette.primary,
+      backgroundColor: palette.background,
     },
     scrollContent: {
       padding: scaleBySizeClass(24, sizeClass),
@@ -165,7 +165,7 @@ function createStyles(sizeClass: SizeClass, palette: Palette) {
       gap: scaleBySizeClass(16, sizeClass),
       borderWidth: 1,
       borderColor: palette.dhYellow,
-      boxShadow: `0 8px 32px ${palette.dhYellowOverlay20}`,
+      boxShadow: `0 8px 32px ${palette.dhYellowTint}`,
       alignSelf: 'center',
       width: '100%',
       maxWidth: scaleBySizeClass(400, sizeClass),

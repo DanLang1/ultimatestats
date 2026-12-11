@@ -14,8 +14,8 @@ import {
   ShowcaseGameMeta,
 } from '@/lib/sharing';
 import { hasItems } from '@/lib/utils';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
-import { useSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
 import { Fonts } from '@/theme/theme';
 
 interface ShowcaseCardProps {
@@ -26,8 +26,8 @@ export default function ShowcaseCard({ game }: ShowcaseCardProps) {
   const { sizeClass } = useLayout();
   const { palette } = useTheme();
   const styles = createStyles(sizeClass);
-  const importGame = useSavedBasicGamesStore((state) => state.importGame);
-  const { importAdvancedGame } = useAdvancedTrackingStore();
+  const { importGame } = useTrackedSavedBasicGamesStore();
+  const { importAdvancedGame } = useTrackedAdvancedTrackingStore();
 
   const savedGames = useSavedBasicGames();
   const { data: advancedSummaries } = useAdvancedGameSummaries();
@@ -76,11 +76,9 @@ export default function ShowcaseCard({ game }: ShowcaseCardProps) {
           <MaterialCommunityIcons
             name="open-in-new"
             size={scaleBySizeClass(16, sizeClass)}
-            color={palette.textInverse}
+            color={palette.text}
           />
-          <ThemedText style={[styles.buttonText, { color: palette.textInverse }]}>
-            View Game
-          </ThemedText>
+          <ThemedText style={styles.buttonText}>View Game</ThemedText>
         </>
       );
     }
@@ -102,16 +100,16 @@ export default function ShowcaseCard({ game }: ShowcaseCardProps) {
         styles.card,
         {
           backgroundColor: palette.overlay05,
-          borderColor: showViewGame ? palette.accentOverlay30 : palette.overlay15,
+          borderColor: showViewGame ? palette.accentTintBorder : palette.overlay15,
         },
       ]}>
       <View style={styles.cardHeader}>
-        <ThemedText numberOfLines={2} style={[styles.title, { color: palette.textInverse }]}>
+        <ThemedText numberOfLines={2} style={styles.title}>
           {game.title}
         </ThemedText>
 
         {game.import_count > 0 && (
-          <View style={[styles.importBadge, { backgroundColor: palette.accentOverlay10 }]}>
+          <View style={[styles.importBadge, { backgroundColor: palette.accentTint }]}>
             <MaterialCommunityIcons
               name="download-outline"
               size={scaleBySizeClass(11, sizeClass)}
@@ -137,7 +135,7 @@ export default function ShowcaseCard({ game }: ShowcaseCardProps) {
               key={tag}
               style={[
                 styles.tag,
-                { backgroundColor: palette.accentOverlay10, borderColor: palette.accentOverlay30 },
+                { backgroundColor: palette.accentTint, borderColor: palette.accentTintBorder },
               ]}>
               <ThemedText style={[styles.tagText, { color: palette.accent }]}>{tag}</ThemedText>
             </View>
@@ -171,8 +169,8 @@ export default function ShowcaseCard({ game }: ShowcaseCardProps) {
           styles.button,
           showViewGame
             ? {
-                backgroundColor: palette.accentOverlay10,
-                borderColor: palette.accentOverlay30,
+                backgroundColor: palette.accentTint,
+                borderColor: palette.accentTintBorder,
               }
             : {
                 backgroundColor: palette.accent,

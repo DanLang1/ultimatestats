@@ -76,7 +76,7 @@ type HubRouteEntry = {
 };
 
 export default function HubTabBar({ state, descriptors, navigation }: BottomTabBarProps) {
-  const { palette, themeMode } = useTheme();
+  const { palette } = useTheme();
   const { sizeClass } = useLayout();
   const pathname = usePathname();
   const segments = useSegments();
@@ -93,7 +93,6 @@ export default function HubTabBar({ state, descriptors, navigation }: BottomTabB
   const styles = createStyles(sizeClass);
   const iconSize = scaleBySizeClass(20, sizeClass);
   const bottomPadding = scaleBySizeClass(6, sizeClass);
-  const isLightTheme = themeMode === 'light';
 
   if (pathname === '/scoreboard' || segments.some((s) => MODAL_SEGMENTS.has(s))) {
     return null;
@@ -109,19 +108,9 @@ export default function HubTabBar({ state, descriptors, navigation }: BottomTabB
     const tabConfig = TAB_CONFIG[route.name];
     const isFocused = state.index === index;
     const isActive = isFocused && isTabPathActive(pathname, tabConfig);
-    let color: string;
-    if (isActive) {
-      color = isLightTheme ? palette.accent : palette.textInverse;
-    } else {
-      color = palette.textMuted;
-    }
-    let buttonBackgroundColor: string;
-    if (isActive) {
-      buttonBackgroundColor = isLightTheme ? palette.accentOverlay10 : palette.accentOverlay15;
-    } else {
-      buttonBackgroundColor = 'transparent';
-    }
-    const buttonBorderColor = isActive ? palette.accentOverlay30 : 'transparent';
+    const color = isActive ? palette.activeTabText : palette.textMuted;
+    const buttonBackgroundColor = isActive ? palette.activeTabBg : 'transparent';
+    const buttonBorderColor = isActive ? palette.accentTintBorder : 'transparent';
 
     const onPress = () => {
       if (route.name === '(game)') {
@@ -204,8 +193,8 @@ export default function HubTabBar({ state, descriptors, navigation }: BottomTabB
         style={[
           styles.container,
           {
-            backgroundColor: isLightTheme ? palette.cardBg : palette.primary,
-            borderTopColor: isLightTheme ? palette.borderLight : palette.overlay10,
+            backgroundColor: palette.background,
+            borderTopColor: palette.divider,
             paddingBottom: bottomPadding,
             shadowColor: palette.shadow,
           },

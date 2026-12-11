@@ -31,7 +31,7 @@ export const PullDropperStep = ({
 
   return (
     <ThemedView style={styles.container}>
-      <ScreenHeader title="DROPPED PULL" titleColor={palette.textInverse} onBack={onBack} />
+      <ScreenHeader title="DROPPED PULL" titleColor={palette.text} onBack={onBack} />
 
       <ScrollView style={styles.flex} contentContainerStyle={styles.content}>
         <ThemedText style={[styles.label, { color: palette.textMuted }]}>
@@ -47,9 +47,7 @@ export const PullDropperStep = ({
                 styles.chip,
                 { borderColor: palette.overlay20, backgroundColor: palette.overlay05 },
               ]}>
-              <ThemedText style={[styles.chipText, { color: palette.textInverse }]}>
-                {participant.name}
-              </ThemedText>
+              <ThemedText style={styles.chipText}>{participant.name}</ThemedText>
             </Pressable>
           ))}
           <Pressable

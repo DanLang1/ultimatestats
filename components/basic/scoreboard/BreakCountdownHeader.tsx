@@ -50,7 +50,7 @@ export function BreakCountdownHeader({
   return (
     <View testID={testID} style={styles.row}>
       <View style={styles.titles}>
-        <ThemedText style={[styles.title, { color: palette.textInverse }]} numberOfLines={1}>
+        <ThemedText style={styles.title} numberOfLines={1}>
           {title}
         </ThemedText>
         {subtitle !== undefined && (
@@ -73,7 +73,7 @@ export function BreakCountdownHeader({
         <MaterialCommunityIcons
           name="minus"
           size={adjustIconSize}
-          color={canDecrement ? palette.textInverse : palette.textMuted}
+          color={canDecrement ? palette.text : palette.textMuted}
         />
       </Pressable>
       <Pressable
@@ -95,7 +95,7 @@ export function BreakCountdownHeader({
         <MaterialCommunityIcons
           name={isRunning ? 'pause' : 'play'}
           size={scaleBySizeClass(20, sizeClass)}
-          color={palette.textInverse}
+          color={palette.text}
         />
       </Pressable>
       <Pressable
@@ -112,7 +112,7 @@ export function BreakCountdownHeader({
         <MaterialCommunityIcons
           name="plus"
           size={adjustIconSize}
-          color={canIncrement ? palette.textInverse : palette.textMuted}
+          color={canIncrement ? palette.text : palette.textMuted}
         />
       </Pressable>
     </View>

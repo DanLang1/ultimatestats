@@ -96,6 +96,7 @@ export default function TutorialStatTeamScoreSection({
             <Animated.View entering={FadeIn.duration(300)} exiting={FadeOut.duration(300)}>
               <ThemedText
                 style={{
+                  color: textColor,
                   fontSize: effectiveEmojiSize,
                   lineHeight: effectiveLineHeight,
                 }}>

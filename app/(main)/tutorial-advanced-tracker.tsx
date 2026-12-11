@@ -65,7 +65,7 @@ export default function TutorialAdvancedTrackerRoute() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: palette.primary }]}>
+    <View style={[styles.container, { backgroundColor: palette.background }]}>
       <View style={[styles.header, { borderBottomColor: palette.overlay10 }]}>
         <ThemedText style={[styles.step, { color: palette.accent }]}>
           STEP {gameState.stepIndex + 1} OF {gameState.stepCount}
@@ -106,9 +106,7 @@ export default function TutorialAdvancedTrackerRoute() {
         <>
           <View style={styles.surface}>
             <View style={styles.directions}>
-              <ThemedText style={[styles.title, { color: palette.textInverse }]}>
-                {gameState.title}
-              </ThemedText>
+              <ThemedText style={styles.title}>{gameState.title}</ThemedText>
               <ThemedText style={[styles.message, { color: palette.textMuted }]}>
                 {gameState.correctionMessage ?? gameState.message}
               </ThemedText>

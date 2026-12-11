@@ -187,7 +187,7 @@ export default function SavedGamesList({
             color={palette.textMuted}
           />
           <TextInput
-            style={[styles.searchInput, { color: palette.textInverse }]}
+            style={[styles.searchInput, { color: palette.text }]}
             placeholder="Search"
             placeholderTextColor={palette.textMuted}
             value={searchQuery}
@@ -212,9 +212,7 @@ export default function SavedGamesList({
             size={scaleBySizeClass(18, sizeClass)}
             color={palette.textMuted}
           />
-          <ThemedText
-            style={[styles.controlButtonText, { color: palette.textInverse }]}
-            numberOfLines={1}>
+          <ThemedText style={styles.controlButtonText} numberOfLines={1}>
             {sortOption.shortLabel}
           </ThemedText>
         </Pressable>
@@ -276,9 +274,7 @@ export default function SavedGamesList({
             <View key={group.key} style={styles.gameGroup}>
               {group.title != null && (
                 <View style={styles.groupHeader}>
-                  <ThemedText
-                    style={[styles.groupTitle, { color: palette.textInverse }]}
-                    numberOfLines={1}>
+                  <ThemedText style={styles.groupTitle} numberOfLines={1}>
                     {group.title}
                     {groupTournamentName != null && (
                       <ThemedText style={[styles.groupTitle, { color: palette.textMuted }]}>

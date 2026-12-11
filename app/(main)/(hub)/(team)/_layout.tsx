@@ -12,7 +12,7 @@ export default function HubTeamLayout() {
       screenOptions={{
         headerShown: false,
         animation: 'none',
-        contentStyle: { backgroundColor: palette.primary },
+        contentStyle: { backgroundColor: palette.background },
       }}
     />
   );

@@ -33,7 +33,7 @@ import {
   TrackedPoint,
 } from '@/lib/advancedTracking/types';
 import { isUndoOfPointEndingAction } from '@/lib/advancedTracking/undoOperations';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
 import { Fonts, Palette } from '@/theme/theme';
 
 const EXPANDED_TURNOVER_TEXT_LIMIT = 12;
@@ -109,9 +109,11 @@ export const TrackerLastActionCard = ({
   const { palette } = useTheme();
   const { sizeClass } = useLayout();
 
-  const onUndo = useAdvancedTrackingStore((state) => state.undoLastOperation);
-  const undoStack = useAdvancedTrackingStore((state) => state.undoStack);
-  const updateThrowType = useAdvancedTrackingStore((state) => state.updateThrowType);
+  const {
+    undoLastOperation: onUndo,
+    undoStack,
+    updateThrowType,
+  } = useTrackedAdvancedTrackingStore();
 
   const {
     game,

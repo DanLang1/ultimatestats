@@ -3,6 +3,7 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { reportHydrationError } from '@/lib/sentry';
+import { createTrackedStoreHook } from '@/store/createTrackedStoreHook';
 
 type ActiveGameType = 'advanced' | 'basic';
 
@@ -26,3 +27,5 @@ export const useGameSessionStore = create<GameSessionState>()(
     },
   ),
 );
+
+export const useTrackedGameSessionStore = createTrackedStoreHook(useGameSessionStore);

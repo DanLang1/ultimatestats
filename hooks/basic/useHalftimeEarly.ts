@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useAlert } from '@/components/ui/AlertProvider';
 import { getRecordedGameClockSecondsLeft } from '@/lib/basic/gameClockUtils';
 import { canTriggerHalftimeEarly } from '@/lib/basic/halftimeUtils';
-import { useGameStore } from '@/store/basic/gameStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
 
 export function useHalftimeEarly() {
   const { showAlert } = useAlert();
@@ -16,7 +16,7 @@ export function useHalftimeEarly() {
     gameTo,
     timerTimeLeft,
     triggerHalftimeEarly,
-  } = useGameStore();
+  } = useTrackedGameStore();
 
   const guardState = {
     autoHalftimeEnabled,

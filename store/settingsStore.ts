@@ -11,10 +11,12 @@ import {
 } from '@/lib/constants';
 import { GenderRatio } from '@/lib/genderRatioUtils';
 import { reportHydrationError } from '@/lib/sentry';
-import { palette } from '@/theme/theme';
+import { createTrackedStoreHook } from '@/store/createTrackedStoreHook';
 
-const DEFAULT_MMP_COLOR = '#60A5FA'; // Blue 400
-const DEFAULT_FMP_COLOR = '#F472B6'; // Pink 400
+export const DEFAULT_MMP_COLOR = '#60A5FA'; // Blue 400
+export const DEFAULT_FMP_COLOR = '#F472B6'; // Pink 400
+export const DEFAULT_TEAM1_COLOR = '#FFFFFF'; // White swatch
+export const DEFAULT_TEAM2_COLOR = '#1E3A5F'; // Navy swatch
 
 export type OrientationMode = 'system' | 'portrait' | 'landscape';
 export type LinePlayerSortOrder = 'alpha' | 'points' | 'number';
@@ -85,8 +87,8 @@ export const useSettingsStore = create<SettingsState>()(
     (set) => ({
       mmpColor: DEFAULT_MMP_COLOR,
       fmpColor: DEFAULT_FMP_COLOR,
-      team1Color: palette.surface,
-      team2Color: palette.primary,
+      team1Color: DEFAULT_TEAM1_COLOR,
+      team2Color: DEFAULT_TEAM2_COLOR,
       otherSideTeamName: DEFAULT_OTHER_SIDE_TEAM_NAME,
       gameTo: DEFAULT_GAME_TO,
       timeoutsPerHalf: DEFAULT_TIMEOUTS_PER_HALF,
@@ -141,3 +143,5 @@ export const useSettingsStore = create<SettingsState>()(
     },
   ),
 );
+
+export const useTrackedSettingsStore = createTrackedStoreHook(useSettingsStore);

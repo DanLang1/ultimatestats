@@ -33,8 +33,11 @@ import { supportsTimelineLineCorrection } from '@/lib/advancedTracking/trackingM
 import { getLiveInProgressGame } from '@/lib/advancedTracking/trackingUtils';
 import type { StatsRouteScope } from '@/lib/statsRouteScope';
 import { hasItems } from '@/lib/utils';
-import { useSavedAdvancedGamesStore } from '@/store/advancedTracking/savedGamesStore';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedSavedAdvancedGamesStore } from '@/store/advancedTracking/savedGamesStore';
+import {
+  useAdvancedTrackingStore,
+  useTrackedAdvancedTrackingStore,
+} from '@/store/advancedTracking/trackingStore';
 import { Fonts } from '@/theme/theme';
 
 export default function AdvancedGameTimelineScreen({
@@ -47,16 +50,20 @@ export default function AdvancedGameTimelineScreen({
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
   const { data: rawGame, isLoading } = useAdvancedGame(gameId);
-  const correctTouch = useSavedAdvancedGamesStore((state) => state.correctTouch);
-  const correctTurnover = useSavedAdvancedGamesStore((state) => state.correctTurnover);
+  const {
+    correctTouch,
+    correctTurnover,
+    updatePointNote: updateSavedPointNote,
+  } = useTrackedSavedAdvancedGamesStore();
   const liveGame = useAdvancedTrackingStore((state) => {
     const game = getLiveInProgressGame(state);
     return game?.id === gameId ? game : null;
   });
-  const correctCurrentTouch = useAdvancedTrackingStore((state) => state.correctCurrentTouch);
-  const correctCurrentTurnover = useAdvancedTrackingStore((state) => state.correctCurrentTurnover);
-  const updateCurrentPointNote = useAdvancedTrackingStore((state) => state.updatePointNote);
-  const updateSavedPointNote = useSavedAdvancedGamesStore((state) => state.updatePointNote);
+  const {
+    correctCurrentTouch,
+    correctCurrentTurnover,
+    updatePointNote: updateCurrentPointNote,
+  } = useTrackedAdvancedTrackingStore();
   const [editingTouch, setEditingTouch] = useState<{
     context: AdvancedTouchCorrectionSegment | AdvancedStandaloneCorrectionContext;
     initialTouchId?: string;
@@ -68,7 +75,7 @@ export default function AdvancedGameTimelineScreen({
 
   if (isLoading || !rawGame) {
     return (
-      <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+      <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
         <Stack.Screen options={{ headerShown: false }} />
         <View style={styles.header}>
           <Pressable
@@ -78,7 +85,7 @@ export default function AdvancedGameTimelineScreen({
             <MaterialCommunityIcons
               name="arrow-left"
               size={scaleBySizeClass(24, sizeClass)}
-              color={palette.textInverse}
+              color={palette.text}
             />
           </Pressable>
           <ThemedText style={[styles.headerTitle, { color: palette.textMuted }]}>
@@ -138,7 +145,7 @@ export default function AdvancedGameTimelineScreen({
     editingTimelinePoint?.state === 'terminated' ? 'Game ended during point' : undefined;
 
   return (
-    <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <View style={styles.header}>
@@ -149,7 +156,7 @@ export default function AdvancedGameTimelineScreen({
           <MaterialCommunityIcons
             name="arrow-left"
             size={scaleBySizeClass(24, sizeClass)}
-            color={palette.textInverse}
+            color={palette.text}
           />
         </Pressable>
         <ThemedText style={[styles.headerTitle, { color: palette.textMuted }]}>
@@ -159,7 +166,7 @@ export default function AdvancedGameTimelineScreen({
       </View>
 
       <View style={styles.gameInfo}>
-        <ThemedText style={[styles.teamNames, { color: palette.textInverse }]}>
+        <ThemedText style={styles.teamNames}>
           {focusSideLabel} vs {game.metadata?.opponentName ?? oppSideLabel}
         </ThemedText>
       </View>

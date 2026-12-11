@@ -31,9 +31,7 @@ export default function LineupBlock({ players }: LineupBlockProps) {
                 borderColor: palette.timelineLineupChipBorder,
               },
             ]}>
-            <ThemedText style={[styles.lineupChipText, { color: palette.textInverse }]}>
-              {p.name}
-            </ThemedText>
+            <ThemedText style={styles.lineupChipText}>{p.name}</ThemedText>
             {showFinalStateBadges && (
               <View
                 style={[

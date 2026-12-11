@@ -1,284 +1,301 @@
-/**
- * Theme configuration for U-Stat app
- * Switch between color schemes by changing the `palette` export below
- */
-
 // =============================================================================
-// COLOR SCHEME
+// PALETTE
+// Components read colors from `useTheme().palette`; never branch on themeMode (lint enforces it).
+// Tokens are named for their role (`textMuted`, `divider`), never for a shade, because the shade
+// differs per theme. A token means the same thing in both themes: `text` is the main text color
+// on `background` whichever theme is active. To add a color, reuse a role if one fits; otherwise
+// add a role to `Palette` and give it a value in both darkPalette and lightPalette, or in
+// sharedColors when it is the same in both themes. Add a token named for one component only when
+// no role fits.
 // =============================================================================
 
-const midnightElectric = {
-  // Core
-  primary: '#0F172A', // Deep Navy - main dark color
-  surface: '#F8FAFC', // Off White - light backgrounds
-
-  // UI Accents
-  // secondary: '#1E3A8A', // Blue 900 - secondary UI elements (SettingsBar)
-  // secondary: '#475569', // Slate 600 - medium slate-blue
-  // secondary: '#334155', // Slate 700 - slightly lighter than primary
-  // secondary: '#3730A3', // Indigo 800 - deep indigo with warmth
-  secondary: '#3A506B', // Indigo 700 - slightly lighter than primary
-  accent: '#3B82F6', // Electric Blue - primary interactive
-  success: '#10B981', // Emerald - positive stats, goals
-  danger: '#F43F5E', // Rose - negative stats, errors
-  warning: '#F59E0B', // Amber - turnovers, caution
-  gold: '#F59E0B', // Gold - Break segments in game breakdown
-  neutral: '#64748B', // Slate 500 - informational/undo toasts
-
-  // Text
-  textPrimary: '#0F172A', // Slate 900 - main text on light bg
-  textSecondary: '#64748B', // Slate 500 - muted text
-  textMuted: '#94A3B8', // Slate 400 - placeholders, hints
-  textInverse: '#FFFFFF', // White - text on dark bg
-
-  // Borders & Backgrounds
-  border: '#E2E8F0', // Slate 200 - input borders, dividers
-  borderLight: '#F1F5F9', // Slate 100 - subtle dividers
-  inputBg: '#F1F5F9', // Slate 100 - input backgrounds
-  inputText: '#0F172A', // Slate 900 - text in inputs (always dark)
-  cardBg: '#F8FAFC', // Slate 50 - card backgrounds
-  cardBgAlt: '#F1F5F9', // Slate 100 - alternating rows
-  trackerActionCardBg: '#1E293B', // Slate 800 - tracker action surface on dark screens
-  trackerActionCardBorder: 'rgba(255,255,255,0.15)', // tracker action card border on dark screens
-  timelineLineupChipBg: 'rgba(255,255,255,0.1)', // subdued lineup chip surface on dark cards
-  timelineLineupChipBorder: 'rgba(255,255,255,0.2)', // lineup chip border on dark cards
-  segmentActive: 'rgba(255,255,255,0.1)', // active segment of a tonal segmented control
-  statsCardBg: '#182338',
-  statsHeaderBg: '#2B3C55',
-  shadow: '#000000', // Shadow color (use with opacity)
-
-  // Overlay/Glass effects - white (for dark backgrounds)
-  overlay02: 'rgba(255,255,255,0.02)', // very subtle backgrounds
-  overlay05: 'rgba(255,255,255,0.05)', // subtle backgrounds
-  overlay08: 'rgba(255,255,255,0.08)', // input backgrounds
-  overlay10: 'rgba(255,255,255,0.1)', // dividers, backgrounds
-  overlay12: 'rgba(255,255,255,0.12)', // chip backgrounds
-  overlay15: 'rgba(255,255,255,0.15)', // modal borders, hover states
-  overlay20: 'rgba(255,255,255,0.2)', // input borders, button borders
-
-  // Overlay/Glass effects - black (for modals, backdrops)
-  overlayDark05: 'rgba(0,0,0,0.05)', // very subtle dark tint (always dark, unlike overlay05)
-  overlayDark40: 'rgba(0,0,0,0.4)', // light backdrop
-  overlayDark60: 'rgba(0,0,0,0.6)', // modal backdrop
-  overlayDark70: 'rgba(0,0,0,0.7)', // alert backdrops
-  overlayDark88: 'rgba(0,0,0,0.88)', // game overlay screens (halftime, timeout)
-
-  // Accent color overlays
-  accentOverlay10: 'rgba(59,130,246,0.1)', // subtle accent bg
-  accentOverlay15: 'rgba(59,130,246,0.15)', // accent button bg
-  accentOverlay30: 'rgba(59,130,246,0.3)', // accent border
-
-  // Danger color overlays
-  dangerOverlay10: 'rgba(244,63,94,0.1)', // subtle danger bg
-  dangerOverlay15: 'rgba(244,63,94,0.25)', // danger button bg
-
-  // Success color overlays
-  successOverlay10: 'rgba(16,185,129,0.1)', // subtle success bg
-  successOverlay15: 'rgba(16,185,129,0.25)', // success button bg
-
-  // Warning color overlays
-  warningOverlay10: 'rgba(245,158,11,0.1)', // subtle warning bg
-  warningOverlay15: 'rgba(245,158,11,0.15)', // warning badge bg
-
-  // Indigo overlays (stats)
-  indigoOverlay10: 'rgba(99,102,241,0.1)', // stat row bg
-  indigoOverlay20: 'rgba(99,102,241,0.2)', // stat highlight bg
-  indigoOverlay30: 'rgba(99,102,241,0.3)', // stat border
-
-  // Semantic
-  disabled: '#94A3B8', // Slate 400 - disabled state
-
-  // Player matching type colors
-  mmpColor: '#60A5FA', // Blue 400 - male matching player names
-  fmpColor: '#F472B6', // Pink 400 - female matching player names
-  dLineAccent: '#C026D3', // Fuchsia 600 - D-line accent in playing time
-
-  // Contrast labels
-  // Contrast labels
-  textOnAccent: '#FFFFFF',
-  textOnAccentMuted: 'rgba(255,255,255,0.7)', // muted text on colored buttons/banners
-
-  // Lock Screen (Fixed Contrast)
-  lockScreenText: '#FFFFFF',
-  lockScreenBtnPrimaryBg: '#FFFFFF',
-  lockScreenBtnPrimaryText: '#0F172A',
-  lockScreenBtnSecondaryBg: 'rgba(255, 255, 255, 0.1)',
-  lockScreenBtnSecondaryBorder: 'rgba(255, 255, 255, 0.5)',
-
-  // Brand Colors (Discord)
-  discordBg: '#5865F2',
-  discordText: '#FFFFFF',
-  discordTextMuted: 'rgba(255, 255, 255, 0.7)',
-
-  // Brand Colors (DH Ultimate)
-  dhYellow: '#FBBF24',
-  dhBlack: '#010101',
-  dhYellowOverlay40: 'rgba(251, 191, 36, 0.4)',
-  dhYellowOverlay20: 'rgba(251, 191, 36, 0.2)',
-  dhYellowOverlay10: 'rgba(251, 191, 36, 0.1)',
-  dhButtonText: '#000000',
+// Shades the palettes are built from (Tailwind names). Not exported: components use roles.
+const white = '#FFFFFF';
+const black = '#000000';
+const slate = {
+  50: '#F8FAFC',
+  100: '#F1F5F9',
+  200: '#E2E8F0',
+  300: '#CBD5E1',
+  400: '#94A3B8',
+  500: '#64748B',
+  600: '#475569',
+  800: '#1E293B',
+  900: '#0F172A', // Deep Navy, the app's base color
 } as const;
+const blue = { 500: '#3B82F6', 600: '#2563EB' } as const;
+const emerald = { 500: '#10B981', 600: '#059669' } as const;
+const rose = { 500: '#F43F5E' } as const;
+const red = { 600: '#DC2626' } as const;
+const amber = { 500: '#F59E0B', 600: '#D97706' } as const;
+const indigo = { 500: '#6366F1', 600: '#4F46E5' } as const;
+const fuchsia = { 600: '#C026D3', 700: '#A21CAF' } as const;
+const steel = '#3A506B'; // muted slate blue
+const discordBlurple = '#5865F2';
+const dhYellow = '#FBBF24';
 
-// =============================================================================
-// ACTIVE PALETTE (default export for backwards compatibility during migration)
-// =============================================================================
+/** `alpha('#3B82F6', 0.1)` is `'rgba(59,130,246,0.1)'`. */
+function alpha(hex: string, opacity: number) {
+  const channel = (start: number) => parseInt(hex.slice(start, start + 2), 16);
+  return `rgba(${channel(1)},${channel(3)},${channel(5)},${opacity})`;
+}
 
-export const darkPalette = {
-  ...midnightElectric,
-  // Modal colors now match app theme (Navy in dark mode)
-  modalBg: '#0F172A', // Navy - same as primary
-  modalText: '#FFFFFF', // White text on navy
-  modalTextMuted: '#94A3B8', // Slate 400 - muted text on navy
-  overlayModal: 'rgba(0,0,0,0.6)', // Darker backdrop for dark theme
-  // Glass/floating bar backgrounds
-  glassBg: 'rgba(15, 23, 42, 0.92)', // Dark slate with transparency
-  // App chrome (status bar area, safe area insets) — always Navy regardless of theme
-  chrome: '#0F172A',
-};
-
-/**
- * Light Theme — High Visibility for Outdoor Use
- * Bright backgrounds with dark text for sunlight readability.
- */
-export const lightPalette = {
-  // Core
-  primary: '#FFFFFF', // White - main light color
-  surface: '#0F172A', // Deep Navy - for contrast elements
-
-  // Modal colors now match app theme (White in light mode)
-  modalBg: '#FFFFFF', // White - same as primary
-  modalText: '#0F172A', // Dark text on white
-  modalTextMuted: '#64748B', // Slate 500 - muted text on white
-
-  // UI Accents
-  secondary: '#E2E8F0', // Slate 200 - secondary UI elements
-  accent: '#2563EB', // Blue 600 - primary interactive (slightly darker for contrast)
-  success: '#059669', // Emerald 600 - positive stats, goals
-  danger: '#DC2626', // Red 600 - negative stats, errors
-  warning: '#D97706', // Amber 600 - turnovers, caution
-  gold: '#EAB308', // Gold - Break segments in game breakdown
-  neutral: '#475569', // Slate 600 - informational/undo toasts
-
-  // Text
-  textPrimary: '#F8FAFC', // Slate 50 - main text on dark bg
-  textSecondary: '#94A3B8', // Slate 400 - muted text
-  textMuted: '#64748B', // Slate 500 - placeholders, hints
-  textInverse: '#0F172A', // Slate 900 - text on light bg
-
-  // Borders & Backgrounds
-  border: '#CBD5E1', // Slate 300 - input borders, dividers
-  borderLight: '#E2E8F0', // Slate 200 - subtle dividers
-  inputBg: '#F1F5F9', // Slate 100 - input backgrounds
-  inputText: '#0F172A', // Slate 900 - text in inputs (always dark)
-  cardBg: '#FFFFFF', // White - card backgrounds
-  cardBgAlt: '#F8FAFC', // Slate 50 - alternating rows
-  trackerActionCardBg: '#FFFFFF', // tracker action surface on light screens
-  trackerActionCardBorder: '#E2E8F0', // tracker action card border on light screens
-  timelineLineupChipBg: '#FFFFFF', // lineup chip surface on light cards
-  timelineLineupChipBorder: '#CBD5E1', // lineup chip border on light cards
-  segmentActive: '#FFFFFF', // active segment of a tonal segmented control
-  statsCardBg: '#F1F5F9',
-  statsHeaderBg: '#DCE5F0',
-  shadow: '#000000', // Shadow color (use with opacity)
-
-  // Overlay/Glass effects - black (for light backgrounds)
-  overlay02: 'rgba(0,0,0,0.02)', // very subtle backgrounds
-  overlay05: 'rgba(0,0,0,0.05)', // subtle backgrounds
-  overlay08: 'rgba(0,0,0,0.08)', // input backgrounds
-  overlay10: 'rgba(0,0,0,0.1)', // dividers, backgrounds
-  overlay12: 'rgba(0,0,0,0.12)', // chip backgrounds
-  overlay15: 'rgba(0,0,0,0.15)', // modal borders, hover states
-  overlay20: 'rgba(0,0,0,0.2)', // input borders, button borders
-  overlayModal: 'rgba(0,0,0,0.3)', // Lighter backdrop for light theme
-
-  // Overlay/Glass effects - dark (for modals, backdrops)
-  overlayDark05: 'rgba(0,0,0,0.05)', // very subtle dark tint (always dark, unlike overlay05)
-  overlayDark40: 'rgba(0,0,0,0.4)', // light backdrop
-  overlayDark60: 'rgba(0,0,0,0.6)', // modal backdrop
-  overlayDark70: 'rgba(0,0,0,0.7)', // alert backdrops
-  overlayDark88: 'rgba(0,0,0,0.88)', // game overlay screens (halftime, timeout)
-
-  // Accent color overlays
-  accentOverlay10: 'rgba(37,99,235,0.1)', // subtle accent bg
-  accentOverlay15: 'rgba(37,99,235,0.15)', // accent button bg
-  accentOverlay30: 'rgba(37,99,235,0.3)', // accent border
-
-  // Danger color overlays
-  dangerOverlay10: 'rgba(220,38,38,0.1)', // subtle danger bg
-  dangerOverlay15: 'rgba(220,38,38,0.15)', // danger button bg
-
-  // Success color overlays
-  successOverlay10: 'rgba(5,150,105,0.1)', // subtle success bg
-  successOverlay15: 'rgba(5,150,105,0.15)', // success button bg
-
-  // Warning color overlays
-  warningOverlay10: 'rgba(217,119,6,0.1)', // subtle warning bg
-  warningOverlay15: 'rgba(217,119,6,0.15)', // warning badge bg
-
-  // Indigo overlays (stats)
-  indigoOverlay10: 'rgba(79,70,229,0.1)', // stat row bg
-  indigoOverlay20: 'rgba(79,70,229,0.2)', // stat highlight bg
-  indigoOverlay30: 'rgba(79,70,229,0.3)', // stat border
-
-  // Semantic
-  disabled: '#9CA3AF', // Gray 400 - disabled state
-
-  // Player matching type colors
-  mmpColor: '#2563EB', // Blue 600 - male matching player names (darker for light bg)
-  fmpColor: '#DB2777', // Pink 600 - female matching player names (darker for light bg)
-  dLineAccent: '#A21CAF', // Fuchsia 700 - D-line accent in playing time
-
-  // Contrast labels
-  textOnAccent: '#FFFFFF',
-  textOnAccentMuted: 'rgba(255,255,255,0.7)', // muted text on colored buttons/banners
-
-  // Glass/floating bar backgrounds
-  glassBg: 'rgba(255, 255, 255, 0.95)', // White with transparency
-  // App chrome (status bar area, safe area insets) — always Navy regardless of theme
-  chrome: '#0F172A',
-
-  // Lock Screen (Fixed Contrast)
-  lockScreenText: '#FFFFFF',
-  lockScreenBtnPrimaryBg: '#FFFFFF',
-  lockScreenBtnPrimaryText: '#0F172A',
-  lockScreenBtnSecondaryBg: 'rgba(255, 255, 255, 0.1)',
-  lockScreenBtnSecondaryBorder: 'rgba(255, 255, 255, 0.5)',
-
-  // Brand Colors (Discord)
-  discordBg: '#5865F2',
-  discordText: '#FFFFFF',
-  discordTextMuted: 'rgba(255, 255, 255, 0.7)',
-
-  // Brand Colors (DH Ultimate)
-  dhYellow: '#FBBF24',
-  dhBlack: '#010101',
-  dhYellowOverlay40: 'rgba(251, 191, 36, 0.4)',
-  dhYellowOverlay20: 'rgba(251, 191, 36, 0.2)',
-  dhYellowOverlay10: 'rgba(251, 191, 36, 0.1)',
-  dhButtonText: '#000000',
-} as const;
-
-// Default palette export (for backwards compatibility during migration)
-export const palette = midnightElectric;
-
-// Type for palette - using mapped type to ensure structural compatibility
+/** Every color token, with a value in each theme. */
 export type Palette = {
-  [K in keyof typeof midnightElectric]: string;
-} & {
-  modalBg: string;
-  modalText: string;
-  modalTextMuted: string;
-  overlayModal: string;
+  // Core
+  /** Screen and modal background. */
+  background: string;
+  /**
+   * Alert dialogs, action menus and loading cards that float above a screen or sheet. Sheets and
+   * modals themselves use `background`.
+   */
+  elevatedBg: string;
+  /** Primary interactive color. */
+  accent: string;
+  /** Positive stats, goals. */
+  success: string;
+  /** Negative stats, errors. */
+  danger: string;
+  /** Turnovers, caution. */
+  warning: string;
+  /** Informational and undo toasts. */
+  neutral: string;
+
+  // Text
+  /** Main text on `background`; ThemedText's default color. */
+  text: string;
+  /** Labels, placeholders, hints, and de-emphasized detail. */
+  textMuted: string;
+  /** Text on `accent` and other colored buttons and banners. */
   textOnAccent: string;
+  textOnAccentMuted: string;
+
+  // Borders and backgrounds
+  /** A clearly visible border or separator, such as around inputs or under a header. */
+  border: string;
+  /** A separator fainter than `border`, such as the tab bar's top edge. */
+  divider: string;
+  /** Input fields; light in both themes. */
+  inputBg: string;
+  /** Text in inputs; dark in both themes. */
+  inputText: string;
+  statsCardBg: string;
+  statsHeaderBg: string;
+  /** Use with opacity. */
+  shadow: string;
+  /** Status bar and safe-area insets; navy in both themes. */
+  chrome: string;
+  /** Floating bars. */
   glassBg: string;
+  /** Backdrop behind a modal. */
+  overlayModal: string;
+
+  // Interactive states
+  /** Icon and label of the active hub tab. */
+  activeTabText: string;
+  /** Background of the active hub tab. */
+  activeTabBg: string;
+  /** Outlined button for a minor action, such as Cancel or Back in stat entry. */
+  outlineButtonBg: string;
+  outlineButtonBorder: string;
+  outlineButtonText: string;
+
+  // Component surfaces
   trackerActionCardBg: string;
   trackerActionCardBorder: string;
-  chrome: string;
-  lockScreenText: string;
-  lockScreenBtnPrimaryBg: string;
-  lockScreenBtnPrimaryText: string;
-  lockScreenBtnSecondaryBg: string;
-  lockScreenBtnSecondaryBorder: string;
+  timelineLineupChipBg: string;
+  timelineLineupChipBorder: string;
+  /** The opponent's possession nodes in the advanced timeline. */
+  opponentNode: string;
+
+  // Overlays that contrast with the screen: white in dark, black in light.
+  // The number is the opacity.
+  overlay05: string;
+  overlay08: string;
+  overlay10: string;
+  overlay15: string;
+  overlay20: string;
+
+  // Black overlays in both themes; the number is the opacity
+  overlayDark40: string;
+  overlayDark60: string;
+  overlayDark70: string;
+  /** Game overlay screens (halftime, timeout). */
+  overlayDark88: string;
+
+  // Tints: a color at low opacity, used as a background behind text or an icon
+  accentTint: string;
+  /** Tonal button fill (secondary actions). */
+  accentTintStrong: string;
+  accentTintBorder: string;
+  dangerTint: string;
+  dangerTintStrong: string;
+  successTint: string;
+  successTintStrong: string;
+  warningTint: string;
+  warningTintStrong: string;
+  /** Indigo badge behind accent text, such as the THROWER badge. */
+  badgeBg: string;
+
+  // Playing time (player gender colors come from settings, not the palette)
+  /** D-line accent in playing time. */
+  dLineAccent: string;
+
+  // Brands
+  discordBg: string;
+  discordText: string;
+  discordTextMuted: string;
+  dhYellow: string;
+  dhBlack: string;
+  dhYellowTint: string;
+  dhButtonText: string;
+};
+
+/** Tokens with the same value in both themes. */
+const sharedColors = {
+  textOnAccent: white,
+  textOnAccentMuted: alpha(white, 0.7),
+  inputBg: slate[100],
+  inputText: slate[900],
+  shadow: black,
+  chrome: slate[900],
+
+  overlayDark40: alpha(black, 0.4),
+  overlayDark60: alpha(black, 0.6),
+  overlayDark70: alpha(black, 0.7),
+  overlayDark88: alpha(black, 0.88),
+
+  discordBg: discordBlurple,
+  discordText: white,
+  discordTextMuted: alpha(white, 0.7),
+  dhYellow,
+  dhBlack: '#010101',
+  dhYellowTint: alpha(dhYellow, 0.2),
+  dhButtonText: black,
+} as const;
+
+/** Midnight Electric: navy screens with electric blue accents. */
+export const darkPalette: Palette = {
+  ...sharedColors,
+
+  // Core
+  background: slate[900],
+  elevatedBg: steel,
+  accent: blue[500],
+  success: emerald[500],
+  danger: rose[500],
+  warning: amber[500],
+  neutral: slate[500],
+
+  // Text
+  text: white,
+  textMuted: slate[400],
+
+  // Borders and backgrounds
+  border: slate[200],
+  divider: alpha(white, 0.1),
+  statsCardBg: '#182338',
+  statsHeaderBg: '#2B3C55',
+  glassBg: alpha(slate[900], 0.92),
+  overlayModal: alpha(black, 0.6),
+
+  // Interactive states
+  activeTabText: white,
+  activeTabBg: alpha(blue[500], 0.15),
+  outlineButtonBg: alpha(white, 0.08),
+  outlineButtonBorder: alpha(white, 0.2),
+  outlineButtonText: white,
+
+  // Component surfaces
+  trackerActionCardBg: slate[800],
+  trackerActionCardBorder: alpha(white, 0.15),
+  timelineLineupChipBg: alpha(white, 0.1),
+  timelineLineupChipBorder: alpha(white, 0.2),
+  opponentNode: steel,
+
+  // Overlays
+  overlay05: alpha(white, 0.05),
+  overlay08: alpha(white, 0.08),
+  overlay10: alpha(white, 0.1),
+  overlay15: alpha(white, 0.15),
+  overlay20: alpha(white, 0.2),
+
+  // Tints
+  accentTint: alpha(blue[500], 0.1),
+  accentTintStrong: alpha(blue[500], 0.15),
+  accentTintBorder: alpha(blue[500], 0.3),
+  dangerTint: alpha(rose[500], 0.1),
+  dangerTintStrong: alpha(rose[500], 0.25),
+  successTint: alpha(emerald[500], 0.1),
+  successTintStrong: alpha(emerald[500], 0.25),
+  warningTint: alpha(amber[500], 0.1),
+  warningTintStrong: alpha(amber[500], 0.15),
+  badgeBg: alpha(indigo[500], 0.2),
+
+  // Playing time
+  dLineAccent: fuchsia[600],
+};
+
+/** High visibility for outdoor use: bright backgrounds, dark text, darker accents. */
+export const lightPalette: Palette = {
+  ...sharedColors,
+
+  // Core
+  background: white,
+  elevatedBg: slate[200],
+  accent: blue[600],
+  success: emerald[600],
+  danger: red[600],
+  warning: amber[600],
+  neutral: slate[600],
+
+  // Text
+  text: slate[900],
+  textMuted: slate[500],
+
+  // Borders and backgrounds
+  border: slate[300],
+  divider: slate[200],
+  statsCardBg: slate[100],
+  statsHeaderBg: '#DCE5F0',
+  glassBg: alpha(white, 0.95),
+  overlayModal: alpha(black, 0.3),
+
+  // Interactive states
+  activeTabText: blue[600],
+  activeTabBg: alpha(blue[600], 0.1),
+  outlineButtonBg: slate[50],
+  outlineButtonBorder: slate[500],
+  outlineButtonText: slate[900],
+
+  // Component surfaces
+  trackerActionCardBg: white,
+  trackerActionCardBorder: slate[200],
+  timelineLineupChipBg: white,
+  timelineLineupChipBorder: slate[300],
+  opponentNode: slate[200],
+
+  // Overlays
+  overlay05: alpha(black, 0.05),
+  overlay08: alpha(black, 0.08),
+  overlay10: alpha(black, 0.1),
+  overlay15: alpha(black, 0.15),
+  overlay20: alpha(black, 0.2),
+
+  // Tints
+  accentTint: alpha(blue[600], 0.1),
+  accentTintStrong: alpha(blue[600], 0.15),
+  accentTintBorder: alpha(blue[600], 0.3),
+  dangerTint: alpha(red[600], 0.1),
+  dangerTintStrong: alpha(red[600], 0.15),
+  successTint: alpha(emerald[600], 0.1),
+  successTintStrong: alpha(emerald[600], 0.15),
+  warningTint: alpha(amber[600], 0.1),
+  warningTintStrong: alpha(amber[600], 0.15),
+  badgeBg: alpha(indigo[600], 0.2),
+
+  // Playing time
+  dLineAccent: fuchsia[700],
 };
 
 // =============================================================================

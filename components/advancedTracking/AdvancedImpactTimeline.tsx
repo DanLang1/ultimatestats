@@ -374,7 +374,7 @@ export default function AdvancedImpactTimeline({ data }: AdvancedImpactTimelineP
                   style={{
                     fontSize: toggleFontSize,
                     fontFamily: Fonts.semiBold,
-                    color: isActive ? palette.textPrimary : palette.textMuted,
+                    color: isActive ? palette.text : palette.textMuted,
                   }}>
                   {mode === 'event' ? 'Event' : 'Game'}
                 </ThemedText>

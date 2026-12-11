@@ -10,6 +10,7 @@ import {
 } from '@/lib/basic/savedGameStorage';
 import { SavedGame } from '@/lib/storage';
 import { migrateSavedGame, migrateSavedGames } from '@/lib/storage/migrations';
+import { createTrackedStoreHook } from '@/store/createTrackedStoreHook';
 
 import { EventUpdates } from './gameStore.types';
 import { applyEventUpdates } from './slices/gameStoreHelpers';
@@ -117,3 +118,5 @@ export const useSavedBasicGamesStore = create<SavedBasicGamesState>()(
     },
   })),
 );
+
+export const useTrackedSavedBasicGamesStore = createTrackedStoreHook(useSavedBasicGamesStore);

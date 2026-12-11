@@ -31,18 +31,16 @@ export function AdvancedVoiceHintModal({
       onRequestClose={onDismiss}>
       <BottomSheet
         onDismiss={onDismiss}
-        sheetStyle={{ backgroundColor: palette.primary, borderColor: palette.overlay20 }}>
+        sheetStyle={{ backgroundColor: palette.background, borderColor: palette.overlay20 }}>
         <View style={styles.content}>
-          <View style={[styles.icon, { backgroundColor: palette.accentOverlay15 }]}>
+          <View style={[styles.icon, { backgroundColor: palette.accentTintStrong }]}>
             <MaterialCommunityIcons
               name="microphone-message"
               size={scaleBySizeClass(28, sizeClass)}
               color={palette.accent}
             />
           </View>
-          <ThemedText style={[styles.title, { color: palette.textInverse }]}>
-            Voice Works Best With Numbers
-          </ThemedText>
+          <ThemedText style={styles.title}>Voice Works Best With Numbers</ThemedText>
           <ThemedText style={[styles.body, { color: palette.textMuted }]}>
             Jersey numbers are more reliable than names. Say “number 34” to pass to player #34.
             Names are supported, but may be less reliable.

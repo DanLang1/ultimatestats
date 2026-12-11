@@ -144,7 +144,7 @@ export const PullTimingStep = ({
               styles.timerSecs,
               {
                 fontSize: timerFontSize,
-                color: timerState === 'running' ? palette.accent : palette.textInverse,
+                color: timerState === 'running' ? palette.accent : palette.text,
               },
             ]}>
             {formatHangtime(elapsedMs)}
@@ -161,7 +161,7 @@ export const PullTimingStep = ({
     <ThemedView style={styles.container}>
       <ScreenHeader
         title={getPullingSideTitle(isOurPull, sideLabel)}
-        titleColor={palette.textInverse}
+        titleColor={palette.text}
         onBack={onBack}
       />
 

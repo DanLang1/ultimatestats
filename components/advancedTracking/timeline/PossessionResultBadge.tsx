@@ -18,15 +18,15 @@ export default function PossessionResultBadge({ possession }: PossessionResultBa
   const { label, color, bg } = (() => {
     switch (possession.result) {
       case 'scored':
-        return { label: 'Scored', color: palette.success, bg: palette.successOverlay10 };
+        return { label: 'Scored', color: palette.success, bg: palette.successTint };
       case 'turned_over':
         return {
           label: possession.turnoverType ?? 'Turnover',
           color: palette.danger,
-          bg: palette.dangerOverlay10,
+          bg: palette.dangerTint,
         };
       case 'in_progress':
-        return { label: 'In Progress', color: palette.accent, bg: palette.accentOverlay10 };
+        return { label: 'In Progress', color: palette.accent, bg: palette.accentTint };
       case 'terminated':
         return { label: 'Terminated', color: palette.textMuted, bg: palette.overlay08 };
       default:

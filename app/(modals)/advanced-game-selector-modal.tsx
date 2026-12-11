@@ -73,7 +73,7 @@ export default function AdvancedGameSelectorModal() {
   return (
     <BottomSheet
       onDismiss={handleDismiss}
-      sheetStyle={[styles.sheet, { backgroundColor: palette.primary }]}>
+      sheetStyle={[styles.sheet, { backgroundColor: palette.background }]}>
       <View style={styles.handleContainer}>
         <View style={[styles.handle, { backgroundColor: palette.overlay20 }]} />
       </View>
@@ -101,7 +101,7 @@ export default function AdvancedGameSelectorModal() {
               style={({ pressed }) => {
                 let backgroundColor: string;
                 if (isSelected) {
-                  backgroundColor = palette.accentOverlay10;
+                  backgroundColor = palette.accentTint;
                 } else if (pressed) {
                   backgroundColor = palette.overlay05;
                 } else {
@@ -126,9 +126,7 @@ export default function AdvancedGameSelectorModal() {
                 )}
               </View>
               <View style={styles.gameInfo}>
-                <ThemedText style={[styles.gameTitle, { color: palette.textInverse }]}>
-                  {getAdvancedGameLabel(game)}
-                </ThemedText>
+                <ThemedText style={styles.gameTitle}>{getAdvancedGameLabel(game)}</ThemedText>
               </View>
             </Pressable>
           );

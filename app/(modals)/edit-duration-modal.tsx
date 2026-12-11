@@ -13,8 +13,8 @@ import {
   getPointDurationValidationError,
 } from '@/lib/basic/timelineUtils';
 import { MAX_POINT_DURATION_MINUTES, MODAL_MAX_WIDTH_PICKER } from '@/lib/constants';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
 import { Fonts } from '@/theme/theme';
 
 type ActiveField = 'minutes' | 'seconds';
@@ -37,8 +37,8 @@ export default function EditDurationModal() {
     gameTo: currentGameTo,
     autoHalftimeEnabled: currentAutoHalftimeEnabled,
     updateEvent,
-  } = useGameStore();
-  const updateSavedGameEvent = useSavedBasicGamesStore((state) => state.updateSavedGameEvent);
+  } = useTrackedGameStore();
+  const { updateSavedGameEvent } = useTrackedSavedBasicGamesStore();
 
   const eventIndex = parseInt(params.eventIndex, 10);
   const gameId = params.gameId;
@@ -154,11 +154,11 @@ export default function EditDurationModal() {
         <Pressable
           style={[
             styles.container,
-            { backgroundColor: palette.modalBg, borderColor: palette.overlay15 },
+            { backgroundColor: palette.background, borderColor: palette.overlay15 },
           ]}
           onPress={(e) => e.stopPropagation()}>
           <View style={styles.header}>
-            <ThemedText style={[styles.title, { color: palette.modalText }]}>{title}</ThemedText>
+            <ThemedText style={[styles.title, { color: palette.text }]}>{title}</ThemedText>
           </View>
 
           <View style={styles.content}>
@@ -176,20 +176,18 @@ export default function EditDurationModal() {
                   style={[
                     styles.fieldValue,
                     {
-                      color: palette.modalText,
+                      color: palette.text,
                       opacity: minutesStr ? 1 : 0.4,
                     },
                   ]}>
                   {minutesStr || '0'}
                 </ThemedText>
-                <ThemedText
-                  style={[styles.fieldSuffix, { color: palette.modalText, opacity: 0.6 }]}>
+                <ThemedText style={[styles.fieldSuffix, { color: palette.text, opacity: 0.6 }]}>
                   min
                 </ThemedText>
               </Pressable>
 
-              <ThemedText
-                style={[styles.fieldSeparator, { color: palette.modalText, opacity: 0.4 }]}>
+              <ThemedText style={[styles.fieldSeparator, { color: palette.text, opacity: 0.4 }]}>
                 :
               </ThemedText>
 
@@ -206,14 +204,13 @@ export default function EditDurationModal() {
                   style={[
                     styles.fieldValue,
                     {
-                      color: palette.modalText,
+                      color: palette.text,
                       opacity: secondsStr ? 1 : 0.4,
                     },
                   ]}>
                   {secondsStr || '0'}
                 </ThemedText>
-                <ThemedText
-                  style={[styles.fieldSuffix, { color: palette.modalText, opacity: 0.6 }]}>
+                <ThemedText style={[styles.fieldSuffix, { color: palette.text, opacity: 0.6 }]}>
                   sec
                 </ThemedText>
               </Pressable>
@@ -231,7 +228,7 @@ export default function EditDurationModal() {
                         { backgroundColor: palette.overlay15 },
                         pressed && { opacity: 0.6 },
                       ]}>
-                      <ThemedText style={[styles.numpadText, { color: palette.modalText }]}>
+                      <ThemedText style={[styles.numpadText, { color: palette.text }]}>
                         {digit}
                       </ThemedText>
                     </Pressable>
@@ -248,7 +245,7 @@ export default function EditDurationModal() {
                     <MaterialCommunityIcons
                       name="backspace-outline"
                       size={scaleBySizeClass(24, sizeClass)}
-                      color={palette.modalText}
+                      color={palette.text}
                     />
                   </Pressable>
                 </View>
@@ -262,7 +259,7 @@ export default function EditDurationModal() {
                         { backgroundColor: palette.overlay15 },
                         pressed && { opacity: 0.6 },
                       ]}>
-                      <ThemedText style={[styles.numpadText, { color: palette.modalText }]}>
+                      <ThemedText style={[styles.numpadText, { color: palette.text }]}>
                         {digit}
                       </ThemedText>
                     </Pressable>
@@ -274,8 +271,7 @@ export default function EditDurationModal() {
                       { backgroundColor: palette.overlay20 },
                       pressed && { opacity: 0.6 },
                     ]}>
-                    <ThemedText
-                      style={[styles.numpadText, { color: palette.modalText, opacity: 0.6 }]}>
+                    <ThemedText style={[styles.numpadText, { color: palette.text, opacity: 0.6 }]}>
                       C
                     </ThemedText>
                   </Pressable>
@@ -294,7 +290,7 @@ export default function EditDurationModal() {
                           { backgroundColor: palette.overlay15 },
                           pressed && { opacity: 0.6 },
                         ]}>
-                        <ThemedText style={[styles.numpadText, { color: palette.modalText }]}>
+                        <ThemedText style={[styles.numpadText, { color: palette.text }]}>
                           {digit}
                         </ThemedText>
                       </Pressable>
@@ -309,8 +305,7 @@ export default function EditDurationModal() {
                       { backgroundColor: palette.overlay20 },
                       pressed && { opacity: 0.6 },
                     ]}>
-                    <ThemedText
-                      style={[styles.numpadText, { color: palette.modalText, opacity: 0.6 }]}>
+                    <ThemedText style={[styles.numpadText, { color: palette.text, opacity: 0.6 }]}>
                       C
                     </ThemedText>
                   </Pressable>
@@ -321,9 +316,7 @@ export default function EditDurationModal() {
                       { backgroundColor: palette.overlay15 },
                       pressed && { opacity: 0.6 },
                     ]}>
-                    <ThemedText style={[styles.numpadText, { color: palette.modalText }]}>
-                      0
-                    </ThemedText>
+                    <ThemedText style={[styles.numpadText, { color: palette.text }]}>0</ThemedText>
                   </Pressable>
                   <Pressable
                     onPress={handleBackspace}
@@ -337,7 +330,7 @@ export default function EditDurationModal() {
                     <MaterialCommunityIcons
                       name="backspace-outline"
                       size={scaleBySizeClass(24, sizeClass)}
-                      color={palette.modalText}
+                      color={palette.text}
                     />
                   </Pressable>
                 </View>

@@ -49,7 +49,7 @@ export default function TutorialSettingsBar({
   const playPulseStyle = usePulseAnimation(highlightPlay, 800, ReduceMotion.Never);
 
   const barBg = palette.glassBg;
-  const barContentColor = palette.textInverse;
+  const barContentColor = palette.text;
 
   if (message) {
     return (

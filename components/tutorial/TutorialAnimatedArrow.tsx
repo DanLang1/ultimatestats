@@ -26,7 +26,7 @@ export default function TutorialAnimatedArrow({
   style,
 }: TutorialAnimatedArrowProps) {
   const { palette } = useTheme();
-  const arrowColor = color ?? palette.textInverse;
+  const arrowColor = color ?? palette.text;
 
   const isHorizontal = direction === 'left' || direction === 'right';
   const delta = direction === 'down' || direction === 'right' ? 14 : -14;

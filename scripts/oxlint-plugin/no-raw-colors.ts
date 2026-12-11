@@ -79,7 +79,7 @@ export default defineRule({
     messages: {
       noRawColor:
         'Raw color "{{value}}" is not allowed. Use a palette token from theme/theme.ts ' +
-        '(e.g. palette.accent, palette.surface) via useTheme().',
+        '(e.g. palette.accent, palette.background) via useTheme().',
     },
   },
   create(context) {

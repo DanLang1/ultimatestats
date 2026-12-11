@@ -6,7 +6,6 @@ import { ThemedText } from '@/components/ThemedText';
 import { AlertModal } from '@/components/ui/AlertModal';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Switch } from '@/components/ui/Switch';
-import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { Fonts } from '@/theme/theme';
 
@@ -26,7 +25,6 @@ export function TimeoutSettingCard({
   onSetFloaterEnabled,
 }: TimeoutSettingCardProps) {
   const { sizeClass } = useLayout();
-  const { palette } = useTheme();
   const styles = createStyles(sizeClass);
   const [modalVisible, setModalVisible] = useState(false);
 
@@ -38,7 +36,7 @@ export function TimeoutSettingCard({
   return (
     <>
       <EditableSettingCard icon="timer-sand" label="Timeouts" onPress={() => setModalVisible(true)}>
-        <ThemedText style={[styles.value, { color: palette.textInverse }]}>{summary}</ThemedText>
+        <ThemedText style={styles.value}>{summary}</ThemedText>
       </EditableSettingCard>
 
       <AlertModal visible={modalVisible} title="Timeouts" onClose={() => setModalVisible(false)}>

@@ -36,7 +36,7 @@ export default function AdvancedPlayerThrowTypesCard({ stats }: AdvancedPlayerTh
             <ThemedText
               style={[
                 styles.outcomeText,
-                { color: item.isDanger ? palette.danger : palette.textInverse },
+                { color: item.isDanger ? palette.danger : palette.text },
               ]}>
               {item.text}
             </ThemedText>
@@ -166,7 +166,7 @@ export default function AdvancedPlayerThrowTypesCard({ stats }: AdvancedPlayerTh
           </View>
 
           <View style={styles.statColRight}>
-            <ThemedText style={[styles.fractionValue, { color: palette.textInverse }]}>
+            <ThemedText style={styles.fractionValue}>
               {stats.huckCompletions} of {stats.huckAttempts}
             </ThemedText>
             <ThemedText style={[styles.fractionSublabel, { color: palette.textMuted }]}>
@@ -217,7 +217,7 @@ export default function AdvancedPlayerThrowTypesCard({ stats }: AdvancedPlayerTh
           </View>
 
           <View style={styles.statColRight}>
-            <ThemedText style={[styles.fractionValue, { color: palette.textInverse }]}>
+            <ThemedText style={styles.fractionValue}>
               {stats.hucksCaught} of {huckTargetTotal}
             </ThemedText>
             <ThemedText style={[styles.fractionSublabel, { color: palette.textMuted }]}>

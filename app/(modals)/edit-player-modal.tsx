@@ -13,6 +13,7 @@ import {
   getPlayerNumberIdentity,
   normalizePlayerNumber,
 } from '@/lib/advancedTracking/voiceNumberUtils';
+import { getContrastingTextColor } from '@/lib/colorUtils';
 import { MAX_PLAYER_NUMBER_LENGTH } from '@/lib/constants';
 import { hasPlayerRecordedStats, hasPlayerRecordedStatsInSavedGames } from '@/lib/playerUtils';
 import {
@@ -20,10 +21,10 @@ import {
   updateRosterPlayer,
 } from '@/lib/rosterActions';
 import { MatchingType, PlayerRole } from '@/lib/storage/types';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useLinePresetsStore } from '@/store/linePresetsStore';
-import { useSettingsStore } from '@/store/settingsStore';
-import { useCurrentTeam, useTeamStore } from '@/store/teamStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedLinePresetsStore } from '@/store/linePresetsStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
+import { useCurrentTeam, useTrackedTeamStore } from '@/store/teamStore';
 import { Fonts } from '@/theme/theme';
 
 export default function EditPlayerModal() {
@@ -32,12 +33,14 @@ export default function EditPlayerModal() {
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
   const currentTeam = useCurrentTeam();
-  const setCurrentTeam = useTeamStore((state) => state.setCurrentTeam);
-  const events = useGameStore((state) => state.events);
+  const { setCurrentTeam } = useTrackedTeamStore();
+  const { events } = useTrackedGameStore();
   const savedGames = useSavedBasicGames();
-  const { mmpColor, fmpColor } = useSettingsStore();
+  const { mmpColor, fmpColor } = useTrackedSettingsStore();
+  const fmpTextColor = getContrastingTextColor(fmpColor);
+  const mmpTextColor = getContrastingTextColor(mmpColor);
 
-  const { removePlayerFromPresets } = useLinePresetsStore();
+  const { removePlayerFromPresets } = useTrackedLinePresetsStore();
 
   const roster = currentTeam.roster;
   const player = roster.find((p) => p.id === playerId);
@@ -129,7 +132,7 @@ export default function EditPlayerModal() {
     <KeyboardAvoidingView automaticOffset style={styles.keyboardAvoidingView} behavior="height">
       <BottomSheet
         onDismiss={handleDismiss}
-        sheetStyle={[styles.sheet, { backgroundColor: palette.modalBg }]}
+        sheetStyle={[styles.sheet, { backgroundColor: palette.background }]}
         minBottomPadding={16}>
         <View style={[styles.handle, { backgroundColor: palette.overlay20 }]} />
         {confirmingDelete ? (
@@ -139,10 +142,10 @@ export default function EditPlayerModal() {
               size={scaleBySizeClass(44, sizeClass)}
               color={palette.danger}
             />
-            <ThemedText style={[styles.confirmTitle, { color: palette.modalText }]}>
+            <ThemedText style={[styles.confirmTitle, { color: palette.text }]}>
               Delete {player.name}?
             </ThemedText>
-            <ThemedText style={[styles.confirmMessage, { color: palette.modalTextMuted }]}>
+            <ThemedText style={[styles.confirmMessage, { color: palette.textMuted }]}>
               {hasStatsInSavedGames
                 ? 'This player has stats in saved games. This action cannot be undone.'
                 : 'This action cannot be undone.'}
@@ -155,7 +158,7 @@ export default function EditPlayerModal() {
                   styles.confirmCancelButton,
                 ]}
                 onPress={() => setConfirmingDelete(false)}>
-                <ThemedText style={[styles.confirmButtonText, { color: palette.modalText }]}>
+                <ThemedText style={[styles.confirmButtonText, { color: palette.text }]}>
                   Cancel
                 </ThemedText>
               </Pressable>
@@ -171,7 +174,7 @@ export default function EditPlayerModal() {
         ) : (
           <>
             <View style={styles.headerRow}>
-              <ThemedText style={[styles.headerTitle, { color: palette.modalText }]}>
+              <ThemedText style={[styles.headerTitle, { color: palette.text }]}>
                 Edit Player
               </ThemedText>
               <Pressable
@@ -193,7 +196,7 @@ export default function EditPlayerModal() {
               keyboardShouldPersistTaps="handled">
               <View style={styles.inputsRow}>
                 <View style={styles.nameField}>
-                  <ThemedText style={[styles.fieldLabel, { color: palette.modalTextMuted }]}>
+                  <ThemedText style={[styles.fieldLabel, { color: palette.textMuted }]}>
                     PLAYER NAME
                   </ThemedText>
                   <TextInput
@@ -201,12 +204,12 @@ export default function EditPlayerModal() {
                       styles.input,
                       {
                         borderColor: nameExists ? palette.danger : palette.overlay20,
-                        color: palette.modalText,
+                        color: palette.text,
                         backgroundColor: palette.overlay05,
                       },
                     ]}
                     placeholder="Player name..."
-                    placeholderTextColor={palette.modalTextMuted}
+                    placeholderTextColor={palette.textMuted}
                     value={name}
                     onChangeText={setName}
                     maxLength={20}
@@ -221,7 +224,7 @@ export default function EditPlayerModal() {
                 </View>
 
                 <View style={styles.numberField}>
-                  <ThemedText style={[styles.fieldLabel, { color: palette.modalTextMuted }]}>
+                  <ThemedText style={[styles.fieldLabel, { color: palette.textMuted }]}>
                     NUMBER
                   </ThemedText>
                   <TextInput
@@ -230,12 +233,12 @@ export default function EditPlayerModal() {
                       styles.numberInput,
                       {
                         borderColor: numberExists ? palette.danger : palette.overlay20,
-                        color: palette.modalText,
+                        color: palette.text,
                         backgroundColor: palette.overlay05,
                       },
                     ]}
                     placeholder="#"
-                    placeholderTextColor={palette.modalTextMuted}
+                    placeholderTextColor={palette.textMuted}
                     value={number}
                     onChangeText={handleNumberChange}
                     keyboardType="number-pad"
@@ -253,10 +256,10 @@ export default function EditPlayerModal() {
               {!hasAdvancedGameParticipation && (
                 <View style={[styles.sectionRow, styles.activeRow]}>
                   <View style={styles.activeTextContainer}>
-                    <ThemedText style={[styles.sectionLabel, { color: palette.modalText }]}>
+                    <ThemedText style={[styles.sectionLabel, { color: palette.text }]}>
                       Active roster
                     </ThemedText>
-                    <ThemedText style={[styles.activeSubtext, { color: palette.modalTextMuted }]}>
+                    <ThemedText style={[styles.activeSubtext, { color: palette.textMuted }]}>
                       Available for games and line presets
                     </ThemedText>
                   </View>
@@ -264,7 +267,7 @@ export default function EditPlayerModal() {
                     value={isActive}
                     onValueChange={handleActiveChange}
                     trackColor={{ false: palette.overlay20, true: palette.accent }}
-                    thumbColor={isActive ? palette.textOnAccent : palette.modalTextMuted}
+                    thumbColor={isActive ? palette.textOnAccent : palette.textMuted}
                     testID="edit-player-active-toggle"
                   />
                 </View>
@@ -280,7 +283,7 @@ export default function EditPlayerModal() {
               )}
 
               <View style={styles.sectionRow}>
-                <ThemedText style={[styles.sectionLabel, { color: palette.modalText }]}>
+                <ThemedText style={[styles.sectionLabel, { color: palette.text }]}>
                   Matching preference
                 </ThemedText>
                 <View style={styles.pillRow}>
@@ -298,8 +301,7 @@ export default function EditPlayerModal() {
                       style={[
                         styles.pillText,
                         {
-                          color:
-                            matchingType === 'fmp' ? palette.textOnAccent : palette.modalTextMuted,
+                          color: matchingType === 'fmp' ? fmpTextColor : palette.textMuted,
                         },
                       ]}>
                       FMP
@@ -319,8 +321,7 @@ export default function EditPlayerModal() {
                       style={[
                         styles.pillText,
                         {
-                          color:
-                            matchingType === 'mmp' ? palette.textOnAccent : palette.modalTextMuted,
+                          color: matchingType === 'mmp' ? mmpTextColor : palette.textMuted,
                         },
                       ]}>
                       MMP
@@ -330,9 +331,7 @@ export default function EditPlayerModal() {
               </View>
 
               <View style={styles.sectionRow}>
-                <ThemedText style={[styles.sectionLabel, { color: palette.modalText }]}>
-                  Role
-                </ThemedText>
+                <ThemedText style={[styles.sectionLabel, { color: palette.text }]}>Role</ThemedText>
                 <View style={styles.pillRow}>
                   <Pressable
                     style={[
@@ -348,13 +347,13 @@ export default function EditPlayerModal() {
                     <MaterialCommunityIcons
                       name="bullseye-arrow"
                       size={scaleBySizeClass(14, sizeClass)}
-                      color={role === 'handler' ? palette.textOnAccent : palette.modalTextMuted}
+                      color={role === 'handler' ? palette.textOnAccent : palette.textMuted}
                     />
                     <ThemedText
                       style={[
                         styles.pillText,
                         {
-                          color: role === 'handler' ? palette.textOnAccent : palette.modalTextMuted,
+                          color: role === 'handler' ? palette.textOnAccent : palette.textMuted,
                         },
                       ]}>
                       Handler
@@ -374,13 +373,13 @@ export default function EditPlayerModal() {
                     <MaterialCommunityIcons
                       name="star-three-points"
                       size={scaleBySizeClass(14, sizeClass)}
-                      color={role === 'hybrid' ? palette.textOnAccent : palette.modalTextMuted}
+                      color={role === 'hybrid' ? palette.textOnAccent : palette.textMuted}
                     />
                     <ThemedText
                       style={[
                         styles.pillText,
                         {
-                          color: role === 'hybrid' ? palette.textOnAccent : palette.modalTextMuted,
+                          color: role === 'hybrid' ? palette.textOnAccent : palette.textMuted,
                         },
                       ]}>
                       Hybrid
@@ -400,13 +399,13 @@ export default function EditPlayerModal() {
                     <MaterialCommunityIcons
                       name="shoe-print"
                       size={scaleBySizeClass(14, sizeClass)}
-                      color={role === 'cutter' ? palette.textOnAccent : palette.modalTextMuted}
+                      color={role === 'cutter' ? palette.textOnAccent : palette.textMuted}
                     />
                     <ThemedText
                       style={[
                         styles.pillText,
                         {
-                          color: role === 'cutter' ? palette.textOnAccent : palette.modalTextMuted,
+                          color: role === 'cutter' ? palette.textOnAccent : palette.textMuted,
                         },
                       ]}>
                       Cutter
@@ -418,7 +417,7 @@ export default function EditPlayerModal() {
               <View style={styles.buttonRow}>
                 {!hasCurrentGameStats && !hasAdvancedGameParticipation && (
                   <Pressable
-                    style={[styles.deleteButton, { backgroundColor: palette.dangerOverlay15 }]}
+                    style={[styles.deleteButton, { backgroundColor: palette.dangerTintStrong }]}
                     onPress={() => setConfirmingDelete(true)}
                     accessibilityLabel="Delete player"
                     testID="edit-player-delete">
@@ -437,7 +436,7 @@ export default function EditPlayerModal() {
                       { backgroundColor: 'transparent', borderColor: palette.overlay20 },
                     ]}
                     onPress={handleDismiss}>
-                    <ThemedText style={[styles.buttonText, { color: palette.modalText }]}>
+                    <ThemedText style={[styles.buttonText, { color: palette.text }]}>
                       Cancel
                     </ThemedText>
                   </Pressable>
@@ -455,7 +454,7 @@ export default function EditPlayerModal() {
                       style={[
                         styles.buttonText,
                         {
-                          color: saveDisabled ? palette.modalTextMuted : palette.textOnAccent,
+                          color: saveDisabled ? palette.textMuted : palette.textOnAccent,
                         },
                       ]}>
                       Save

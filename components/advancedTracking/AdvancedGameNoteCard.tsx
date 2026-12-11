@@ -39,7 +39,7 @@ export function AdvancedGameNoteCard({ note, onPress }: AdvancedGameNoteCardProp
       <ThemedText
         numberOfLines={hasNote ? 6 : undefined}
         ellipsizeMode="tail"
-        style={[styles.note, { color: hasNote ? palette.textInverse : palette.textMuted }]}>
+        style={[styles.note, { color: hasNote ? palette.text : palette.textMuted }]}>
         {hasNote ? note : 'Add a note about this game.'}
       </ThemedText>
       {hasNote ? (

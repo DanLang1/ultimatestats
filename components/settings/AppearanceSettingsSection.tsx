@@ -5,15 +5,14 @@ import { useAlert } from '@/components/ui/AlertProvider';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
-import { OrientationMode, useSettingsStore } from '@/store/settingsStore';
+import { OrientationMode, useTrackedSettingsStore } from '@/store/settingsStore';
 import { Fonts } from '@/theme/theme';
 
 export function AppearanceSettingsSection() {
-  const { palette, themeMode, setThemeMode } = useTheme();
+  const { palette, themePreference, setThemePreference } = useTheme();
   const { sizeClass } = useLayout();
   const { showAlert } = useAlert();
-  const orientationMode = useSettingsStore((state) => state.orientationMode);
-  const setOrientationMode = useSettingsStore((state) => state.setOrientationMode);
+  const { orientationMode, setOrientationMode } = useTrackedSettingsStore();
   const styles = createStyles(sizeClass);
   const isAndroidLargeScreen = Platform.OS === 'android' && sizeClass !== 'small';
 
@@ -40,15 +39,16 @@ export function AppearanceSettingsSection() {
 
   return (
     <View style={styles.appearanceSection}>
-      <ThemedText style={[styles.sectionTitle, { color: palette.textInverse }]}>APP</ThemedText>
+      <ThemedText style={styles.sectionTitle}>APP</ThemedText>
       <SegmentedControl
         label="THEME"
         options={[
+          { value: 'system', label: 'System', testID: 'theme-option-system' },
           { value: 'light', label: 'Light' },
           { value: 'dark', label: 'Dark' },
         ]}
-        value={themeMode}
-        onChange={setThemeMode}
+        value={themePreference}
+        onChange={setThemePreference}
       />
       <SegmentedControl
         label="ORIENTATION"

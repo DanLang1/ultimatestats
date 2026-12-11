@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 
+import { createTrackedStoreHook } from '@/store/createTrackedStoreHook';
+
 interface ActionBarPosition {
   x: number;
   y: number;
@@ -25,3 +27,5 @@ export const useUIStore = create<UIState>((set) => ({
       actionBarOrientation: state.actionBarOrientation === 'horizontal' ? 'vertical' : 'horizontal',
     })),
 }));
+
+export const useTrackedUIStore = createTrackedStoreHook(useUIStore);

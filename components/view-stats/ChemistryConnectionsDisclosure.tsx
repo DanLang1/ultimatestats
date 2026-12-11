@@ -94,9 +94,7 @@ export default function ChemistryConnectionsDisclosure({
                 testID={`chemistry-connection-${connection.id}`}
                 style={styles.row}>
                 <View style={styles.rowHeader}>
-                  <ThemedText
-                    style={[styles.partnerName, { color: palette.textInverse }]}
-                    numberOfLines={1}>
+                  <ThemedText style={styles.partnerName} numberOfLines={1}>
                     {connection.name}
                   </ThemedText>
                   <View style={styles.countCluster}>
@@ -109,9 +107,7 @@ export default function ChemistryConnectionsDisclosure({
                     <ThemedText style={[styles.directionCount, { color: palette.success }]}>
                       {connection.assistsTo}
                     </ThemedText>
-                    <ThemedText style={[styles.totalCount, { color: palette.textInverse }]}>
-                      {connection.totalConnections}
-                    </ThemedText>
+                    <ThemedText style={styles.totalCount}>{connection.totalConnections}</ThemedText>
                   </View>
                 </View>
 

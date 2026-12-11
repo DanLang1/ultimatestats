@@ -13,7 +13,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { getSizeClassValue, SizeClass, useLayout } from '@/hooks/useLayout';
 import { TrackerSessionView } from '@/lib/advancedTracking/trackerSessionView';
 import { PassModifier } from '@/lib/advancedTracking/types';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
 import { Fonts } from '@/theme/theme';
 
 interface TrackerRareMenuProps {
@@ -42,7 +42,7 @@ export const TrackerRareMenu = ({
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
 
-  const recordCaptureIntent = useAdvancedTrackingStore((state) => state.recordCaptureIntent);
+  const { recordCaptureIntent } = useTrackedAdvancedTrackingStore();
   const { pointIsOver, oppHasDisc, tracksBothSides, discHolderRef } = session;
 
   // The capture planner rejects these without a holder, so they need no guard of their own.
@@ -161,7 +161,7 @@ export const TrackerRareMenu = ({
         sheetStyle={[
           styles.sheet,
           {
-            backgroundColor: palette.primary,
+            backgroundColor: palette.background,
             borderColor: palette.overlay20,
             shadowColor: palette.shadow,
           },

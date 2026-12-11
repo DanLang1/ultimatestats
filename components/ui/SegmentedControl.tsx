@@ -46,6 +46,8 @@ interface SegmentedControlProps<T extends string = string> {
   attentionRunKey?: number;
 }
 
+const SIDE_HIGHLIGHT_EDGE_WIDTH = 4;
+
 export function SegmentedControl<T extends string = string>({
   options,
   value,
@@ -60,7 +62,7 @@ export function SegmentedControl<T extends string = string>({
   attentionRunKey,
 }: SegmentedControlProps<T>) {
   const { sizeClass } = useLayout();
-  const { palette, themeMode } = useTheme();
+  const { palette } = useTheme();
   const styles = createStyles(sizeClass);
   const [isAttentionActive, setIsAttentionActive] = useState(false);
   const { onLayout, runnerStyle, runnerOffsetStyle, enabled } =
@@ -91,7 +93,6 @@ export function SegmentedControl<T extends string = string>({
     borderColor = palette.overlay20;
   }
   const borderWidth = highlightBorder ? 2 : 1;
-  const sideHighlightEdgeWidth = themeMode === 'light' ? 4 : 3;
 
   return (
     <View>
@@ -103,7 +104,7 @@ export function SegmentedControl<T extends string = string>({
               style={[
                 styles.requiredChip,
                 {
-                  backgroundColor: palette.warningOverlay15,
+                  backgroundColor: palette.warningTintStrong,
                   borderColor: palette.warning,
                 },
               ]}>
@@ -121,7 +122,7 @@ export function SegmentedControl<T extends string = string>({
               <View
                 style={[
                   styles.leftHighlightEdge,
-                  { backgroundColor: highlightLeftColor, width: sideHighlightEdgeWidth },
+                  { backgroundColor: highlightLeftColor, width: SIDE_HIGHLIGHT_EDGE_WIDTH },
                 ]}
               />
             )}
@@ -129,7 +130,7 @@ export function SegmentedControl<T extends string = string>({
               <View
                 style={[
                   styles.rightHighlightEdge,
-                  { backgroundColor: highlightRightColor, width: sideHighlightEdgeWidth },
+                  { backgroundColor: highlightRightColor, width: SIDE_HIGHLIGHT_EDGE_WIDTH },
                 ]}
               />
             )}
@@ -172,7 +173,7 @@ export function SegmentedControl<T extends string = string>({
                         {
                           color: isActive
                             ? (option.activeTextColor ?? palette.textOnAccent)
-                            : palette.textInverse,
+                            : palette.text,
                         },
                       ]}
                     />

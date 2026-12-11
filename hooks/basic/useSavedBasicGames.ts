@@ -1,8 +1,12 @@
 import { SavedGame } from '@/lib/storage/types';
-import { useSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
+import {
+  useSavedBasicGamesStore,
+  useTrackedSavedBasicGamesStore,
+} from '@/store/basic/savedGamesStore';
 
 export function useSavedBasicGames(): SavedGame[] {
-  return useSavedBasicGamesStore((state) => state.savedGames);
+  const { savedGames } = useTrackedSavedBasicGamesStore();
+  return savedGames;
 }
 
 /** The saved basic game with this id, or undefined when the id is missing or matches no game. */

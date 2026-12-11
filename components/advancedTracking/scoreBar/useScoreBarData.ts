@@ -12,20 +12,17 @@ import {
   isPossessionOver,
 } from '@/lib/advancedTracking/trackingUtils';
 import { formatRatio, getExpectedRatio, getSequenceNumber } from '@/lib/genderRatioUtils';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 
 export function useScoreBarData() {
-  const game = useAdvancedTrackingStore((state) => state.currentGame);
-  const recordBetweenPointTimeout = useAdvancedTrackingStore(
-    (state) => state.recordBetweenPointTimeout,
-  );
-  const recordStoppage = useAdvancedTrackingStore((state) => state.recordStoppage);
-  const setCurrentPossessionRedZone = useAdvancedTrackingStore(
-    (state) => state.setCurrentPossessionRedZone,
-  );
-  const genderRatioEnabled = useSettingsStore((state) => state.genderRatioEnabled);
-  const firstPointRatio = useSettingsStore((state) => state.firstPointRatio);
+  const {
+    currentGame: game,
+    recordBetweenPointTimeout,
+    recordStoppage,
+    setCurrentPossessionRedZone,
+  } = useTrackedAdvancedTrackingStore();
+  const { genderRatioEnabled, firstPointRatio } = useTrackedSettingsStore();
 
   if (!game) return null;
 

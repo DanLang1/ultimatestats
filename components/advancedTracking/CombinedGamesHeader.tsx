@@ -33,10 +33,7 @@ export default function CombinedGamesHeader({
   return (
     <View style={styles.row}>
       <View style={styles.matchup}>
-        <ThemedText
-          testID="advanced-stats-team-name"
-          style={[styles.teamName, { color: palette.textInverse }]}
-          numberOfLines={2}>
+        <ThemedText testID="advanced-stats-team-name" style={styles.teamName} numberOfLines={2}>
           {myTeamName}
         </ThemedText>
         <ThemedText style={[styles.subtitle, { color: palette.textMuted }]}>
@@ -46,7 +43,7 @@ export default function CombinedGamesHeader({
       <ThemedText
         testID="advanced-stats-combined-record"
         accessibilityLabel={`Record ${record}`}
-        style={[styles.record, { color: palette.textInverse }]}>
+        style={styles.record}>
         {record}
       </ThemedText>
     </View>

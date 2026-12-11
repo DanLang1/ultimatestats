@@ -6,8 +6,8 @@ import { useGameSessionActions } from '@/hooks/useGameSessionActions';
 import { getRecordedGameClockSecondsLeft } from '@/lib/basic/gameClockUtils';
 import { checkGameOver, getWinner } from '@/lib/basic/gameUtils';
 import { reportError } from '@/lib/sentry';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
 import { useCurrentTeam } from '@/store/teamStore';
 
 export default function GameCompleteScreen() {
@@ -25,8 +25,8 @@ export default function GameCompleteScreen() {
     setPostGameFlowPending,
     setCurrentGameStatus,
     currentGameId,
-  } = useGameStore();
-  const deleteSavedBasicGames = useSavedBasicGamesStore((state) => state.deleteGames);
+  } = useTrackedGameStore();
+  const { deleteGames: deleteSavedBasicGames } = useTrackedSavedBasicGamesStore();
   const { palette } = useTheme();
   const { finishActiveGameSession, restoreBasicGameSession } = useGameSessionActions();
 

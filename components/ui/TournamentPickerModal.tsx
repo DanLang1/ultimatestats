@@ -11,7 +11,7 @@ import { formatTournamentDateRange } from '@/lib/dateUtils';
 import { reportError } from '@/lib/sentry';
 import { GameKind, Tournament } from '@/lib/storage/types';
 import { isTournamentCompatible } from '@/lib/tournamentRules';
-import { useTournamentStore } from '@/store/tournamentStore';
+import { useTrackedTournamentStore } from '@/store/tournamentStore';
 import { Fonts } from '@/theme/theme';
 
 interface TournamentPickerModalProps {
@@ -34,7 +34,7 @@ export function TournamentPickerModal({
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
   const insets = useSafeAreaInsets();
-  const { tournaments, deleteTournament } = useTournamentStore();
+  const { tournaments, deleteTournament } = useTrackedTournamentStore();
   // The alert provider's modal can't present over this one, so delete is confirmed in the sheet.
   const [pendingDelete, setPendingDelete] = useState<Tournament | null>(null);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -93,7 +93,7 @@ export function TournamentPickerModal({
             style={[
               styles.bottomSheet,
               {
-                backgroundColor: palette.modalBg,
+                backgroundColor: palette.background,
                 paddingBottom: Math.max(insets.bottom, 16),
               },
             ]}
@@ -109,10 +109,10 @@ export function TournamentPickerModal({
                   size={scaleBySizeClass(44, sizeClass)}
                   color={palette.danger}
                 />
-                <ThemedText style={[styles.confirmTitle, { color: palette.modalText }]}>
+                <ThemedText style={[styles.confirmTitle, { color: palette.text }]}>
                   Delete {pendingDelete.name}?
                 </ThemedText>
-                <ThemedText style={[styles.confirmMessage, { color: palette.modalTextMuted }]}>
+                <ThemedText style={[styles.confirmMessage, { color: palette.textMuted }]}>
                   {deleteError ?? 'Its games stay saved.'}
                 </ThemedText>
                 <View style={styles.confirmButtons}>
@@ -123,7 +123,7 @@ export function TournamentPickerModal({
                       styles.confirmCancelButton,
                     ]}
                     onPress={handleCancelDelete}>
-                    <ThemedText style={[styles.confirmButtonText, { color: palette.modalText }]}>
+                    <ThemedText style={[styles.confirmButtonText, { color: palette.text }]}>
                       Cancel
                     </ThemedText>
                   </Pressable>
@@ -138,7 +138,7 @@ export function TournamentPickerModal({
               </View>
             ) : (
               <>
-                <ThemedText style={[styles.title, { color: palette.modalText }]}>
+                <ThemedText style={[styles.title, { color: palette.text }]}>
                   Select Tournament
                 </ThemedText>
 
@@ -160,13 +160,13 @@ export function TournamentPickerModal({
                       <MaterialCommunityIcons
                         name="trophy-outline"
                         size={iconSize}
-                        color={palette.modalTextMuted}
+                        color={palette.textMuted}
                       />
                       <View style={styles.tournamentInfo}>
-                        <ThemedText style={[styles.rowText, { color: palette.modalText }]}>
+                        <ThemedText style={[styles.rowText, { color: palette.text }]}>
                           {tournament.name}
                         </ThemedText>
-                        <ThemedText style={[styles.dateText, { color: palette.modalTextMuted }]}>
+                        <ThemedText style={[styles.dateText, { color: palette.textMuted }]}>
                           {formatTournamentDateRange(tournament.startDate, tournament.endDate)}
                         </ThemedText>
                       </View>
@@ -178,14 +178,14 @@ export function TournamentPickerModal({
                         <MaterialCommunityIcons
                           name="delete-outline"
                           size={scaleBySizeClass(18, sizeClass)}
-                          color={palette.modalTextMuted}
+                          color={palette.textMuted}
                         />
                       </Pressable>
                     </Pressable>
                   ))}
 
                   {compatibleTournaments.length === 0 && (
-                    <ThemedText style={[styles.emptyText, { color: palette.modalTextMuted }]}>
+                    <ThemedText style={[styles.emptyText, { color: palette.textMuted }]}>
                       No tournaments yet
                     </ThemedText>
                   )}

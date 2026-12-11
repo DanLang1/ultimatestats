@@ -27,7 +27,7 @@ export default function DashboardIdleHero({
   return (
     <View style={[styles.card, { backgroundColor: palette.overlay05 }]}>
       <View style={styles.team}>
-        <ThemedText style={[styles.teamName, { color: palette.textInverse }]} numberOfLines={2}>
+        <ThemedText style={styles.teamName} numberOfLines={2}>
           {teamName}
         </ThemedText>
         {hasRoster && (

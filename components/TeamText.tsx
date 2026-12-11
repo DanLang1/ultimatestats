@@ -54,6 +54,7 @@ export default function TeamText({
         <Animated.View entering={FadeIn.duration(300)} exiting={FadeOut.duration(300)}>
           <ThemedText
             style={{
+              color: color,
               fontSize: effectiveEmojiSize,
               lineHeight: effectiveLineHeight,
             }}>

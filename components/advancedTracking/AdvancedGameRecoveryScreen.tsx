@@ -22,7 +22,7 @@ export default function AdvancedGameRecoveryScreen({
   const styles = createStyles(sizeClass);
   const emptyStateText = isLoading ? 'Loading game...' : 'Game not found.';
   return (
-    <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <ScreenHeader
         title="ADVANCED GAME"

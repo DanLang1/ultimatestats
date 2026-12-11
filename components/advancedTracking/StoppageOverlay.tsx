@@ -14,7 +14,7 @@ import { formatPointTime } from '@/lib/advancedTracking/trackingDisplayHelpers';
 import type { AdvancedTrackedGame } from '@/lib/advancedTracking/types';
 import { DEFAULT_TIMEOUT_SECONDS, MAX_TIMEOUT_SECONDS, MIN_TIMEOUT_SECONDS } from '@/lib/constants';
 import { formatTimerSeconds, hasItems } from '@/lib/utils';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
 import { Fonts } from '@/theme/theme';
 
 interface StoppageOverlayProps {
@@ -26,7 +26,7 @@ export const StoppageOverlay = ({ game }: StoppageOverlayProps) => {
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
 
-  const { cancelStoppage, resumeStoppage } = useAdvancedTrackingStore();
+  const { cancelStoppage, resumeStoppage } = useTrackedAdvancedTrackingStore();
 
   const { point, activeStoppage } = getLivePlayState(game);
 
@@ -122,7 +122,7 @@ export const StoppageOverlay = ({ game }: StoppageOverlayProps) => {
             <MaterialCommunityIcons
               name="minus"
               size={scaleBySizeClass(22, sizeClass)}
-              color={!canDecrement ? palette.textMuted : palette.textInverse}
+              color={!canDecrement ? palette.textMuted : palette.text}
             />
           </Pressable>
           <ThemedText
@@ -140,7 +140,7 @@ export const StoppageOverlay = ({ game }: StoppageOverlayProps) => {
             <MaterialCommunityIcons
               name="plus"
               size={scaleBySizeClass(22, sizeClass)}
-              color={!canIncrement ? palette.textMuted : palette.textInverse}
+              color={!canIncrement ? palette.textMuted : palette.text}
             />
           </Pressable>
         </View>
@@ -166,9 +166,7 @@ export const StoppageOverlay = ({ game }: StoppageOverlayProps) => {
     mainContent = (
       <View style={styles.centerBlock}>
         <ThemedText style={[styles.bannerLabel, { color: palette.textMuted }]}>PAUSED</ThemedText>
-        <ThemedText style={[styles.frozenTimer, { color: palette.textInverse }]}>
-          {frozenPointTimeLabel}
-        </ThemedText>
+        <ThemedText style={styles.frozenTimer}>{frozenPointTimeLabel}</ThemedText>
       </View>
     );
     primaryBtn = (
@@ -191,9 +189,7 @@ export const StoppageOverlay = ({ game }: StoppageOverlayProps) => {
     mainContent = (
       <View style={styles.centerBlock}>
         <ThemedText style={[styles.bannerLabel, { color: palette.warning }]}>INJURY</ThemedText>
-        <ThemedText style={[styles.frozenTimer, { color: palette.textInverse }]}>
-          {frozenPointTimeLabel}
-        </ThemedText>
+        <ThemedText style={styles.frozenTimer}>{frozenPointTimeLabel}</ThemedText>
         {hasItems(injurySubs) && (
           <View style={styles.subSummary}>
             {injurySubs.map((sub) => {
@@ -303,9 +299,7 @@ export const StoppageOverlay = ({ game }: StoppageOverlayProps) => {
                 pressed && { opacity: 0.7 },
               ]}
               onPress={handleCancel}>
-              <ThemedText style={[styles.actionBtnText, { color: palette.textInverse }]}>
-                CANCEL
-              </ThemedText>
+              <ThemedText style={styles.actionBtnText}>CANCEL</ThemedText>
             </Pressable>
           </View>
         )}

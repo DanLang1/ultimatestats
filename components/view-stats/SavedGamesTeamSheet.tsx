@@ -49,14 +49,12 @@ export function SavedGamesTeamSheet({
         onDismiss={onClose}
         testID="saved-games-team-sheet"
         minBottomPadding={16}
-        sheetStyle={[styles.sheet, { backgroundColor: palette.modalBg }]}>
+        sheetStyle={[styles.sheet, { backgroundColor: palette.background }]}>
         <View style={styles.content}>
           <View style={styles.handleContainer}>
             <View style={[styles.handleBar, { backgroundColor: palette.overlay15 }]} />
           </View>
-          <ThemedText
-            accessibilityRole="header"
-            style={[styles.title, { color: palette.modalText }]}>
+          <ThemedText accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
             Team
           </ThemedText>
         </View>
@@ -78,14 +76,11 @@ export function SavedGamesTeamSheet({
                 ]}>
                 <View style={styles.rowLabels}>
                   <ThemedText
-                    style={[
-                      styles.rowText,
-                      { color: isSelected ? palette.accent : palette.modalText },
-                    ]}
+                    style={[styles.rowText, { color: isSelected ? palette.accent : palette.text }]}
                     numberOfLines={1}>
                     {team.name}
                   </ThemedText>
-                  <ThemedText style={[styles.detailText, { color: palette.modalTextMuted }]}>
+                  <ThemedText style={[styles.detailText, { color: palette.textMuted }]}>
                     {detail}
                   </ThemedText>
                 </View>

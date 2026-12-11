@@ -64,9 +64,7 @@ export default function AdvancedPassConnections({ connections }: AdvancedPassCon
           return (
             <View key={connection.participantId} style={styles.row}>
               <View style={styles.rowHeader}>
-                <ThemedText
-                  style={[styles.partnerName, { color: palette.textInverse }]}
-                  numberOfLines={1}>
+                <ThemedText style={styles.partnerName} numberOfLines={1}>
                   {connection.participantName}
                 </ThemedText>
                 <View style={styles.countCluster}>
@@ -79,9 +77,7 @@ export default function AdvancedPassConnections({ connections }: AdvancedPassCon
                   <ThemedText style={[styles.directionCount, { color: palette.success }]}>
                     {connection.threwTo}
                   </ThemedText>
-                  <ThemedText style={[styles.totalCount, { color: palette.textInverse }]}>
-                    {connection.totalPasses}
-                  </ThemedText>
+                  <ThemedText style={styles.totalCount}>{connection.totalPasses}</ThemedText>
                 </View>
               </View>
 

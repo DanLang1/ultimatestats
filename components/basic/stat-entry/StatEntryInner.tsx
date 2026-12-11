@@ -13,7 +13,7 @@ import {
   UNKNOWN_PLAYER_ID,
 } from '@/lib/playerUtils';
 import { Player } from '@/lib/storage/types';
-import { useGameStore } from '@/store/basic/gameStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
 import { Fonts } from '@/theme/theme';
 
 import { StatEntryHeader } from './StatEntryHeader';
@@ -46,8 +46,8 @@ export function StatEntryInner({
   const [assistPlayerId, setAssistPlayerId] = useState<string | null>(null);
 
   const [newPlayerName, setNewPlayerName] = useState('');
-  const { palette, themeMode } = useTheme();
-  const { events } = useGameStore();
+  const { palette } = useTheme();
+  const { events } = useTrackedGameStore();
   const { isLandscape, sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
   const compactRosterMaxHeight = isLandscape ? 220 : 400;
@@ -100,9 +100,6 @@ export function StatEntryInner({
     (entryOrder === 'goal_first' && step === 'goal') ||
     (entryOrder === 'assist_first' && step === 'assist');
   const showCallahan = isFirstStep && eventWasOurBlock;
-
-  const skipButtonBorder = themeMode === 'light' ? palette.textMuted : palette.overlay20;
-  const skipButtonText = themeMode === 'light' ? palette.modalText : palette.textSecondary;
 
   const handlePlayerSelect = (playerId: string) => {
     if (entryOrder === 'goal_first') {
@@ -167,13 +164,15 @@ export function StatEntryInner({
         style={[
           styles.skipButton,
           {
-            backgroundColor: palette.cardBgAlt,
+            backgroundColor: palette.outlineButtonBg,
             borderWidth: 1,
-            borderColor: skipButtonBorder,
+            borderColor: palette.outlineButtonBorder,
           },
         ]}
         onPress={onCancel}>
-        <ThemedText style={[styles.skipText, { color: skipButtonText }]}>Cancel</ThemedText>
+        <ThemedText style={[styles.skipText, { color: palette.outlineButtonText }]}>
+          Cancel
+        </ThemedText>
       </Pressable>
 
       {/* Show Back button if we are on the second step */}
@@ -184,13 +183,15 @@ export function StatEntryInner({
             style={[
               styles.skipButton,
               {
-                backgroundColor: palette.cardBgAlt,
+                backgroundColor: palette.outlineButtonBg,
                 borderWidth: 1,
-                borderColor: skipButtonBorder,
+                borderColor: palette.outlineButtonBorder,
               },
             ]}
             onPress={handleBack}>
-            <ThemedText style={[styles.skipText, { color: skipButtonText }]}>Back</ThemedText>
+            <ThemedText style={[styles.skipText, { color: palette.outlineButtonText }]}>
+              Back
+            </ThemedText>
           </Pressable>
         </Animated.View>
       )}
@@ -222,7 +223,7 @@ export function StatEntryInner({
           style={[
             styles.skipButton,
             {
-              backgroundColor: palette.cardBgAlt,
+              backgroundColor: palette.outlineButtonBg,
               borderWidth: 1,
               borderColor: palette.overlay20,
             },

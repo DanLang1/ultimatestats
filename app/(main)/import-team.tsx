@@ -29,7 +29,7 @@ import { buildImportedTeam } from '@/lib/import-team/transform';
 import { NAME_FORMAT_OPTIONS, NameFormatOption } from '@/lib/import-team/types';
 import { reportError } from '@/lib/sentry';
 import { pluralize } from '@/lib/utils';
-import { useTeamStore } from '@/store/teamStore';
+import { useTrackedTeamStore } from '@/store/teamStore';
 import { Fonts } from '@/theme/theme';
 
 export default function ImportTeamScreen() {
@@ -38,9 +38,7 @@ export default function ImportTeamScreen() {
   const styles = createStyles(sizeClass);
   const metrics = createMetrics(sizeClass);
   const { showAlert } = useAlert();
-  const teams = useTeamStore((state) => state.teams);
-  const importTeam = useTeamStore((state) => state.importTeam);
-  const switchTeam = useTeamStore((state) => state.switchTeam);
+  const { teams, importTeam, switchTeam } = useTrackedTeamStore();
   const gameActive = useIsGameActive();
 
   const [nameFormat, setNameFormat] = useState<NameFormatOption>('first');
@@ -161,7 +159,7 @@ export default function ImportTeamScreen() {
   };
 
   return (
-    <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <ScreenHeader
@@ -174,16 +172,14 @@ export default function ImportTeamScreen() {
 
       <ScrollView contentContainerStyle={[styles.scrollContent]}>
         <View style={styles.section}>
-          <ThemedText style={[styles.sectionTitle, { color: palette.textInverse }]}>
-            TEAM LINK
-          </ThemedText>
+          <ThemedText style={styles.sectionTitle}>TEAM LINK</ThemedText>
           <View style={styles.linkRow}>
             <TextInput
               style={[
                 styles.linkInput,
                 {
                   borderColor: linkError ? palette.danger : palette.overlay20,
-                  color: palette.textInverse,
+                  color: palette.text,
                   backgroundColor: palette.overlay08,
                 },
               ]}
@@ -210,11 +206,9 @@ export default function ImportTeamScreen() {
               <MaterialCommunityIcons
                 name="content-paste"
                 size={metrics.actionIconSize}
-                color={palette.textInverse}
+                color={palette.text}
               />
-              <ThemedText style={[styles.pasteButtonText, { color: palette.textInverse }]}>
-                Paste
-              </ThemedText>
+              <ThemedText style={styles.pasteButtonText}>Paste</ThemedText>
             </Pressable>
           </View>
           {linkError && (
@@ -267,12 +261,10 @@ export default function ImportTeamScreen() {
           <View
             style={[
               styles.loadingCard,
-              { backgroundColor: palette.secondary, borderColor: palette.overlay20 },
+              { backgroundColor: palette.elevatedBg, borderColor: palette.overlay20 },
             ]}>
             <ActivityIndicator size="large" color={palette.accent} />
-            <ThemedText style={[styles.loadingTitle, { color: palette.textInverse }]}>
-              Importing Roster
-            </ThemedText>
+            <ThemedText style={styles.loadingTitle}>Importing Roster</ThemedText>
             <ThemedText style={[styles.loadingText, { color: palette.textMuted }]}>
               Importing players, please wait...
             </ThemedText>

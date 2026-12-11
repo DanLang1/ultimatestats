@@ -9,8 +9,12 @@ import { PendingTimeoutHeader } from '@/components/basic/scoreboard/PendingTimeo
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
-import { selectNextPointLineStatus, useGameStore } from '@/store/basic/gameStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import {
+  selectNextPointLineStatus,
+  useGameStore,
+  useTrackedGameStore,
+} from '@/store/basic/gameStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 import { Fonts } from '@/theme/theme';
 
 interface BetweenPointsPanelProps {
@@ -47,9 +51,10 @@ export function BetweenPointsPanel({
   const { palette } = useTheme();
   const { isLandscape, sizeClass } = useLayout();
   const styles = createStyles(isLandscape, sizeClass);
-  const { currentPoint, possession, pendingTimeoutModal, statTrackingEnabled } = useGameStore();
+  const { currentPoint, possession, pendingTimeoutModal, statTrackingEnabled } =
+    useTrackedGameStore();
   const nextPointLineStatus = useGameStore(selectNextPointLineStatus);
-  const { lineCallingEnabled } = useSettingsStore();
+  const { lineCallingEnabled } = useTrackedSettingsStore();
 
   const isTimeoutPending = pendingTimeoutModal && !isGameOver;
 
@@ -100,20 +105,14 @@ export function BetweenPointsPanel({
       <View style={styles.info}>
         {topRow}
 
-        {isGameOver && (
-          <ThemedText style={[styles.title, { color: palette.textInverse }]}>Game over</ThemedText>
-        )}
+        {isGameOver && <ThemedText style={styles.title}>Game over</ThemedText>}
         {showsNextPoint && (
           <View testID="between-points-next-point" style={styles.nextRow}>
             <BetweenPointsRowLabel label="Next" />
             <View style={styles.nextPoint}>
-              <ThemedText style={[styles.title, { color: palette.textInverse }]}>
-                Point {currentPoint}
-              </ThemedText>
+              <ThemedText style={styles.title}>Point {currentPoint}</ThemedText>
               <View style={[styles.rolePill, { backgroundColor: palette.overlay08 }]}>
-                <ThemedText
-                  style={[styles.rolePillText, { color: palette.textInverse }]}
-                  numberOfLines={1}>
+                <ThemedText style={styles.rolePillText} numberOfLines={1}>
                   {pullRole}
                 </ThemedText>
               </View>
@@ -130,9 +129,7 @@ export function BetweenPointsPanel({
                   { backgroundColor: palette.overlay08 },
                   pressed && styles.pressed,
                 ]}>
-                <ThemedText
-                  style={[styles.rolePillText, { color: palette.textInverse }]}
-                  numberOfLines={1}>
+                <ThemedText style={styles.rolePillText} numberOfLines={1}>
                   {editLineLabel}
                 </ThemedText>
               </Pressable>
@@ -154,9 +151,7 @@ export function BetweenPointsPanel({
               { backgroundColor: palette.overlay08 },
               pressed && styles.pressed,
             ]}>
-            <ThemedText
-              style={[styles.buttonText, { color: palette.textInverse }]}
-              numberOfLines={1}>
+            <ThemedText style={styles.buttonText} numberOfLines={1}>
               End timeout
             </ThemedText>
           </Pressable>

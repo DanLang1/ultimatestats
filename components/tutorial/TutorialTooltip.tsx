@@ -33,21 +33,19 @@ export default function TutorialTooltip({
         style={[
           styles.container,
           {
-            backgroundColor: palette.modalBg,
+            backgroundColor: palette.background,
             shadowColor: palette.shadow,
             borderWidth: 1,
             borderColor: palette.overlay15,
           },
         ]}>
         <ThemedText
-          style={[styles.title, { color: palette.modalText }, !message && styles.titleCentered]}>
+          style={[styles.title, { color: palette.text }, !message && styles.titleCentered]}>
           {title}
         </ThemedText>
 
         {message ? (
-          <ThemedText style={[styles.message, { color: palette.modalTextMuted }]}>
-            {message}
-          </ThemedText>
+          <ThemedText style={[styles.message, { color: palette.textMuted }]}>{message}</ThemedText>
         ) : null}
       </View>
     </Animated.View>

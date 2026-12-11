@@ -70,13 +70,13 @@ export default function ShowcaseScreen() {
   }
 
   return (
-    <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <ScreenHeader
         title="SHOWCASE"
         onBack={() => router.back()}
-        titleColor={palette.textInverse}
+        titleColor={palette.text}
         backButtonBackgroundColor={palette.overlay10}
       />
 

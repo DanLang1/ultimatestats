@@ -20,7 +20,7 @@ export default function DashboardSection({ title, children, style }: DashboardSe
 
   return (
     <View style={[styles.section, style]}>
-      <ThemedText style={[styles.title, { color: palette.textInverse }]}>{title}</ThemedText>
+      <ThemedText style={styles.title}>{title}</ThemedText>
       <View style={[styles.surface, { backgroundColor: palette.overlay05 }]}>{children}</View>
     </View>
   );

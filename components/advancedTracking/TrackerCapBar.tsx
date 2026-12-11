@@ -12,7 +12,7 @@ import {
   formatPointTime,
 } from '@/lib/advancedTracking/trackingDisplayHelpers';
 import { AdvancedTrackedGame } from '@/lib/advancedTracking/types';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 import { Fonts } from '@/theme/theme';
 
 interface TrackerCapBarProps {
@@ -28,8 +28,7 @@ export const TrackerCapBar = ({ onMenuPress, onHelpPress, game }: TrackerCapBarP
   const gameStartedAt = game.points[0]?.startedAt ?? null;
   const now = useNow(gameStartedAt !== null && activeGameClockPause === null);
   const gameElapsedMs = getGameClockElapsedMs(game, now);
-  const hardCapMins = useSettingsStore((state) => state.hardCapMins);
-  const advancedSoftCapAtMins = useSettingsStore((state) => state.advancedSoftCapAtMins);
+  const { hardCapMins, advancedSoftCapAtMins } = useTrackedSettingsStore();
   const capThresholds = getCapThresholdMinutes(game, {
     softCapAtMinutes: advancedSoftCapAtMins,
     hardCapAtMinutes: hardCapMins,
@@ -54,7 +53,7 @@ export const TrackerCapBar = ({ onMenuPress, onHelpPress, game }: TrackerCapBarP
         <MaterialCommunityIcons
           name="menu"
           size={scaleBySizeClass(28, sizeClass)}
-          color={palette.textInverse}
+          color={palette.text}
         />
       </Pressable>
       {capState !== null && (
@@ -88,7 +87,7 @@ export const TrackerCapBar = ({ onMenuPress, onHelpPress, game }: TrackerCapBarP
           <MaterialCommunityIcons
             name="help-circle-outline"
             size={scaleBySizeClass(24, sizeClass)}
-            color={palette.textInverse}
+            color={palette.text}
           />
         </Pressable>
       )}

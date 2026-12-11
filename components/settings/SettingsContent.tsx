@@ -15,7 +15,7 @@ export function SettingsContent() {
   const styles = createStyles(isLandscape, sizeClass);
   const { palette } = useTheme();
   return (
-    <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <ScreenHeader
         title="SETTINGS"

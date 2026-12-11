@@ -7,8 +7,8 @@ import { useAlert } from '@/components/ui/AlertProvider';
 import { useIsGameActive } from '@/hooks/basic/useIsGameActive';
 import { MAX_LINE_PRESET_SIZE } from '@/lib/constants';
 import { LinePreset } from '@/lib/storage/types';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useLinePresetsStore } from '@/store/linePresetsStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedLinePresetsStore } from '@/store/linePresetsStore';
 import { useCurrentTeam } from '@/store/teamStore';
 
 export default function LinePresetEditor() {
@@ -16,9 +16,10 @@ export default function LinePresetEditor() {
   const { showAlert } = useAlert();
 
   const currentTeam = useCurrentTeam();
-  const { pointLines, currentPoint } = useGameStore();
+  const { pointLines, currentPoint } = useTrackedGameStore();
   const gameActive = useIsGameActive();
-  const { presets, addPreset, updatePreset, deletePreset, reorderPresets } = useLinePresetsStore();
+  const { presets, addPreset, updatePreset, deletePreset, reorderPresets } =
+    useTrackedLinePresetsStore();
 
   const teamId = currentTeam.id;
   const teamPresets = presets.filter((p) => p.teamId === teamId);

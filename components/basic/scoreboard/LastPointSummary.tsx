@@ -9,7 +9,7 @@ import { computePointByPointEvents, PointEvents } from '@/lib/basic/timelineUtil
 import { formatPointDuration } from '@/lib/durationFormatUtils';
 import { getPlayerName, OTHER_TEAM_ID, UNKNOWN_PLAYER_ID } from '@/lib/playerUtils';
 import { Player } from '@/lib/storage';
-import { useGameStore } from '@/store/basic/gameStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
 import { useCurrentTeam } from '@/store/teamStore';
 import { Fonts } from '@/theme/theme';
 
@@ -20,7 +20,7 @@ export function LastPointSummary({ firstPointHint }: { firstPointHint: string })
   const styles = createStyles(sizeClass);
   const { roster } = useCurrentTeam();
   const { events, startingPossession, gameTo, autoHalftimeEnabled, pointStartTimestamps } =
-    useGameStore();
+    useTrackedGameStore();
 
   const lastPoint = computePointByPointEvents(
     events,

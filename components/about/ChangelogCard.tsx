@@ -25,11 +25,9 @@ export function ChangelogCard({
         isCurrent && { borderColor: palette.accent, borderWidth: 1 },
       ]}>
       <View style={styles.changelogHeader}>
-        <ThemedText style={[styles.changelogVersion, { color: palette.textInverse }]}>
-          v{entry.version}
-        </ThemedText>
+        <ThemedText style={styles.changelogVersion}>v{entry.version}</ThemedText>
         {isCurrent && (
-          <View style={[styles.currentBadge, { backgroundColor: palette.accentOverlay10 }]}>
+          <View style={[styles.currentBadge, { backgroundColor: palette.accentTint }]}>
             <ThemedText style={[styles.currentBadgeText, { color: palette.accent }]}>
               Current
             </ThemedText>

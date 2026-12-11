@@ -11,7 +11,7 @@ import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { reportError } from '@/lib/sentry';
 import { SavedTeam } from '@/lib/storage';
 import { useGameStore } from '@/store/basic/gameStore';
-import { useCurrentTeam, useTeamStore } from '@/store/teamStore';
+import { useCurrentTeam, useTrackedTeamStore } from '@/store/teamStore';
 import { Fonts } from '@/theme/theme';
 
 const CLOSE_ICON_SIZE = 24;
@@ -29,9 +29,7 @@ export default function TeamManagementModal() {
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
   const currentTeam = useCurrentTeam();
-  const teams = useTeamStore((state) => state.teams);
-  const switchTeam = useTeamStore((state) => state.switchTeam);
-  const deleteTeam = useTeamStore((state) => state.deleteTeam);
+  const { teams, switchTeam, deleteTeam } = useTrackedTeamStore();
 
   const otherTeams = teams.filter((t) => t.id !== currentTeam.id);
 
@@ -84,11 +82,11 @@ export default function TeamManagementModal() {
     return (
       <BottomSheet
         onDismiss={handleCancelDelete}
-        sheetStyle={[styles.sheet, { backgroundColor: palette.modalBg }]}
+        sheetStyle={[styles.sheet, { backgroundColor: palette.background }]}
         minBottomPadding={20}>
         <ScrollView>
-          <ThemedText style={[styles.title, { color: palette.modalText }]}>Delete Team</ThemedText>
-          <ThemedText style={[styles.emptyText, { color: palette.modalText }]}>
+          <ThemedText style={[styles.title, { color: palette.text }]}>Delete Team</ThemedText>
+          <ThemedText style={[styles.emptyText, { color: palette.text }]}>
             Are you sure you want to delete "{teamToDelete.name}"? This cannot be undone.
           </ThemedText>
           {deleteError && (
@@ -119,12 +117,12 @@ export default function TeamManagementModal() {
   return (
     <BottomSheet
       onDismiss={handleDismiss}
-      sheetStyle={[styles.sheet, { backgroundColor: palette.modalBg }]}
+      sheetStyle={[styles.sheet, { backgroundColor: palette.background }]}
       minBottomPadding={20}>
       <View style={[styles.handle, { backgroundColor: palette.overlay20 }]} />
       <View style={styles.headerRow}>
         <View style={styles.headerSpacer} />
-        <ThemedText style={[styles.title, { color: palette.modalText }]}>Switch Team</ThemedText>
+        <ThemedText style={[styles.title, { color: palette.text }]}>Switch Team</ThemedText>
         <Pressable
           onPress={handleDismiss}
           accessibilityLabel="Close"
@@ -160,7 +158,7 @@ export default function TeamManagementModal() {
                   size={scaleBySizeClass(22, sizeClass)}
                   color={palette.textMuted}
                 />
-                <ThemedText style={[styles.optionText, { color: palette.modalText }]}>
+                <ThemedText style={[styles.optionText, { color: palette.text }]}>
                   {team.name}
                 </ThemedText>
               </Pressable>

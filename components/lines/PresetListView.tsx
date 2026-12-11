@@ -34,7 +34,7 @@ export function PresetListView({
   const [isDragging, setIsDragging] = useState(false);
 
   return (
-    <View style={[styles.container, { backgroundColor: palette.primary }]}>
+    <View style={[styles.container, { backgroundColor: palette.background }]}>
       <ScreenHeader
         title="Line Presets"
         onBack={onClose}

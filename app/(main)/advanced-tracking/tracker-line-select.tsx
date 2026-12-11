@@ -16,8 +16,8 @@ import {
 } from '@/lib/advancedTracking/trackingUtils';
 import { GenderRatio, getExpectedRatio, getSequenceNumber } from '@/lib/genderRatioUtils';
 import { getCurrentPendingNextPointLineSelection } from '@/store/advancedTracking/pendingLineSelection';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 
 export default function TrackerLineSelectScreen() {
   const { mode } = useLocalSearchParams<{ mode?: string }>();
@@ -27,10 +27,10 @@ export default function TrackerLineSelectScreen() {
     pendingNextPointLineSelection,
     resetCurrentGame,
     savePendingNextPointLineSelection,
-  } = useAdvancedTrackingStore();
+  } = useTrackedAdvancedTrackingStore();
   const participants = useLiveRosterParticipants(game?.participants ?? []);
   const [firstSideLineIds, setFirstSideLineIds] = useState<string[] | null>(null);
-  const { genderRatioEnabled, firstPointRatio } = useSettingsStore();
+  const { genderRatioEnabled, firstPointRatio } = useTrackedSettingsStore();
   if (!game) return <Redirect href="/advanced-tracking/tracker" />;
 
   const point = getCurrentPoint(game);

@@ -20,7 +20,8 @@ switcher pill can stay centered without measuring.
   touches after the route closes. Confirm inside the sheet instead (a `confirmingDelete` state that
   swaps the sheet body). oxlint rejects importing `useAlert` in `app/(modals)/`, but it cannot see
   indirect calls, so keep `showAlert` out of hooks and components that modal routes render.
-- Prefer the `modalBg`, `modalText`, and `modalTextMuted` palette tokens for modal content.
+- Modal and sheet content uses the `background`, `text`, and `textMuted` palette tokens; alert
+  dialogs and action menus that float above it use `elevatedBg`.
 
 ## Keyboard
 
@@ -47,7 +48,7 @@ specifically needed, commonly for left/right padding.
 
 ## Controls
 
-- Secondary actions are tonal: a borderless `palette.accentOverlay15` fill with accent text. Use
+- Secondary actions are tonal: a borderless `palette.accentTintStrong` fill with accent text. Use
   one filled primary action per view; text-only styling is for header actions.
 - Required segmented inputs show a `Required` chip and highlighted border until a value is chosen,
   then a one-shot confirmation pulse (`SegmentedControl`).

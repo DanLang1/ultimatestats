@@ -1,7 +1,7 @@
 import { BreakCountdownHeader } from '@/components/basic/scoreboard/BreakCountdownHeader';
 import { useTheme } from '@/context/ThemeContext';
 import { useTimeoutTimer } from '@/hooks/basic/useTimeoutTimer';
-import { useGameStore } from '@/store/basic/gameStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
 import { useCurrentTeam } from '@/store/teamStore';
 
 const TIMEOUT_ADJUST_SECONDS = 10;
@@ -11,7 +11,7 @@ const TIMEOUT_WARNING_SECONDS = 15;
 export function PendingTimeoutHeader() {
   const { palette } = useTheme();
   const currentTeam = useCurrentTeam();
-  const { events, team2Name } = useGameStore();
+  const { events, team2Name } = useTrackedGameStore();
   const timer = useTimeoutTimer();
 
   // Nothing else is recorded while a timeout runs, so it is the last event.
@@ -21,7 +21,7 @@ export function PendingTimeoutHeader() {
   }
   const teamName = timeoutEvent.team === 'team1' ? currentTeam.name : team2Name;
 
-  let countdownColor: string = palette.textInverse;
+  let countdownColor: string = palette.text;
   if (timer.isOvertime) {
     countdownColor = palette.danger;
   } else if (timer.timeLeft <= TIMEOUT_WARNING_SECONDS) {

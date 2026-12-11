@@ -7,7 +7,7 @@ import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { DisplayTurnover, PointEvents } from '@/lib/basic/timelineUtils';
 import { getAllPlayersByPoint } from '@/lib/lineUtils';
 import { Player, PointLineRecord } from '@/lib/storage/types';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 import { Fonts } from '@/theme/theme';
 
 interface EventTimelineProps {
@@ -58,7 +58,7 @@ export default function EventTimeline({
   const { palette } = useTheme();
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
-  const { mmpColor, fmpColor } = useSettingsStore();
+  const { mmpColor, fmpColor } = useTrackedSettingsStore();
 
   const finalScore =
     points.length > 0 ? points[points.length - 1].scoreAfter : { team1: 0, team2: 0 };
@@ -77,7 +77,7 @@ export default function EventTimeline({
         <ThemedText style={[styles.headerScore, { color: palette.danger }]}>
           {finalScore.team2}
         </ThemedText>
-        <ThemedText style={[styles.headerLabel, { color: palette.textSecondary }]}>
+        <ThemedText style={[styles.headerLabel, { color: palette.textMuted }]}>
           {isGameComplete ? 'Final' : 'In Progress'}
         </ThemedText>
       </View>

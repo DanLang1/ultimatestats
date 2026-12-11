@@ -1,20 +1,26 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, ReactNode, useContext, useEffect, useState } from 'react';
+import { useColorScheme } from 'react-native';
 
 import { reportError } from '@/lib/sentry';
 import { darkPalette, lightPalette, Palette } from '@/theme/theme';
 
+/** The theme in use. */
 type ThemeMode = 'light' | 'dark';
+/** The user's choice in Settings; 'system' follows the phone's appearance setting. */
+export type ThemePreference = ThemeMode | 'system';
 
 interface ThemeContextValue {
   palette: Palette;
   themeMode: ThemeMode;
-  setThemeMode: (mode: ThemeMode) => void;
+  themePreference: ThemePreference;
+  setThemePreference: (preference: ThemePreference) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 const THEME_STORAGE_KEY = 'ultimatestats-theme-mode';
+const DEFAULT_THEME_PREFERENCE: ThemePreference = 'dark';
 
 interface ThemeProviderProps {
   children: ReactNode;
@@ -22,23 +28,26 @@ interface ThemeProviderProps {
 
 // The theme most recently loaded or chosen this session. A provider mounted later (the root error
 // boundary remounts one after a crash) starts here instead of flashing the default.
-let sessionThemeMode: ThemeMode | null = null;
+let sessionThemePreference: ThemePreference | null = null;
 
 /** Clears the session theme so each test starts from persisted storage. */
 export function resetSessionThemeModeForTests() {
-  sessionThemeMode = null;
+  sessionThemePreference = null;
 }
 
 export function ThemeProvider({ children }: ThemeProviderProps) {
-  const [themeMode, setThemeModeState] = useState<ThemeMode>(sessionThemeMode ?? 'dark');
+  const [themePreference, setThemePreferenceState] = useState<ThemePreference>(
+    sessionThemePreference ?? DEFAULT_THEME_PREFERENCE,
+  );
+  const systemColorScheme = useColorScheme();
 
   useEffect(() => {
     let isActive = true;
 
-    void loadPersistedTheme().then((persistedTheme) => {
-      sessionThemeMode = persistedTheme;
+    void loadPersistedThemePreference().then((persistedPreference) => {
+      sessionThemePreference = persistedPreference;
       if (isActive) {
-        setThemeModeState(persistedTheme);
+        setThemePreferenceState(persistedPreference);
       }
     });
 
@@ -47,18 +56,20 @@ export function ThemeProvider({ children }: ThemeProviderProps) {
     };
   }, []);
 
-  const setThemeMode = (mode: ThemeMode) => {
-    sessionThemeMode = mode;
-    setThemeModeState(mode);
-    AsyncStorage.setItem(THEME_STORAGE_KEY, mode).catch((error: unknown) => {
+  const setThemePreference = (preference: ThemePreference) => {
+    sessionThemePreference = preference;
+    setThemePreferenceState(preference);
+    AsyncStorage.setItem(THEME_STORAGE_KEY, preference).catch((error: unknown) => {
       reportError('theme-persist', error);
     });
   };
 
+  const systemThemeMode: ThemeMode = systemColorScheme === 'light' ? 'light' : 'dark';
+  const themeMode = themePreference === 'system' ? systemThemeMode : themePreference;
   const palette = themeMode === 'light' ? lightPalette : darkPalette;
 
   return (
-    <ThemeContext.Provider value={{ palette, themeMode, setThemeMode }}>
+    <ThemeContext.Provider value={{ palette, themeMode, themePreference, setThemePreference }}>
       {children}
     </ThemeContext.Provider>
   );
@@ -72,12 +83,13 @@ export function useTheme(): ThemeContextValue {
   return context;
 }
 
-async function loadPersistedTheme(): Promise<ThemeMode> {
+async function loadPersistedThemePreference(): Promise<ThemePreference> {
   try {
     const stored = await AsyncStorage.getItem(THEME_STORAGE_KEY);
-    return stored === 'light' ? 'light' : 'dark';
+    if (stored === 'light' || stored === 'dark' || stored === 'system') return stored;
+    return DEFAULT_THEME_PREFERENCE;
   } catch (error) {
     reportError('theme-load', error);
-    return 'dark';
+    return DEFAULT_THEME_PREFERENCE;
   }
 }

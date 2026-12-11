@@ -59,7 +59,7 @@ export default function TimelineLineupFooter({
           } else if (matchType === 'fmp') {
             chipLabelColor = fmpColor;
           } else {
-            chipLabelColor = palette.textInverse;
+            chipLabelColor = palette.text;
           }
 
           return (
@@ -117,7 +117,7 @@ export default function TimelineLineupFooter({
           style={({ pressed }) => [
             styles.editButton,
             {
-              backgroundColor: palette.accentOverlay10,
+              backgroundColor: palette.accentTint,
               borderColor: palette.accent,
             },
             pressed && styles.editButtonPressed,

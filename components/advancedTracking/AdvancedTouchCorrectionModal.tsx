@@ -161,13 +161,13 @@ export function AdvancedTouchCorrectionModal({
       <BottomSheet
         testID="advanced-touch-editor"
         onDismiss={handleClose}
-        sheetStyle={[styles.sheet, { backgroundColor: palette.modalBg }]}
+        sheetStyle={[styles.sheet, { backgroundColor: palette.background }]}
         overlayColor={palette.overlayDark88}>
         <View style={styles.content}>
           <View style={[styles.handle, { backgroundColor: palette.overlay20 }]} />
 
           <View style={styles.header}>
-            <ThemedText style={[styles.title, { color: palette.modalText }]}>Edit Touch</ThemedText>
+            <ThemedText style={[styles.title, { color: palette.text }]}>Edit Touch</ThemedText>
             <Pressable
               accessibilityRole="button"
               accessibilityLabel="Close touch editor"
@@ -177,7 +177,7 @@ export function AdvancedTouchCorrectionModal({
               <MaterialCommunityIcons
                 name="close"
                 size={scaleBySizeClass(22, sizeClass)}
-                color={palette.modalTextMuted}
+                color={palette.textMuted}
               />
             </Pressable>
           </View>
@@ -198,7 +198,7 @@ export function AdvancedTouchCorrectionModal({
             )}
 
             {isSegment && selectedTouch == null ? (
-              <ThemedText style={[styles.prompt, { color: palette.modalTextMuted }]}>
+              <ThemedText style={[styles.prompt, { color: palette.textMuted }]}>
                 Select the touch you want to correct.
               </ThemedText>
             ) : (
@@ -230,9 +230,7 @@ export function AdvancedTouchCorrectionModal({
                 { backgroundColor: 'transparent', borderColor: palette.overlay20 },
                 pressed && styles.pressed,
               ]}>
-              <ThemedText style={[styles.buttonText, { color: palette.modalText }]}>
-                Cancel
-              </ThemedText>
+              <ThemedText style={[styles.buttonText, { color: palette.text }]}>Cancel</ThemedText>
             </Pressable>
             <Pressable
               testID="advanced-touch-save"

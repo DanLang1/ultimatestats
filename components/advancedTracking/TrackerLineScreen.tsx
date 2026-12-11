@@ -15,9 +15,9 @@ import { Participant } from '@/lib/advancedTracking/types';
 import { checkLineRatio, formatRatio, GenderRatio } from '@/lib/genderRatioUtils';
 import { LinePreset, Player, PointLineRecord } from '@/lib/storage/types';
 import { hasItems } from '@/lib/utils';
-import { useLinePresetsStore } from '@/store/linePresetsStore';
-import { useSettingsStore } from '@/store/settingsStore';
-import { useTeamStore } from '@/store/teamStore';
+import { useTrackedLinePresetsStore } from '@/store/linePresetsStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
+import { useTrackedTeamStore } from '@/store/teamStore';
 import { Fonts } from '@/theme/theme';
 
 export interface RecentLine {
@@ -105,9 +105,9 @@ export const TrackerLineScreen = ({
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
 
-  const currentTeamId = useTeamStore((state) => state.currentTeamId);
-  const allPresets = useLinePresetsStore((s) => s.presets);
-  const linePlayerSortOrder = useSettingsStore((s) => s.linePlayerSortOrder);
+  const { currentTeamId } = useTrackedTeamStore();
+  const { presets: allPresets } = useTrackedLinePresetsStore();
+  const { linePlayerSortOrder } = useTrackedSettingsStore();
   const presets = allPresets.filter((p) => p.teamId === currentTeamId);
 
   const lockedParticipantIds = participantRestrictions?.lockedIds ?? EMPTY_PARTICIPANT_IDS;
@@ -333,13 +333,11 @@ export const TrackerLineScreen = ({
               <MaterialCommunityIcons
                 name="arrow-left"
                 size={scaleBySizeClass(22, sizeClass)}
-                color={palette.textInverse}
+                color={palette.text}
               />
             </Pressable>
           )}
-          <ThemedText
-            testID="line-select-title"
-            style={[styles.headerTitle, { color: palette.textInverse }]}>
+          <ThemedText testID="line-select-title" style={styles.headerTitle}>
             {headerTitle}
           </ThemedText>
           <ResponsiveHeaderActions
@@ -370,7 +368,7 @@ export const TrackerLineScreen = ({
                       styles.quickPresetBtn,
                       {
                         borderColor: isSelected ? palette.accent : palette.border,
-                        backgroundColor: isSelected ? palette.accentOverlay15 : 'transparent',
+                        backgroundColor: isSelected ? palette.accentTintStrong : 'transparent',
                       },
                       pressed && { opacity: 0.7 },
                     ]}>
@@ -378,7 +376,7 @@ export const TrackerLineScreen = ({
                       numberOfLines={1}
                       style={[
                         styles.quickPresetText,
-                        { color: isSelected ? palette.accent : palette.textInverse },
+                        { color: isSelected ? palette.accent : palette.text },
                       ]}>
                       {preset.name}
                     </ThemedText>
@@ -408,12 +406,7 @@ export const TrackerLineScreen = ({
               color={palette.textMuted}
             />
             {!hasQuickPresets && (
-              <ThemedText
-                style={[
-                  styles.linePickerText,
-                  styles.loadLineText,
-                  { color: palette.textInverse },
-                ]}>
+              <ThemedText style={[styles.linePickerText, styles.loadLineText]}>
                 {sourceLabel}
               </ThemedText>
             )}
@@ -448,7 +441,7 @@ export const TrackerLineScreen = ({
               style={[
                 styles.countText,
                 {
-                  color: selectionDifference > 0 ? palette.warning : palette.textInverse,
+                  color: selectionDifference > 0 ? palette.warning : palette.text,
                 },
               ]}>
               {selectedIds.length}/{lineSize}

@@ -83,7 +83,7 @@ export function ImportDoneContent({
         size={metrics.statusIconLarge}
         color={palette.success}
       />
-      <ThemedText style={[styles.title, { color: palette.modalText }]}>{message}</ThemedText>
+      <ThemedText style={[styles.title, { color: palette.text }]}>{message}</ThemedText>
       <Pressable style={[styles.button, { backgroundColor: palette.accent }]} onPress={onAction}>
         <ThemedText style={[styles.buttonText, { color: palette.textOnAccent }]}>
           {actionLabel}

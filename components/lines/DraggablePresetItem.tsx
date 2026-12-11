@@ -132,15 +132,11 @@ export function DraggablePresetItem({
           <MaterialCommunityIcons name="drag" size={dragIconSize} color={palette.textMuted} />
         </View>
       </GestureDetector>
-      <View style={[styles.orderBadge, { backgroundColor: palette.overlay12 }]}>
-        <ThemedText style={[styles.orderText, { color: palette.textInverse }]}>
-          {index + 1}
-        </ThemedText>
+      <View style={[styles.orderBadge, { backgroundColor: palette.overlay10 }]}>
+        <ThemedText style={styles.orderText}>{index + 1}</ThemedText>
       </View>
       <View style={styles.infoSection}>
-        <ThemedText style={[styles.presetName, { color: palette.textInverse }]}>
-          {preset.name}
-        </ThemedText>
+        <ThemedText style={styles.presetName}>{preset.name}</ThemedText>
         <ThemedText style={[styles.presetCount, { color: palette.textMuted }]}>
           {preset.playerIds.length} {pluralize(preset.playerIds.length, 'player', 'players')}
         </ThemedText>
@@ -170,7 +166,7 @@ export function DraggablePresetItem({
           testID={`line-preset-delete-${preset.name}`}
           style={({ pressed }) => [
             styles.actionBtn,
-            { backgroundColor: palette.dangerOverlay15 },
+            { backgroundColor: palette.dangerTintStrong },
             pressed && { opacity: 0.7 },
           ]}
           hitSlop={4}>

@@ -32,7 +32,7 @@ export function AlertModal({ visible, title, onClose, children }: AlertModalProp
         <View
           style={[
             styles.container,
-            { backgroundColor: palette.secondary, borderColor: palette.overlay20 },
+            { backgroundColor: palette.elevatedBg, borderColor: palette.overlay20 },
           ]}>
           <Pressable
             style={[styles.closeButton, { backgroundColor: palette.overlay10 }]}
@@ -48,7 +48,7 @@ export function AlertModal({ visible, title, onClose, children }: AlertModalProp
             />
           </Pressable>
 
-          <ThemedText style={[styles.title, { color: palette.textInverse }]}>{title}</ThemedText>
+          <ThemedText style={styles.title}>{title}</ThemedText>
 
           {children}
         </View>

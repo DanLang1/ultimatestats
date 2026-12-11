@@ -11,8 +11,8 @@ import { useGameTimer } from '@/hooks/basic/useGameTimer';
 import { getSizeClassValue, SizeClass, useLayout } from '@/hooks/useLayout';
 import { formatRatio, getExpectedRatio, getSequenceNumber } from '@/lib/genderRatioUtils';
 import { formatTimerSeconds } from '@/lib/utils';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 import { Fonts } from '@/theme/theme';
 
 interface SettingsBarProps {
@@ -25,9 +25,10 @@ export const SETTINGS_BAR_MIN_HEIGHT = { small: 50, medium: 58, large: 64 } as c
 
 export default function SettingsBar({ onUndo, isUndoDisabled = false }: SettingsBarProps) {
   const { timeLeft, isActive, toggleTimer } = useGameTimer();
-  const { isSoftCap, softCapPending, events, statTrackingEnabled, currentPoint } = useGameStore();
+  const { isSoftCap, softCapPending, events, statTrackingEnabled, currentPoint } =
+    useTrackedGameStore();
 
-  const { genderRatioEnabled, firstPointRatio } = useSettingsStore();
+  const { genderRatioEnabled, firstPointRatio } = useTrackedSettingsStore();
   const { palette } = useTheme();
   const { isLandscape, sizeClass } = useLayout();
   const styles = createStyles(isLandscape, sizeClass);
@@ -39,7 +40,7 @@ export default function SettingsBar({ onUndo, isUndoDisabled = false }: Settings
 
   // Match the floating action bar's glassmorphic background
   const barBg = palette.glassBg;
-  const barContentColor = palette.textInverse;
+  const barContentColor = palette.text;
 
   let capIcon: React.ReactNode;
   if (timeLeft === 0) {
@@ -135,10 +136,10 @@ export default function SettingsBar({ onUndo, isUndoDisabled = false }: Settings
         visible={showAbbaModal}
         title="Ratio Rule A (ABBA)"
         onClose={() => setShowAbbaModal(false)}>
-        <ThemedText style={[styles.abbaText, { color: palette.textInverse }]}>
+        <ThemedText style={styles.abbaText}>
           Gender ratio is tracked by the Ratio Rule A or ABBA method.
         </ThemedText>
-        <ThemedText style={[styles.abbaText, { color: palette.textInverse }]}>
+        <ThemedText style={styles.abbaText}>
           Prefix F or M indicate gender majority, the number indicates if it is the first or second
           point with this gender majority.
         </ThemedText>

@@ -39,7 +39,7 @@ export function NewGameSheet({
       onRequestClose={onClose}>
       <BottomSheet
         onDismiss={onClose}
-        sheetStyle={[styles.sheet, { backgroundColor: palette.primary }]}
+        sheetStyle={[styles.sheet, { backgroundColor: palette.background }]}
         minBottomPadding={12}>
         <View accessible={false} style={styles.content}>
           <View
@@ -51,9 +51,7 @@ export function NewGameSheet({
             accessible={false}
             style={[styles.header, { borderBottomColor: palette.overlay10 }]}>
             <View>
-              <ThemedText style={[styles.title, { color: palette.textInverse }]}>
-                New Game
-              </ThemedText>
+              <ThemedText style={styles.title}>New Game</ThemedText>
             </View>
             <Pressable onPress={onClose} hitSlop={12}>
               <MaterialCommunityIcons
@@ -69,8 +67,8 @@ export function NewGameSheet({
               style={[
                 styles.warning,
                 {
-                  backgroundColor: palette.dangerOverlay10,
-                  borderColor: palette.dangerOverlay15,
+                  backgroundColor: palette.dangerTint,
+                  borderColor: palette.dangerTintStrong,
                 },
               ]}>
               <MaterialCommunityIcons

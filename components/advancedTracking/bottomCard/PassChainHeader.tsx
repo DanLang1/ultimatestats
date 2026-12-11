@@ -26,7 +26,7 @@ export const PassChainHeader = ({ events }: PassChainHeaderProps) => {
           {lastTwo[0].name}
         </ThemedText>
         <ThemedText style={[styles.sep, { color: palette.textMuted }]}>→</ThemedText>
-        <ThemedText numberOfLines={1} style={[styles.bold, { color: palette.textInverse }]}>
+        <ThemedText numberOfLines={1} style={styles.bold}>
           {lastTwo[1].name}
         </ThemedText>
       </View>
@@ -35,7 +35,7 @@ export const PassChainHeader = ({ events }: PassChainHeaderProps) => {
 
   return (
     <View style={styles.row}>
-      <ThemedText numberOfLines={1} style={[styles.bold, { color: palette.textInverse }]}>
+      <ThemedText numberOfLines={1} style={styles.bold}>
         {lastTwo[0].name}
       </ThemedText>
       <ThemedText style={[styles.sep, { color: palette.textMuted }]}>·</ThemedText>

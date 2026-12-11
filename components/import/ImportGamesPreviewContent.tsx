@@ -50,17 +50,17 @@ export function ImportGamesPreviewContent({
         size={metrics.statusIconMedium}
         color={palette.accent}
       />
-      <ThemedText style={[styles.title, { color: palette.modalText }]}>
+      <ThemedText style={[styles.title, { color: palette.text }]}>
         Import {state.games.length} {isAdvanced ? 'advanced ' : ''}game
         {state.games.length !== 1 ? 's' : ''}?
       </ThemedText>
       {state.updateCount > 0 && newCount > 0 && (
-        <ThemedText style={[styles.subtitle, { color: palette.modalTextMuted }]}>
+        <ThemedText style={[styles.subtitle, { color: palette.textMuted }]}>
           {newCount} new · {state.updateCount} re-imported
         </ThemedText>
       )}
       {state.updateCount > 0 && newCount === 0 && (
-        <ThemedText style={[styles.subtitle, { color: palette.modalTextMuted }]}>
+        <ThemedText style={[styles.subtitle, { color: palette.textMuted }]}>
           {state.updateCount === 1 ? 'This game' : 'All games'} will be re-imported
         </ThemedText>
       )}
@@ -70,12 +70,12 @@ export function ImportGamesPreviewContent({
               <View key={game.id} style={[styles.gameRow, { backgroundColor: palette.overlay05 }]}>
                 <View style={styles.gameRowInfo}>
                   <ThemedText
-                    style={[styles.gameRowTeams, { color: palette.modalText }]}
+                    style={[styles.gameRowTeams, { color: palette.text }]}
                     numberOfLines={1}>
                     {resolveTeamName(game.team1.id, game.team1.name, savedTeams)} vs{' '}
                     {game.team2Name}
                   </ThemedText>
-                  <ThemedText style={[styles.previewMeta, { color: palette.modalTextMuted }]}>
+                  <ThemedText style={[styles.previewMeta, { color: palette.textMuted }]}>
                     {formatDate(getGameDisplayTimestamp(game))}
                   </ThemedText>
                 </View>
@@ -90,11 +90,11 @@ export function ImportGamesPreviewContent({
                   style={[styles.gameRow, { backgroundColor: palette.overlay05 }]}>
                   <View style={styles.gameRowInfo}>
                     <ThemedText
-                      style={[styles.gameRowTeams, { color: palette.modalText }]}
+                      style={[styles.gameRowTeams, { color: palette.text }]}
                       numberOfLines={1}>
                       {game.myTeamName} vs {game.opponentName}
                     </ThemedText>
-                    <ThemedText style={[styles.previewMeta, { color: palette.modalTextMuted }]}>
+                    <ThemedText style={[styles.previewMeta, { color: palette.textMuted }]}>
                       {formatDate(game.timestamp)}
                     </ThemedText>
                   </View>
@@ -107,7 +107,7 @@ export function ImportGamesPreviewContent({
         <Pressable
           style={[styles.button, { backgroundColor: palette.overlay10 }]}
           onPress={onDismiss}>
-          <ThemedText style={[styles.buttonText, { color: palette.modalText }]}>Cancel</ThemedText>
+          <ThemedText style={[styles.buttonText, { color: palette.text }]}>Cancel</ThemedText>
         </Pressable>
         <Pressable
           style={[styles.button, { backgroundColor: palette.accent }]}

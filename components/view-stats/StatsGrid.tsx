@@ -3,6 +3,7 @@ import { StyleSheet, View, type DimensionValue } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
+import { assertNever } from '@/lib/utils';
 import { Fonts } from '@/theme/theme';
 
 export interface StatItem {
@@ -37,8 +38,9 @@ function getCardPadding(variant: StatsGridVariant) {
     case 'summary':
       return { vertical: 10, horizontal: 4 };
     case 'card':
-    default:
       return { vertical: 12, horizontal: 8 };
+    default:
+      return assertNever(variant, 'Unsupported stats grid variant');
   }
 }
 
@@ -65,9 +67,7 @@ export default function StatsGrid({ stats, columns = 4, variant = 'card' }: Stat
                 },
                 { width },
               ]}>
-              <ThemedText style={[styles.value, { color: palette.textInverse }]}>
-                {stat.value}
-              </ThemedText>
+              <ThemedText style={styles.value}>{stat.value}</ThemedText>
               <ThemedText style={[styles.label, { color: palette.textMuted }]}>
                 {stat.label}
               </ThemedText>

@@ -57,7 +57,7 @@ export default function StatsContent({
   const styles = createStyles(isLandscape, sizeClass);
   // The summary card's own opaque fill; ensureContrast can't measure rgba overlays.
   const cardBg = palette.statsCardBg;
-  const t1TextColor = team1Color ? ensureContrast(team1Color, cardBg, 4.5) : palette.textInverse;
+  const t1TextColor = team1Color ? ensureContrast(team1Color, cardBg, 4.5) : palette.text;
   const t2TextColor = team2Color ? ensureContrast(team2Color, cardBg, 4.5) : palette.textMuted;
   const playerStats = computePlayerStats(events, 'team1', roster);
   const goalCount = events.filter((e) => e.type === 'goal' && e.team === 'team1').length;
@@ -69,7 +69,7 @@ export default function StatsContent({
       <View
         style={[
           styles.summaryBadge,
-          { backgroundColor: palette.indigoOverlay20, borderColor: palette.accent },
+          { backgroundColor: palette.badgeBg, borderColor: palette.accent },
         ]}>
         <ThemedText style={[styles.summaryBadgeText, { color: palette.accent }]}>
           {aggregateInfo.gameCount} Game{aggregateInfo.gameCount !== 1 ? 's' : ''} Combined
@@ -85,7 +85,7 @@ export default function StatsContent({
       <View
         style={[
           styles.summaryBadge,
-          { backgroundColor: palette.indigoOverlay20, borderColor: palette.accent },
+          { backgroundColor: palette.badgeBg, borderColor: palette.accent },
         ]}>
         <ThemedText style={[styles.summaryBadgeText, { color: palette.accent }]}>
           {goalCount} Point{goalCount !== 1 ? 's' : ''}
@@ -126,9 +126,7 @@ export default function StatsContent({
             <ThemedText style={[styles.aggregateLabel, { color: palette.textMuted }]}>
               TEAM
             </ThemedText>
-            <ThemedText
-              style={[styles.aggregateTeamName, { color: palette.textInverse }]}
-              numberOfLines={2}>
+            <ThemedText style={styles.aggregateTeamName} numberOfLines={2}>
               {team1Name}
             </ThemedText>
             {summaryBadge}
@@ -146,9 +144,7 @@ export default function StatsContent({
                   <ThemedText style={[styles.topPerformerRank, { color: palette.textMuted }]}>
                     {index + 1}.
                   </ThemedText>
-                  <ThemedText
-                    style={[styles.topPerformerName, { color: palette.textInverse }]}
-                    numberOfLines={1}>
+                  <ThemedText style={styles.topPerformerName} numberOfLines={1}>
                     {player.name}
                   </ThemedText>
                   <ThemedText style={[styles.topPerformerPlusMinus, { color: palette.success }]}>

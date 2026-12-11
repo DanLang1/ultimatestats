@@ -7,6 +7,7 @@ import { reportHydrationError } from '@/lib/sentry';
 import { GameKind, Tournament, TournamentGameLink } from '@/lib/storage/types';
 import { isTournamentCompatible } from '@/lib/tournamentRules';
 import { generateId } from '@/lib/utils';
+import { createTrackedStoreHook } from '@/store/createTrackedStoreHook';
 
 const TOURNAMENT_SCHEMA_VERSION = 1;
 const TOURNAMENT_LINK_SCHEMA_VERSION = 1;
@@ -224,3 +225,5 @@ export const useTournamentStore = create<TournamentState>()(
     ),
   ),
 );
+
+export const useTrackedTournamentStore = createTrackedStoreHook(useTournamentStore);

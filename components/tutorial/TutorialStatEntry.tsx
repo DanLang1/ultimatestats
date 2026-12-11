@@ -44,7 +44,7 @@ export default function TutorialStatEntry({
         style={[
           styles.sheet,
           {
-            backgroundColor: palette.modalBg,
+            backgroundColor: palette.background,
             shadowColor: palette.shadow,
             paddingBottom: Math.max(16, bottomInset),
             ...(isLandscape
@@ -56,7 +56,7 @@ export default function TutorialStatEntry({
           },
         ]}>
         <View style={styles.header}>
-          <ThemedText style={[styles.title, { color: palette.modalText }]}>{title}</ThemedText>
+          <ThemedText style={[styles.title, { color: palette.text }]}>{title}</ThemedText>
         </View>
 
         {step === 'assist' && goalScorerName && (

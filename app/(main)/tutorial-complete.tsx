@@ -33,16 +33,14 @@ export default function TutorialCompleteRoute() {
       <View style={styles.content}>
         <View style={styles.leftColumn}>
           <Animated.View entering={FadeInDown.delay(200).springify()} style={styles.heroSection}>
-            <View style={[styles.heroIconContainer, { backgroundColor: palette.accentOverlay15 }]}>
+            <View style={[styles.heroIconContainer, { backgroundColor: palette.accentTintStrong }]}>
               <MaterialCommunityIcons
                 name="check-circle-outline"
                 size={getSizeClassValue({ small: 52, medium: 60, large: 68 }, sizeClass)}
                 color={palette.accent}
               />
             </View>
-            <ThemedText style={[styles.title, { color: palette.textInverse }]}>
-              Basics Complete!
-            </ThemedText>
+            <ThemedText style={styles.title}>Basics Complete!</ThemedText>
           </Animated.View>
         </View>
 
@@ -69,9 +67,7 @@ export default function TutorialCompleteRoute() {
                     />
                   </View>
                   <View style={styles.optionText}>
-                    <ThemedText style={[styles.optionTitle, { color: palette.textInverse }]}>
-                      Return Home
-                    </ThemedText>
+                    <ThemedText style={styles.optionTitle}>Return Home</ThemedText>
                     <ThemedText style={[styles.optionDescription, { color: palette.textMuted }]}>
                       Head to the dashboard.
                     </ThemedText>

@@ -60,24 +60,18 @@ export function PresetPickerModal({
       onRequestClose={onClose}>
       <BottomSheet
         onDismiss={onClose}
-        sheetStyle={[styles.bottomSheet, { backgroundColor: palette.modalBg }]}
+        sheetStyle={[styles.bottomSheet, { backgroundColor: palette.background }]}
         minBottomPadding={16}>
         <View style={styles.sheetHandle}>
           <View style={[styles.handleBar, { backgroundColor: palette.overlay15 }]} />
         </View>
         <View style={styles.sheetHeader}>
-          <ThemedText style={[styles.sheetTitle, { color: palette.modalText }]}>
-            Load Line
-          </ThemedText>
+          <ThemedText style={[styles.sheetTitle, { color: palette.text }]}>Load Line</ThemedText>
           <Pressable
             onPress={onEditPresets}
             style={({ pressed }) => [styles.editPresetsHeaderBtn, pressed && { opacity: 0.7 }]}>
-            <MaterialCommunityIcons
-              name="pencil"
-              size={editIconSize}
-              color={palette.modalTextMuted}
-            />
-            <ThemedText style={[styles.editPresetsHeaderText, { color: palette.modalTextMuted }]}>
+            <MaterialCommunityIcons name="pencil" size={editIconSize} color={palette.textMuted} />
+            <ThemedText style={[styles.editPresetsHeaderText, { color: palette.textMuted }]}>
               Edit Presets
             </ThemedText>
           </Pressable>
@@ -88,7 +82,7 @@ export function PresetPickerModal({
           contentContainerStyle={styles.presetListContent}
           showsVerticalScrollIndicator={false}>
           {hasBothSections && (
-            <ThemedText style={[styles.sectionHeader, { color: palette.modalTextMuted }]}>
+            <ThemedText style={[styles.sectionHeader, { color: palette.textMuted }]}>
               Presets
             </ThemedText>
           )}
@@ -116,20 +110,19 @@ export function PresetPickerModal({
                         style={[
                           styles.presetListItemText,
                           {
-                            color:
-                              selectedPresetId === preset.id ? palette.accent : palette.modalText,
+                            color: selectedPresetId === preset.id ? palette.accent : palette.text,
                           },
                         ]}
                         numberOfLines={1}>
                         {preset.name}
                       </ThemedText>
-                      <ThemedText style={[styles.presetCount, { color: palette.modalTextMuted }]}>
+                      <ThemedText style={[styles.presetCount, { color: palette.textMuted }]}>
                         {preset.playerIds.length}{' '}
                         {pluralize(preset.playerIds.length, 'player', 'players')}
                       </ThemedText>
                     </View>
                     <ThemedText
-                      style={[styles.presetPlayerNames, { color: palette.modalTextMuted }]}
+                      style={[styles.presetPlayerNames, { color: palette.textMuted }]}
                       numberOfLines={2}>
                       {getFirstNames(preset.playerIds, roster)}
                     </ThemedText>
@@ -146,7 +139,7 @@ export function PresetPickerModal({
             </View>
           ) : (
             recentLines.length === 0 && (
-              <ThemedText style={[styles.emptyText, { color: palette.modalTextMuted }]}>
+              <ThemedText style={[styles.emptyText, { color: palette.textMuted }]}>
                 No presets yet. Tap Edit Presets to add some.
               </ThemedText>
             )
@@ -159,7 +152,7 @@ export function PresetPickerModal({
           {recentLines.length > 0 && (
             <>
               {hasBothSections && (
-                <ThemedText style={[styles.sectionHeader, { color: palette.modalTextMuted }]}>
+                <ThemedText style={[styles.sectionHeader, { color: palette.textMuted }]}>
                   Recent
                 </ThemedText>
               )}
@@ -182,17 +175,17 @@ export function PresetPickerModal({
                       <MaterialCommunityIcons
                         name="history"
                         size={scaleBySizeClass(14, sizeClass)}
-                        color={isSelected ? palette.accent : palette.modalTextMuted}
+                        color={isSelected ? palette.accent : palette.textMuted}
                       />
                       <ThemedText
                         style={[
                           styles.recentPointLabel,
-                          { color: isSelected ? palette.accent : palette.modalText },
+                          { color: isSelected ? palette.accent : palette.text },
                         ]}>
                         Pt {recent.pointNumber}
                       </ThemedText>
                       <ThemedText
-                        style={[styles.recentPlayerNames, { color: palette.modalTextMuted }]}
+                        style={[styles.recentPlayerNames, { color: palette.textMuted }]}
                         numberOfLines={1}>
                         {getFirstNames(recent.playerIds, roster)}
                       </ThemedText>

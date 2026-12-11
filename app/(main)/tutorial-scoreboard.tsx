@@ -12,6 +12,7 @@ import TutorialTooltip from '@/components/tutorial/TutorialTooltip';
 import useTutorialGameState from '@/components/tutorial/useTutorialGameState';
 import { getSizeClassValue, scaleBySizeClass, useLayout } from '@/hooks/useLayout';
 import { getContrastingTextColor } from '@/lib/colorUtils';
+import { assertNever } from '@/lib/utils';
 import { useTutorialStore } from '@/store/tutorialStore';
 import { TutorialColors } from '@/theme/theme';
 
@@ -89,7 +90,7 @@ export default function TutorialScoreboardRoute() {
       case 'center':
         return 'center';
       default:
-        return 'center';
+        return assertNever(step.tooltipTarget, 'Unsupported tooltip target');
     }
   };
 

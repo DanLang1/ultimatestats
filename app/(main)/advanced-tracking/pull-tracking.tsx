@@ -13,8 +13,8 @@ import { getOtherSideId, getReceivingSideForNextPoint } from '@/lib/advancedTrac
 import { PullResult } from '@/lib/advancedTracking/types';
 import { getExpectedRatio } from '@/lib/genderRatioUtils';
 import { resolvePendingNextPointLines } from '@/store/advancedTracking/pendingLineSelection';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 
 type Step =
   | { name: 'timing' }
@@ -28,8 +28,8 @@ export default function PullTrackingScreen() {
     isHalftimeBreakActive,
     pendingNextPointLineSelection,
     recordPull,
-  } = useAdvancedTrackingStore();
-  const { genderRatioEnabled, firstPointRatio } = useSettingsStore();
+  } = useTrackedAdvancedTrackingStore();
+  const { genderRatioEnabled, firstPointRatio } = useTrackedSettingsStore();
 
   const [step, setStep] = useState<Step>({ name: 'timing' });
 

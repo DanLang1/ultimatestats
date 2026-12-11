@@ -13,7 +13,7 @@ import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { MAX_TOURNAMENT_NAME_LENGTH } from '@/lib/constants';
 import { formatDateForDisplay, toISODate } from '@/lib/dateUtils';
 import { GameKind } from '@/lib/storage/types';
-import { useTournamentStore } from '@/store/tournamentStore';
+import { useTrackedTournamentStore } from '@/store/tournamentStore';
 import { Fonts } from '@/theme/theme';
 
 function getStartOfToday(): Date {
@@ -26,7 +26,7 @@ export default function CreateTournamentScreen() {
   const { palette, themeMode } = useTheme();
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
-  const { addTournament, addGamesToTournament, tournaments } = useTournamentStore();
+  const { addTournament, addGamesToTournament, tournaments } = useTrackedTournamentStore();
   // The tournament picker opens this screen with the games the new tournament should start with.
   const { gameKind, gameIds } = useLocalSearchParams<{
     gameKind: GameKind;
@@ -66,7 +66,7 @@ export default function CreateTournamentScreen() {
   };
 
   return (
-    <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <ScreenHeader
@@ -82,10 +82,7 @@ export default function CreateTournamentScreen() {
           <View style={styles.field}>
             <ThemedText style={[styles.label, { color: palette.textMuted }]}>NAME</ThemedText>
             <TextInput
-              style={[
-                styles.input,
-                { backgroundColor: palette.overlay05, color: palette.textInverse },
-              ]}
+              style={[styles.input, { backgroundColor: palette.overlay05, color: palette.text }]}
               placeholder="Tournament name"
               placeholderTextColor={palette.textMuted}
               value={name}
@@ -126,9 +123,7 @@ export default function CreateTournamentScreen() {
                   pressed && styles.dateCardPressed,
                 ]}
                 onPress={() => setAndroidPickerField('start')}>
-                <ThemedText style={[styles.dateValue, { color: palette.textInverse }]}>
-                  {formatDateForDisplay(startDate)}
-                </ThemedText>
+                <ThemedText style={styles.dateValue}>{formatDateForDisplay(startDate)}</ThemedText>
               </Pressable>
             )}
           </View>
@@ -160,9 +155,7 @@ export default function CreateTournamentScreen() {
                   pressed && styles.dateCardPressed,
                 ]}
                 onPress={() => setAndroidPickerField('end')}>
-                <ThemedText style={[styles.dateValue, { color: palette.textInverse }]}>
-                  {formatDateForDisplay(endDate)}
-                </ThemedText>
+                <ThemedText style={styles.dateValue}>{formatDateForDisplay(endDate)}</ThemedText>
               </Pressable>
             )}
           </View>

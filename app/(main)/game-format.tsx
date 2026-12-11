@@ -22,11 +22,11 @@ import {
   formatValue,
 } from '@/lib/gameFormatUtils';
 import type { GenderRatio } from '@/lib/genderRatioUtils';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useGameSessionStore } from '@/store/gameSessionStore';
-import { useNumberPickerStore } from '@/store/numberPickerStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedGameSessionStore } from '@/store/gameSessionStore';
+import { useTrackedNumberPickerStore } from '@/store/numberPickerStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 import { useCurrentTeam } from '@/store/teamStore';
 import { Fonts } from '@/theme/theme';
 
@@ -34,7 +34,7 @@ export default function GameFormatScreen() {
   const { palette } = useTheme();
   const { isLandscape, sizeClass } = useLayout();
   const styles = createStyles(isLandscape, sizeClass);
-  const activeGameType = useGameSessionStore((state) => state.activeGameType);
+  const { activeGameType } = useTrackedGameSessionStore();
 
   const currentTeam = useCurrentTeam();
   const {
@@ -55,9 +55,9 @@ export default function GameFormatScreen() {
     baseGameTo,
     events,
     setGameToInGame,
-  } = useGameStore();
-  const { currentGame: advancedGame } = useAdvancedTrackingStore();
-  const openPicker = useNumberPickerStore((state) => state.open);
+  } = useTrackedGameStore();
+  const { currentGame: advancedGame } = useTrackedAdvancedTrackingStore();
+  const { open: openPicker } = useTrackedNumberPickerStore();
   const {
     hardCapMins,
     softCapMins,
@@ -65,7 +65,7 @@ export default function GameFormatScreen() {
     genderRatioEnabled,
     firstPointRatio,
     lineCallingEnabled,
-  } = useSettingsStore();
+  } = useTrackedSettingsStore();
   if (activeGameType === null) {
     return <Redirect href="/dashboard" />;
   }
@@ -127,7 +127,7 @@ export default function GameFormatScreen() {
   const sections = createFormatSections(rows);
 
   return (
-    <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <ScreenHeader
         title="GAME FORMAT"
@@ -138,7 +138,7 @@ export default function GameFormatScreen() {
 
       <ScrollView contentContainerStyle={styles.scrollContent}>
         <View style={[styles.summaryHeader, { borderBottomColor: palette.overlay10 }]}>
-          <View style={[styles.summaryIcon, { backgroundColor: palette.accentOverlay10 }]}>
+          <View style={[styles.summaryIcon, { backgroundColor: palette.accentTint }]}>
             <MaterialCommunityIcons
               name={
                 activeGameType === 'advanced' ? 'clipboard-pulse-outline' : 'scoreboard-outline'
@@ -148,9 +148,7 @@ export default function GameFormatScreen() {
             />
           </View>
           <View style={styles.summaryCopy}>
-            <ThemedText style={[styles.summaryTitle, { color: palette.textInverse }]}>
-              {title}
-            </ThemedText>
+            <ThemedText style={styles.summaryTitle}>{title}</ThemedText>
             <ThemedText style={[styles.summarySubtitle, { color: palette.textMuted }]}>
               Active game setup
             </ThemedText>
@@ -184,11 +182,11 @@ export default function GameFormatScreen() {
                           borderBottomWidth: 1,
                         },
                         isEditable && {
-                          backgroundColor: palette.accentOverlay10,
-                          borderColor: palette.accentOverlay30,
+                          backgroundColor: palette.accentTint,
+                          borderColor: palette.accentTintBorder,
                           borderWidth: 1,
                         },
-                        isEditable && pressed && { backgroundColor: palette.accentOverlay15 },
+                        isEditable && pressed && { backgroundColor: palette.accentTintStrong },
                         row.disabled && styles.rowDisabled,
                       ]}>
                       <View style={styles.rowLabelGroup}>
@@ -205,7 +203,7 @@ export default function GameFormatScreen() {
                         <ThemedText
                           style={[
                             styles.rowValue,
-                            { color: isEditable ? palette.accent : palette.textInverse },
+                            { color: isEditable ? palette.accent : palette.text },
                           ]}>
                           {row.value}
                         </ThemedText>

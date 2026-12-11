@@ -89,19 +89,17 @@ export function SavedGamesSortSheet({
         onDismiss={onClose}
         testID="saved-games-sort-sheet"
         minBottomPadding={16}
-        sheetStyle={[styles.sheet, { backgroundColor: palette.modalBg }]}>
+        sheetStyle={[styles.sheet, { backgroundColor: palette.background }]}>
         <View style={styles.content}>
           <View style={styles.handleContainer}>
             <View style={[styles.handleBar, { backgroundColor: palette.overlay15 }]} />
           </View>
-          <ThemedText
-            accessibilityRole="header"
-            style={[styles.title, { color: palette.modalText }]}>
+          <ThemedText accessibilityRole="header" style={[styles.title, { color: palette.text }]}>
             Sort & filter
           </ThemedText>
         </View>
         <ScrollView style={styles.scroll} contentContainerStyle={styles.content} bounces={false}>
-          <ThemedText style={[styles.sectionLabel, { color: palette.modalTextMuted }]}>
+          <ThemedText style={[styles.sectionLabel, { color: palette.textMuted }]}>
             Sort by
           </ThemedText>
           {SORT_OPTION_LIST.map((option) => {
@@ -119,10 +117,7 @@ export function SavedGamesSortSheet({
                   pressed && { backgroundColor: palette.overlay08 },
                 ]}>
                 <ThemedText
-                  style={[
-                    styles.rowText,
-                    { color: isSelected ? palette.accent : palette.modalText },
-                  ]}>
+                  style={[styles.rowText, { color: isSelected ? palette.accent : palette.text }]}>
                   {option.label}
                 </ThemedText>
                 {isSelected && (
@@ -138,7 +133,7 @@ export function SavedGamesSortSheet({
           {tournamentOptions.length > 0 && (
             <>
               <ThemedText
-                style={[styles.sectionLabel, styles.sectionGap, { color: palette.modalTextMuted }]}>
+                style={[styles.sectionLabel, styles.sectionGap, { color: palette.textMuted }]}>
                 Tournament
               </ThemedText>
               {tournamentRows.map((option) => {
@@ -163,13 +158,13 @@ export function SavedGamesSortSheet({
                       style={[
                         styles.rowText,
                         styles.tournamentName,
-                        { color: isSelected ? palette.accent : palette.modalText },
+                        { color: isSelected ? palette.accent : palette.text },
                       ]}
                       numberOfLines={1}>
                       {option.name}
                     </ThemedText>
                     {option.gameCount != null && (
-                      <ThemedText style={[styles.countText, { color: palette.modalTextMuted }]}>
+                      <ThemedText style={[styles.countText, { color: palette.textMuted }]}>
                         {option.gameCount}
                       </ThemedText>
                     )}
@@ -188,7 +183,7 @@ export function SavedGamesSortSheet({
           {showsKindFilter && (
             <>
               <ThemedText
-                style={[styles.sectionLabel, styles.sectionGap, { color: palette.modalTextMuted }]}>
+                style={[styles.sectionLabel, styles.sectionGap, { color: palette.textMuted }]}>
                 Game type
               </ThemedText>
               {KIND_ROWS.map((option) => {
@@ -208,7 +203,7 @@ export function SavedGamesSortSheet({
                     <ThemedText
                       style={[
                         styles.rowText,
-                        { color: isSelected ? palette.accent : palette.modalText },
+                        { color: isSelected ? palette.accent : palette.text },
                       ]}>
                       {option.label}
                     </ThemedText>

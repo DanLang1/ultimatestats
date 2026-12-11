@@ -5,12 +5,12 @@ import {
   basicGameToListItem,
   GameListItem,
 } from '@/lib/gameListUtils';
-import { useTeamStore } from '@/store/teamStore';
+import { useTrackedTeamStore } from '@/store/teamStore';
 
 /** The newest saved game of either kind, or null before any game is saved. */
 export function useMostRecentSavedGame(): GameListItem | null {
   const savedGames = useSavedBasicGames();
-  const teams = useTeamStore((state) => state.teams);
+  const { teams } = useTrackedTeamStore();
   const { data: advancedSummaries } = useCompletedAdvancedGameSummaries();
 
   const games = [

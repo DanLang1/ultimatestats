@@ -28,9 +28,7 @@ export default function TutorialAdvancedCompleteInline({
         size={scaleBySizeClass(56, sizeClass)}
         color={palette.success}
       />
-      <ThemedText style={[styles.title, { color: palette.textInverse }]}>
-        Advanced Tutorial Complete
-      </ThemedText>
+      <ThemedText style={styles.title}>Advanced Tutorial Complete</ThemedText>
       <ThemedText style={[styles.body, { color: palette.textMuted }]}>{body}</ThemedText>
       <Pressable
         onPress={onFinish}

@@ -6,7 +6,10 @@ import {
   type AdvancedGameSummary,
 } from '@/lib/advancedTracking/summary';
 import type { AdvancedTrackedGame } from '@/lib/advancedTracking/types';
-import { useSavedAdvancedGamesStore } from '@/store/advancedTracking/savedGamesStore';
+import {
+  useSavedAdvancedGamesStore,
+  useTrackedSavedAdvancedGamesStore,
+} from '@/store/advancedTracking/savedGamesStore';
 
 type AdvancedGameResult<T> = {
   data: T;
@@ -43,7 +46,7 @@ export function useAdvancedGame(
   }
 
   const game = useSavedAdvancedGamesStore((state) => state.gamesById[gameId]);
-  const loadGame = useSavedAdvancedGamesStore((state) => state.loadGame);
+  const { loadGame } = useTrackedSavedAdvancedGamesStore();
 
   const query = useQuery({
     queryKey: advancedGameQueryKeys.game(gameId),
@@ -61,9 +64,7 @@ export function useAdvancedGame(
 }
 
 export function useAdvancedGameSummaries(): AdvancedGameResult<AdvancedGameSummary[]> {
-  const summaries = useSavedAdvancedGamesStore((state) => state.summaries);
-  const summariesLoaded = useSavedAdvancedGamesStore((state) => state.summariesLoaded);
-  const loadSummaries = useSavedAdvancedGamesStore((state) => state.loadSummaries);
+  const { summaries, summariesLoaded, loadSummaries } = useTrackedSavedAdvancedGamesStore();
 
   const query = useQuery({
     queryKey: advancedGameQueryKeys.summaries,
@@ -98,7 +99,7 @@ export function useAdvancedGames(gameIds: string[]): AdvancedGameResult<Advanced
         .filter((game): game is AdvancedTrackedGame => game != null),
     ),
   );
-  const loadGames = useSavedAdvancedGamesStore((state) => state.loadGames);
+  const { loadGames } = useTrackedSavedAdvancedGamesStore();
   const hasMissingGames = games.length !== sortedGameIds.length;
 
   const query = useQuery({

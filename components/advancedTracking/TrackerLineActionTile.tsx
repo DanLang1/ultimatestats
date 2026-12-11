@@ -48,7 +48,7 @@ export function TrackerLineActionTile({ chipWidth, onPress }: TrackerLineActionT
           {
             width: iconWrapSize,
             height: iconWrapSize,
-            backgroundColor: palette.accentOverlay10,
+            backgroundColor: palette.accentTint,
           },
         ]}>
         <MaterialCommunityIcons
@@ -61,7 +61,6 @@ export function TrackerLineActionTile({ chipWidth, onPress }: TrackerLineActionT
         style={[
           styles.label,
           {
-            color: palette.textInverse,
             fontSize: scaleBySizeClass(14 * contentGrowth, sizeClass),
           },
         ]}

@@ -10,7 +10,7 @@ import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { reportError } from '@/lib/sentry';
 import { Player, PointLineRecord } from '@/lib/storage/types';
 import { pluralize } from '@/lib/utils';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 import { Fonts } from '@/theme/theme';
 
 interface EditPointLineSheetProps {
@@ -41,7 +41,7 @@ export default function EditPointLineSheet({
   const { palette } = useTheme();
   const { isLandscape, sizeClass } = useLayout();
   const styles = createStyles(isLandscape, sizeClass);
-  const linePlayerSortOrder = useSettingsStore((state) => state.linePlayerSortOrder);
+  const { linePlayerSortOrder } = useTrackedSettingsStore();
   const [selectedIds, setSelectedIds] = useState(initialLine);
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState(false);
@@ -84,13 +84,13 @@ export default function EditPointLineSheet({
     <BottomSheet
       onDismiss={onDismiss}
       testID="edit-point-line-modal"
-      sheetStyle={[styles.sheet, { backgroundColor: palette.modalBg }]}>
+      sheetStyle={[styles.sheet, { backgroundColor: palette.background }]}>
       <View style={[styles.header, { borderBottomColor: palette.overlay15 }]}>
         <View style={styles.headerCopy}>
-          <ThemedText style={[styles.headerTitle, { color: palette.modalText }]}>
+          <ThemedText style={[styles.headerTitle, { color: palette.text }]}>
             Edit Point {pointNumber} Line
           </ThemedText>
-          <ThemedText style={[styles.headerSubtitle, { color: palette.modalTextMuted }]}>
+          <ThemedText style={[styles.headerSubtitle, { color: palette.textMuted }]}>
             Select exactly {requiredPlayerCount}{' '}
             {pluralize(requiredPlayerCount, 'player', 'players')}
           </ThemedText>
@@ -104,14 +104,14 @@ export default function EditPointLineSheet({
           <MaterialCommunityIcons
             name="close"
             size={scaleBySizeClass(24, sizeClass)}
-            color={palette.modalTextMuted}
+            color={palette.textMuted}
           />
         </Pressable>
       </View>
 
       <View style={styles.content}>
         <View style={styles.selectionHeader}>
-          <ThemedText style={[styles.sectionLabel, { color: palette.modalTextMuted }]}>
+          <ThemedText style={[styles.sectionLabel, { color: palette.textMuted }]}>
             PLAYERS ON FIELD
           </ThemedText>
           <View
@@ -120,8 +120,8 @@ export default function EditPointLineSheet({
               {
                 backgroundColor:
                   selectedIds.length === requiredPlayerCount
-                    ? palette.successOverlay15
-                    : palette.warningOverlay15,
+                    ? palette.successTintStrong
+                    : palette.warningTintStrong,
               },
             ]}>
             <ThemedText
@@ -142,7 +142,7 @@ export default function EditPointLineSheet({
             style={[
               styles.warning,
               {
-                backgroundColor: palette.warningOverlay10,
+                backgroundColor: palette.warningTint,
                 borderColor: palette.warning,
               },
             ]}>
@@ -151,7 +151,7 @@ export default function EditPointLineSheet({
               size={scaleBySizeClass(18, sizeClass)}
               color={palette.warning}
             />
-            <ThemedText style={[styles.warningText, { color: palette.modalText }]}>
+            <ThemedText style={[styles.warningText, { color: palette.text }]}>
               Saving replaces this point&apos;s substitution history with one corrected line.
             </ThemedText>
           </View>
@@ -183,7 +183,7 @@ export default function EditPointLineSheet({
               { borderColor: palette.border },
               pressed && styles.pressed,
             ]}>
-            <ThemedText style={[styles.secondaryButtonText, { color: palette.modalTextMuted }]}>
+            <ThemedText style={[styles.secondaryButtonText, { color: palette.textMuted }]}>
               Cancel
             </ThemedText>
           </Pressable>

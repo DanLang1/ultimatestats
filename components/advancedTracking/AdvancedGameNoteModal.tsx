@@ -68,19 +68,17 @@ export function AdvancedGameNoteModal({
         <BottomSheet
           testID={`${testIDPrefix}-editor`}
           onDismiss={handleClose}
-          sheetStyle={[styles.sheet, { backgroundColor: palette.primary }]}
+          sheetStyle={[styles.sheet, { backgroundColor: palette.background }]}
           overlayColor={palette.overlayDark88}>
           <View style={styles.content}>
             <View style={[styles.handle, { backgroundColor: palette.overlay20 }]} />
 
             <View style={styles.header}>
               <View style={styles.headerText}>
-                <ThemedText style={[styles.title, { color: palette.textInverse }]}>
-                  {title}
-                </ThemedText>
+                <ThemedText style={styles.title}>{title}</ThemedText>
                 {context != null && (
                   <ThemedText
-                    style={[styles.context, { color: palette.textSecondary }]}
+                    style={[styles.context, { color: palette.textMuted }]}
                     numberOfLines={2}>
                     {context}
                   </ThemedText>
@@ -109,7 +107,7 @@ export function AdvancedGameNoteModal({
               style={[
                 styles.input,
                 {
-                  color: palette.textInverse,
+                  color: palette.text,
                   backgroundColor: palette.overlay05,
                   borderColor: palette.overlay20,
                 },
@@ -150,9 +148,7 @@ export function AdvancedGameNoteModal({
                   { backgroundColor: palette.overlay10, borderColor: palette.overlay20 },
                   pressed && styles.buttonPressed,
                 ]}>
-                <ThemedText style={[styles.buttonText, { color: palette.textInverse }]}>
-                  Cancel
-                </ThemedText>
+                <ThemedText style={styles.buttonText}>Cancel</ThemedText>
               </Pressable>
               <Pressable
                 testID={`${testIDPrefix}-save`}

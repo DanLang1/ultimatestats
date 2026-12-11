@@ -38,7 +38,7 @@ export function BasicEntryOverlay({ children, onDismiss, testID }: BasicEntryOve
           overlayColor={palette.overlayDark40}
           sheetStyle={[
             styles.sheet,
-            { backgroundColor: palette.modalBg, shadowColor: palette.shadow },
+            { backgroundColor: palette.background, shadowColor: palette.shadow },
           ]}
           minBottomPadding={10}>
           {children}

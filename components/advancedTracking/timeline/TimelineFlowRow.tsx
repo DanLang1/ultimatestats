@@ -100,14 +100,13 @@ function renderRowContent(item: FlowItem, context: TimelineFlowRenderContext): R
     onEditTouch,
     editableTurnoverActionIds,
     onEditTurnover,
-    palette,
     styles,
   } = context;
 
   if (item.type === 'header') {
     return (
       <View style={styles.possessionHeader}>
-        <ThemedText style={[styles.possessionSide, { color: palette.textInverse }]}>
+        <ThemedText style={styles.possessionSide}>
           {sideLabels[item.sideId] ?? item.sideId}
         </ThemedText>
         <PossessionResultBadge possession={item.possession} />

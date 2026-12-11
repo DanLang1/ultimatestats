@@ -114,9 +114,7 @@ export default function AdvancedStatsContent({
                   <ThemedText style={[styles.topPerformerRank, { color: palette.textMuted }]}>
                     {index + 1}.
                   </ThemedText>
-                  <ThemedText
-                    style={[styles.topPerformerName, { color: palette.textInverse }]}
-                    numberOfLines={1}>
+                  <ThemedText style={styles.topPerformerName} numberOfLines={1}>
                     {participantNames.get(p.participantId) ?? p.participantId}
                   </ThemedText>
                   <ThemedText style={[styles.topPerformerPlusMinus, { color: palette.success }]}>

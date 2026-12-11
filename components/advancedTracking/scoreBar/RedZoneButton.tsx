@@ -27,7 +27,7 @@ export function RedZoneButton({ activeSideName, selected, onPress }: RedZoneButt
       style={({ pressed }) => [
         styles.button,
         {
-          backgroundColor: selected ? palette.dangerOverlay15 : 'transparent',
+          backgroundColor: selected ? palette.dangerTintStrong : 'transparent',
           borderColor: selected ? palette.danger : palette.overlay10,
         },
         pressed && styles.pressed,

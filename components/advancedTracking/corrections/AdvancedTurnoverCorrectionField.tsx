@@ -49,17 +49,17 @@ export function AdvancedTurnoverCorrectionField({
           disabled && styles.disabled,
           pressed && styles.pressed,
         ]}>
-        <ThemedText style={[styles.label, { color: palette.modalTextMuted }]}>{label}</ThemedText>
+        <ThemedText style={[styles.label, { color: palette.textMuted }]}>{label}</ThemedText>
         <ThemedText
           numberOfLines={1}
-          style={[styles.value, { color: disabled ? palette.modalTextMuted : palette.modalText }]}>
+          style={[styles.value, { color: disabled ? palette.textMuted : palette.text }]}>
           {value}
         </ThemedText>
         {!disabled && (
           <MaterialCommunityIcons
             name={expanded ? 'chevron-up' : 'chevron-down'}
             size={scaleBySizeClass(20, sizeClass)}
-            color={expanded ? palette.accent : palette.modalTextMuted}
+            color={expanded ? palette.accent : palette.textMuted}
           />
         )}
       </Pressable>

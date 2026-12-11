@@ -185,9 +185,7 @@ export default function AdvancedPlayerStatsView({
                 size={scaleBySizeClass(16, sizeClass)}
                 color={palette.textMuted}
               />
-              <ThemedText style={[styles.gameContextText, { color: palette.textInverse }]}>
-                {selectedImpactSection.label}
-              </ThemedText>
+              <ThemedText style={styles.gameContextText}>{selectedImpactSection.label}</ThemedText>
               {hasMultipleImpactSections && (
                 <MaterialCommunityIcons
                   name="chevron-down"
@@ -215,7 +213,7 @@ export default function AdvancedPlayerStatsView({
 
   if (isLoading || !analyticsGame || !participantId || !stats || !participantName) {
     return (
-      <View style={[styles.container, { backgroundColor: palette.primary }]}>
+      <View style={[styles.container, { backgroundColor: palette.background }]}>
         <Stack.Screen options={{ headerShown: false }} />
         <ScreenHeader
           title="PLAYER STATS"
@@ -253,7 +251,7 @@ export default function AdvancedPlayerStatsView({
   return (
     <View
       testID="advanced-player-stats-screen"
-      style={[styles.container, { backgroundColor: palette.primary }]}>
+      style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <ScreenHeader
         title="PLAYER STATS"

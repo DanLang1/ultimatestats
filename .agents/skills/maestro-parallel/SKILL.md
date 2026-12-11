@@ -55,6 +55,7 @@ Maestro 2.5.1 rows used `--shard-split`; maestro-runner 1.1.28 rows used `--para
 | 2026-10-31 | maestro-runner | 2      | 73    | 11m09s    | 3.0x    | 2      |
 | 2026-10-31 | maestro-runner | 2      | 73    | 11m07s    | 3.0x    | 0      |
 | 2026-11-28 | maestro-runner | 2      | 75    | 11m32s    | 2.9x    | 2      |
+| 2026-12-10 | maestro-runner | 1      | 75    | 22m00s    | 1.5x    | 0      |
 
 With Maestro, each added shard returns less: 2 shards run at about 80% per-device efficiency, 3 at
 about 65%, and flakes grow with load. maestro-runner's shared queue keeps 3 simulators at about 87%

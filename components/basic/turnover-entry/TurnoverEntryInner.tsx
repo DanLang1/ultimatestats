@@ -9,6 +9,7 @@ import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { TurnoverType } from '@/lib/basic/types';
 import { getActiveRoster, getPlayerName, UNKNOWN_PLAYER_ID } from '@/lib/playerUtils';
 import { Player } from '@/lib/storage/types';
+import { assertNever } from '@/lib/utils';
 import { Fonts } from '@/theme/theme';
 
 import { StatEntryRoster } from '../stat-entry/StatEntryRoster';
@@ -46,7 +47,7 @@ export function TurnoverEntryInner({
   const [newPlayerName, setNewPlayerName] = useState('');
   // For 50/50: track first selected player ID (thrower)
   const [fiftyFiftyFirstPlayerId, setFiftyFiftyFirstPlayerId] = useState<string | null>(null);
-  const { palette, themeMode } = useTheme();
+  const { palette } = useTheme();
   const { isLandscape, sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
   const compactRosterMaxHeight = isLandscape ? 220 : 400;
@@ -58,8 +59,6 @@ export function TurnoverEntryInner({
   const fiftyFiftyFirstPlayerName = getPlayerName(roster, fiftyFiftyFirstPlayerId);
 
   // Skip button colors - darker in light mode for visibility
-  const skipButtonBorder = themeMode === 'light' ? palette.textMuted : palette.overlay20;
-  const skipButtonText = themeMode === 'light' ? palette.modalText : palette.textSecondary;
 
   const handleTypeSelect = (type: TurnoverType) => {
     if (type === 'block' && isMyTeamTurnover) {
@@ -144,8 +143,10 @@ export function TurnoverEntryInner({
         return 'Who dropped it?';
       case 'fiftyfifty':
         return fiftyFiftyFirstPlayerId ? 'Who dropped it?' : 'Who threw it?';
-      default:
+      case null:
         return 'What happened?';
+      default:
+        return assertNever(selectedType, 'Unsupported turnover type');
     }
   };
 
@@ -153,11 +154,11 @@ export function TurnoverEntryInner({
 
   const renderHeader = () => (
     <View style={styles.header}>
-      <ThemedText style={[styles.teamName, { color: palette.modalText }]}>{teamName}</ThemedText>
+      <ThemedText style={[styles.teamName, { color: palette.text }]}>{teamName}</ThemedText>
       <Animated.Text
         key={step}
         entering={FadeIn.duration(300)}
-        style={[styles.stepLabel, { color: palette.modalText }]}>
+        style={[styles.stepLabel, { color: palette.text }]}>
         {getStepQuestion()}
       </Animated.Text>
 
@@ -166,7 +167,7 @@ export function TurnoverEntryInner({
           entering={FadeIn}
           style={[
             styles.badge,
-            { backgroundColor: palette.dangerOverlay15, borderColor: palette.danger },
+            { backgroundColor: palette.dangerTintStrong, borderColor: palette.danger },
           ]}>
           <ThemedText style={[styles.badgeLabel, { color: palette.danger }]}>EVENT</ThemedText>
           <ThemedText style={[styles.badgeValue, { color: palette.danger }]}>
@@ -178,10 +179,7 @@ export function TurnoverEntryInner({
       {isFiftyFiftyMode && fiftyFiftyFirstPlayerName && (
         <Animated.View
           entering={FadeIn}
-          style={[
-            styles.badge,
-            { backgroundColor: palette.indigoOverlay20, borderColor: palette.accent },
-          ]}>
+          style={[styles.badge, { backgroundColor: palette.badgeBg, borderColor: palette.accent }]}>
           <ThemedText style={[styles.badgeLabel, { color: palette.accent }]}>THROWER</ThemedText>
           <ThemedText style={[styles.badgeValue, { color: palette.accent }]}>
             {fiftyFiftyFirstPlayerName}
@@ -196,10 +194,10 @@ export function TurnoverEntryInner({
       <Pressable
         style={[
           styles.typeButton,
-          { borderColor: palette.danger, backgroundColor: palette.dangerOverlay15 },
+          { borderColor: palette.danger, backgroundColor: palette.dangerTintStrong },
         ]}
         onPress={() => handleTypeSelect('block')}>
-        <ThemedText style={[styles.typeButtonText, { color: palette.modalText }]}>
+        <ThemedText style={[styles.typeButtonText, { color: palette.text }]}>
           {getTypeLabel('block')}
         </ThemedText>
       </Pressable>
@@ -208,30 +206,30 @@ export function TurnoverEntryInner({
           <Pressable
             style={[
               styles.typeButton,
-              { borderColor: palette.danger, backgroundColor: palette.dangerOverlay15 },
+              { borderColor: palette.danger, backgroundColor: palette.dangerTintStrong },
             ]}
             onPress={() => handleTypeSelect('throwaway')}>
-            <ThemedText style={[styles.typeButtonText, { color: palette.modalText }]}>
+            <ThemedText style={[styles.typeButtonText, { color: palette.text }]}>
               {getTypeLabel('throwaway')}
             </ThemedText>
           </Pressable>
           <Pressable
             style={[
               styles.typeButton,
-              { borderColor: palette.danger, backgroundColor: palette.dangerOverlay15 },
+              { borderColor: palette.danger, backgroundColor: palette.dangerTintStrong },
             ]}
             onPress={() => handleTypeSelect('drop')}>
-            <ThemedText style={[styles.typeButtonText, { color: palette.modalText }]}>
+            <ThemedText style={[styles.typeButtonText, { color: palette.text }]}>
               {getTypeLabel('drop')}
             </ThemedText>
           </Pressable>
           <Pressable
             style={[
               styles.typeButton,
-              { borderColor: palette.danger, backgroundColor: palette.dangerOverlay15 },
+              { borderColor: palette.danger, backgroundColor: palette.dangerTintStrong },
             ]}
             onPress={() => handleTypeSelect('fiftyfifty')}>
-            <ThemedText style={[styles.typeButtonText, { color: palette.modalText }]}>
+            <ThemedText style={[styles.typeButtonText, { color: palette.text }]}>
               {getTypeLabel('fiftyfifty')}
             </ThemedText>
           </Pressable>
@@ -246,13 +244,15 @@ export function TurnoverEntryInner({
         style={[
           styles.skipButton,
           {
-            backgroundColor: palette.cardBgAlt,
+            backgroundColor: palette.outlineButtonBg,
             borderWidth: 1,
-            borderColor: skipButtonBorder,
+            borderColor: palette.outlineButtonBorder,
           },
         ]}
         onPress={onCancel}>
-        <ThemedText style={[styles.skipText, { color: skipButtonText }]}>Cancel</ThemedText>
+        <ThemedText style={[styles.skipText, { color: palette.outlineButtonText }]}>
+          Cancel
+        </ThemedText>
       </Pressable>
 
       {step === 'player' && (
@@ -260,7 +260,7 @@ export function TurnoverEntryInner({
           style={[
             styles.skipButton,
             {
-              backgroundColor: palette.cardBgAlt,
+              backgroundColor: palette.outlineButtonBg,
               borderWidth: 1,
               borderColor: palette.overlay20,
             },

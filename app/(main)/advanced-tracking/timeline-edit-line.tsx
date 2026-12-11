@@ -13,8 +13,8 @@ import {
 } from '@/lib/advancedTracking/advancedPointLineCorrectionUtils';
 import { supportsTimelineLineCorrection } from '@/lib/advancedTracking/trackingModeUtils';
 import { ADVANCED_TIMELINE_PATHNAME, isStatsRouteScope } from '@/lib/statsRouteScope';
-import { useSavedAdvancedGamesStore } from '@/store/advancedTracking/savedGamesStore';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedSavedAdvancedGamesStore } from '@/store/advancedTracking/savedGamesStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
 import { Fonts } from '@/theme/theme';
 
 export default function TimelineEditLineScreen() {
@@ -27,14 +27,10 @@ export default function TimelineEditLineScreen() {
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
   const { data: savedGame, isLoading } = useAdvancedGame(gameId);
-  const currentGameId = useAdvancedTrackingStore((state) => state.currentGameId);
-  const currentGame = useAdvancedTrackingStore((state) => state.currentGame);
-  const correctCurrentGamePointActiveLines = useAdvancedTrackingStore(
-    (state) => state.correctCurrentGamePointActiveLines,
-  );
-  const correctSavedPointActiveLines = useSavedAdvancedGamesStore(
-    (state) => state.correctPointActiveLines,
-  );
+  const { currentGameId, currentGame, correctCurrentGamePointActiveLines } =
+    useTrackedAdvancedTrackingStore();
+  const { correctPointActiveLines: correctSavedPointActiveLines } =
+    useTrackedSavedAdvancedGamesStore();
 
   if (gameId == null || pointId == null || !isStatsRouteScope(routeScope)) {
     return <Redirect href="/dashboard" />;
@@ -45,7 +41,7 @@ export default function TimelineEditLineScreen() {
 
   if ((!isCurrentGame && isLoading) || game == null) {
     return (
-      <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+      <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
         <Stack.Screen options={{ headerShown: false }} />
         <View style={styles.centeredState}>
           <ActivityIndicator color={palette.accent} size="large" />

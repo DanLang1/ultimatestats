@@ -26,7 +26,7 @@ import {
 import { getPlayerName } from '@/lib/playerUtils';
 import { getGameDisplayTimestamp } from '@/lib/savedGameUtils';
 import { hasItems, pluralize } from '@/lib/utils';
-import { usePlayerStatsStore } from '@/store/playerStatsStore';
+import { useTrackedPlayerStatsStore } from '@/store/playerStatsStore';
 import { Fonts } from '@/theme/theme';
 
 export default function PlayerStatsScreen() {
@@ -41,7 +41,7 @@ export default function PlayerStatsScreen() {
     startingPossession,
     gameTo,
     autoHalftimeEnabled,
-  } = usePlayerStatsStore();
+  } = useTrackedPlayerStatsStore();
   const { palette } = useTheme();
   const { sizeClass } = useLayout();
   const styles = createStyles();
@@ -112,7 +112,7 @@ export default function PlayerStatsScreen() {
       <View
         style={[
           styles.container,
-          { backgroundColor: palette.primary, justifyContent: 'center', alignItems: 'center' },
+          { backgroundColor: palette.background, justifyContent: 'center', alignItems: 'center' },
         ]}>
         <ThemedText style={{ color: palette.textMuted }}>No player data found.</ThemedText>
         <Pressable onPress={() => router.back()} style={{ marginTop: 20, padding: 10 }}>
@@ -123,7 +123,7 @@ export default function PlayerStatsScreen() {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: palette.primary }]}>
+    <View style={[styles.container, { backgroundColor: palette.background }]}>
       <ScreenHeader
         title="PLAYER STATS"
         onBack={handleDismiss}
@@ -236,7 +236,6 @@ export default function PlayerStatsScreen() {
                         />
                         <ThemedText
                           style={{
-                            color: palette.textInverse,
                             fontFamily: Fonts.semiBold,
                             fontSize: scaleBySizeClass(14, sizeClass),
                           }}>
@@ -267,7 +266,6 @@ export default function PlayerStatsScreen() {
                         />
                         <ThemedText
                           style={{
-                            color: palette.textInverse,
                             fontFamily: Fonts.semiBold,
                             fontSize: scaleBySizeClass(14, sizeClass),
                           }}>

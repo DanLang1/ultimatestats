@@ -153,12 +153,10 @@ function createStyles(palette: Palette, sizeClass: SizeClass) {
     title: {
       fontFamily: Fonts.bold,
       fontSize: scaleBySizeClass(18, sizeClass),
-      color: palette.textInverse,
     },
     flipValue: {
       fontFamily: Fonts.bold,
       fontSize: scaleBySizeClass(28, sizeClass),
-      color: palette.textInverse,
       fontVariant: ['tabular-nums'],
     },
     detail: { fontSize: scaleBySizeClass(13, sizeClass), color: palette.textMuted },
@@ -190,12 +188,10 @@ function createStyles(palette: Palette, sizeClass: SizeClass) {
     choiceTitle: {
       fontFamily: Fonts.semiBold,
       fontSize: scaleBySizeClass(14, sizeClass),
-      color: palette.textInverse,
     },
     choiceRate: {
       fontFamily: Fonts.semiBold,
       fontSize: scaleBySizeClass(14, sizeClass),
-      color: palette.textInverse,
     },
     startingResults: {
       marginTop: 16,

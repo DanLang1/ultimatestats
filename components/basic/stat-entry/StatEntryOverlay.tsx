@@ -1,8 +1,8 @@
 import { BasicEntryOverlay } from '@/components/basic/BasicEntryOverlay';
 import { hasItems } from '@/lib/utils';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useSettingsStore } from '@/store/settingsStore';
-import { useCurrentTeam, useTeamStore } from '@/store/teamStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
+import { useCurrentTeam, useTrackedTeamStore } from '@/store/teamStore';
 
 import { StatEntryInner } from './StatEntryInner';
 
@@ -13,10 +13,10 @@ interface StatEntryOverlayProps {
 
 export function StatEntryOverlay({ onGoalRecorded }: StatEntryOverlayProps) {
   const currentTeam = useCurrentTeam();
-  const addPlayer = useTeamStore((state) => state.addPlayer);
+  const { addPlayer } = useTrackedTeamStore();
   const { pendingStatEntry, team2Name, addGoalEvent, cancelPendingGoal, currentLine } =
-    useGameStore();
-  const { lineCallingEnabled, statEntryOrder } = useSettingsStore();
+    useTrackedGameStore();
+  const { lineCallingEnabled, statEntryOrder } = useTrackedSettingsStore();
 
   if (!pendingStatEntry) {
     return null;

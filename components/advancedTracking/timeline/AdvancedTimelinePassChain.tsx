@@ -47,13 +47,11 @@ export default function AdvancedTimelinePassChain({
         pressed && { backgroundColor: palette.overlay05 },
       ]}>
       <View style={styles.chainBody}>
-        <ThemedText
-          style={[styles.chainText, { color: palette.textInverse }]}
-          numberOfLines={isTextExpanded ? undefined : 2}>
+        <ThemedText style={styles.chainText} numberOfLines={isTextExpanded ? undefined : 2}>
           {fullText}
         </ThemedText>
         <View style={styles.metaRow}>
-          <View style={[styles.badge, { backgroundColor: palette.accentOverlay15 }]}>
+          <View style={[styles.badge, { backgroundColor: palette.accentTintStrong }]}>
             <ThemedText style={[styles.badgeText, { color: palette.accent }]}>
               {actions.length} pass{actions.length !== 1 ? 'es' : ''}
             </ThemedText>

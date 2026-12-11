@@ -26,10 +26,10 @@ import {
 import { getContrastingTextColor } from '@/lib/colorUtils';
 import { MAX_TEAM_NAME_LENGTH } from '@/lib/constants';
 import { formatRatioFull } from '@/lib/genderRatioUtils';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
-import { useNumberPickerStore } from '@/store/numberPickerStore';
-import { useSettingsStore } from '@/store/settingsStore';
-import { useCurrentTeam, useTeamStore } from '@/store/teamStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedNumberPickerStore } from '@/store/numberPickerStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
+import { useCurrentTeam, useTrackedTeamStore } from '@/store/teamStore';
 import { Fonts } from '@/theme/theme';
 
 export const FOCUS_SIDE_ID = 'focus-side';
@@ -50,7 +50,7 @@ export default function AdvancedPreGameConfirm() {
   const { finishActiveGameSession } = useGameSessionActions();
 
   const currentTeam = useCurrentTeam();
-  const teams = useTeamStore((state) => state.teams);
+  const { teams } = useTrackedTeamStore();
   const {
     genderRatioEnabled,
     setGenderRatioEnabled,
@@ -78,16 +78,18 @@ export default function AdvancedPreGameConfirm() {
     setFloaterEnabled,
     team1Color: t1Color,
     team2Color: t2Color,
-  } = useSettingsStore();
+    mmpColor,
+    fmpColor,
+  } = useTrackedSettingsStore();
 
-  const fmpTextColor = getContrastingTextColor(palette.fmpColor);
-  const mmpTextColor = getContrastingTextColor(palette.mmpColor);
+  const fmpTextColor = getContrastingTextColor(fmpColor);
+  const mmpTextColor = getContrastingTextColor(mmpColor);
   const t1TextColor = getContrastingTextColor(t1Color);
   const t2TextColor = getContrastingTextColor(t2Color);
 
-  const { createGame } = useAdvancedTrackingStore();
+  const { createGame } = useTrackedAdvancedTrackingStore();
 
-  const openPicker = useNumberPickerStore((s) => s.open);
+  const { open: openPicker } = useTrackedNumberPickerStore();
 
   const [receivingTeam, setReceivingTeam] = useState<'us' | 'them' | ''>('');
   const [flipResult, setFlipResult] = useState<FlipResult | null>(null);
@@ -110,8 +112,7 @@ export default function AdvancedPreGameConfirm() {
   const canContinue =
     receivingTeam !== '' && hasEnoughPlayers && (!genderRatioEnabled || firstPointRatio !== null);
   const selectedTeamOrbitColor = receivingTeam === 'them' ? t2Color : t1Color;
-  const selectedRatioOrbitColor =
-    firstPointRatio === 'more-men' ? palette.mmpColor : palette.fmpColor;
+  const selectedRatioOrbitColor = firstPointRatio === 'more-men' ? mmpColor : fmpColor;
 
   const handleSetLine = () => {
     const opponentLabel = isScrimmage ? 'Dark' : commitOpponentName();
@@ -235,7 +236,7 @@ export default function AdvancedPreGameConfirm() {
             <MaterialCommunityIcons
               name="cog-outline"
               size={scaleBySizeClass(22, sizeClass)}
-              color={palette.textInverse}
+              color={palette.text}
             />
           </Pressable>
         }
@@ -246,7 +247,7 @@ export default function AdvancedPreGameConfirm() {
         style={styles.scrollView}
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled">
-        <View style={[styles.lockInfo, { backgroundColor: palette.dangerOverlay15 }]}>
+        <View style={[styles.lockInfo, { backgroundColor: palette.dangerTintStrong }]}>
           <MaterialCommunityIcons
             name="lock-outline"
             size={scaleBySizeClass(16, sizeClass)}
@@ -274,9 +275,7 @@ export default function AdvancedPreGameConfirm() {
                 onChange: setGameTo,
               })
             }>
-            <ThemedText style={[styles.settingValue, { color: palette.textInverse }]}>
-              {gameTo}
-            </ThemedText>
+            <ThemedText style={styles.settingValue}>{gameTo}</ThemedText>
           </EditableSettingCard>
 
           <PlayersSettingCard lineSize={numPlayers} onChange={setNumPlayers} />
@@ -286,7 +285,7 @@ export default function AdvancedPreGameConfirm() {
             label="Hard Cap"
             isActive={advancedHardCapEnabled}
             onPress={handleHardCapToggle}>
-            <ThemedText style={[styles.settingValue, { color: palette.textInverse }]}>
+            <ThemedText style={styles.settingValue}>
               {advancedHardCapEnabled ? 'ON' : 'OFF'}
             </ThemedText>
           </EditableSettingCard>
@@ -310,9 +309,7 @@ export default function AdvancedPreGameConfirm() {
                   },
                 })
               }>
-              <ThemedText style={[styles.settingValue, { color: palette.textInverse }]}>
-                {hardCapMins} min
-              </ThemedText>
+              <ThemedText style={styles.settingValue}>{hardCapMins} min</ThemedText>
             </EditableSettingCard>
           )}
 
@@ -321,7 +318,7 @@ export default function AdvancedPreGameConfirm() {
             label="Soft Cap"
             isActive={advancedSoftCapEnabled}
             onPress={() => setAdvancedSoftCapEnabled(!advancedSoftCapEnabled)}>
-            <ThemedText style={[styles.settingValue, { color: palette.textInverse }]}>
+            <ThemedText style={styles.settingValue}>
               {advancedSoftCapEnabled ? 'ON' : 'OFF'}
             </ThemedText>
           </EditableSettingCard>
@@ -340,9 +337,7 @@ export default function AdvancedPreGameConfirm() {
                   onChange: setAdvancedSoftCapAtMins,
                 })
               }>
-              <ThemedText style={[styles.settingValue, { color: palette.textInverse }]}>
-                {advancedSoftCapAtMins} min
-              </ThemedText>
+              <ThemedText style={styles.settingValue}>{advancedSoftCapAtMins} min</ThemedText>
             </EditableSettingCard>
           )}
 
@@ -443,7 +438,7 @@ export default function AdvancedPreGameConfirm() {
         />
 
         {!hasEnoughPlayers && (
-          <View style={[styles.lockInfo, { backgroundColor: palette.warningOverlay15 }]}>
+          <View style={[styles.lockInfo, { backgroundColor: palette.warningTintStrong }]}>
             <MaterialCommunityIcons
               name="account-alert-outline"
               size={scaleBySizeClass(16, sizeClass)}
@@ -474,13 +469,13 @@ export default function AdvancedPreGameConfirm() {
               {
                 value: 'more-women',
                 label: formatRatioFull('more-women'),
-                activeColor: palette.fmpColor,
+                activeColor: fmpColor,
                 activeTextColor: fmpTextColor,
               },
               {
                 value: 'more-men',
                 label: formatRatioFull('more-men'),
-                activeColor: palette.mmpColor,
+                activeColor: mmpColor,
                 activeTextColor: mmpTextColor,
               },
             ]}
@@ -492,8 +487,8 @@ export default function AdvancedPreGameConfirm() {
             showRequired={firstPointRatio === null}
             highlightBorder={firstPointRatio === null}
             highlightColor={palette.warning}
-            highlightLeftColor={firstPointRatio === null ? palette.fmpColor : undefined}
-            highlightRightColor={firstPointRatio === null ? palette.mmpColor : undefined}
+            highlightLeftColor={firstPointRatio === null ? fmpColor : undefined}
+            highlightRightColor={firstPointRatio === null ? mmpColor : undefined}
             attentionColor={selectedRatioOrbitColor}
             attentionRunKey={ratioOrbitRunKey}
           />

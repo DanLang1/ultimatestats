@@ -90,11 +90,7 @@ export const LastActionCardFrame = ({
           size={scaleBySizeClass(18, sizeClass)}
           color={buttonMode.isDanger ? palette.danger : palette.textMuted}
         />
-        {!useCompactActions && (
-          <ThemedText style={[styles.actionBtnText, { color: palette.textInverse }]}>
-            CANCEL
-          </ThemedText>
-        )}
+        {!useCompactActions && <ThemedText style={styles.actionBtnText}>CANCEL</ThemedText>}
       </Pressable>
     );
   } else if (showUndo) {
@@ -113,11 +109,7 @@ export const LastActionCardFrame = ({
           size={scaleBySizeClass(useCompactActions ? 20 : 18, sizeClass)}
           color={palette.textMuted}
         />
-        {!useCompactActions && (
-          <ThemedText style={[styles.actionBtnText, { color: palette.textInverse }]}>
-            UNDO
-          </ThemedText>
-        )}
+        {!useCompactActions && <ThemedText style={styles.actionBtnText}>UNDO</ThemedText>}
       </Pressable>
     );
   } else if (buttonMode.kind === 'next-only') {
@@ -178,11 +170,7 @@ export const LastActionCardFrame = ({
                     color={palette.textMuted}
                   />
                 )}
-                {!useCompactActions && (
-                  <ThemedText style={[styles.actionBtnText, { color: palette.textInverse }]}>
-                    MORE
-                  </ThemedText>
-                )}
+                {!useCompactActions && <ThemedText style={styles.actionBtnText}>MORE</ThemedText>}
               </Pressable>
             </View>
           )}

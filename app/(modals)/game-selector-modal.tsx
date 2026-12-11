@@ -8,11 +8,11 @@ import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { getSelectablePlayerStatGames } from '@/lib/basic/statsUtils';
 import { getGameDisplayTimestamp } from '@/lib/savedGameUtils';
-import { usePlayerStatsStore } from '@/store/playerStatsStore';
+import { useTrackedPlayerStatsStore } from '@/store/playerStatsStore';
 import { Fonts } from '@/theme/theme';
 
 export default function GameSelectorModal() {
-  const { games, selectedGameId, setSelectedGameId, playerId, team } = usePlayerStatsStore();
+  const { games, selectedGameId, setSelectedGameId, playerId, team } = useTrackedPlayerStatsStore();
   const { palette } = useTheme();
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
@@ -36,7 +36,7 @@ export default function GameSelectorModal() {
     return (
       <BottomSheet
         onDismiss={handleDismiss}
-        sheetStyle={[styles.sheet, { backgroundColor: palette.primary }]}>
+        sheetStyle={[styles.sheet, { backgroundColor: palette.background }]}>
         <View style={styles.handleContainer}>
           <View style={[styles.handle, { backgroundColor: palette.overlay20 }]} />
         </View>
@@ -74,7 +74,7 @@ export default function GameSelectorModal() {
   return (
     <BottomSheet
       onDismiss={handleDismiss}
-      sheetStyle={[styles.sheet, { backgroundColor: palette.primary }]}>
+      sheetStyle={[styles.sheet, { backgroundColor: palette.background }]}>
       <View style={styles.handleContainer}>
         <View style={[styles.handle, { backgroundColor: palette.overlay20 }]} />
       </View>
@@ -102,7 +102,7 @@ export default function GameSelectorModal() {
               style={({ pressed }) => {
                 let backgroundColor: string;
                 if (isSelected) {
-                  backgroundColor = palette.accentOverlay10;
+                  backgroundColor = palette.accentTint;
                 } else if (pressed) {
                   backgroundColor = palette.overlay05;
                 } else {
@@ -131,7 +131,7 @@ export default function GameSelectorModal() {
                 <ThemedText
                   style={[
                     styles.opponentText,
-                    { color: isSelected ? palette.accent : palette.textInverse },
+                    { color: isSelected ? palette.accent : palette.text },
                   ]}>
                   vs {g.team2Name}
                 </ThemedText>

@@ -18,7 +18,6 @@ Read `docs/README.md` for the project map and New Screen Checklist. Follow its l
   UI boundaries. Avoid indexed-access types such as `Model['field']` as a substitute for a named
   domain type; indexed access remains appropriate for one-off structural derivations that
   should stay tightly coupled to their source type.
-- Use semantic palette tokens instead of `themeMode` styling branches. Add theme-specific values to `theme/theme.ts`.
 - Put app-wide limits in `lib/constants.ts`.
 - Report unexpected caught errors with `reportError(area, error)` from `lib/sentry.ts` instead of a
   bare `console.error`; skip it only for expected outcomes such as validation failures or cancels.

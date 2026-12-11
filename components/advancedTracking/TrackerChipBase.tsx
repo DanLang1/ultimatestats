@@ -116,7 +116,7 @@ export const TrackerChipBase = ({
       return {
         bg: palette.overlay08,
         border: palette.overlay20,
-        textColor: palette.textInverse,
+        textColor: palette.text,
         borderWidth: 1,
         opacity: 1,
       };
@@ -152,7 +152,7 @@ export const TrackerChipBase = ({
       return {
         bg: palette.overlay08,
         border: palette.overlay20,
-        textColor: palette.textInverse,
+        textColor: palette.text,
         borderWidth: 1,
         opacity: 1,
       };
@@ -160,7 +160,7 @@ export const TrackerChipBase = ({
     return {
       bg: palette.glassBg,
       border: palette.overlay20,
-      textColor: palette.textInverse,
+      textColor: palette.text,
       borderWidth: 1,
       opacity: 0.5,
     };

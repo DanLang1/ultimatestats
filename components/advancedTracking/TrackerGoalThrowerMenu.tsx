@@ -43,7 +43,7 @@ export function TrackerGoalThrowerMenu({
         testID="goal-thrower-menu"
         onDismiss={onClose}
         overlayColor={palette.overlayDark88}
-        sheetStyle={[styles.sheet, { backgroundColor: palette.primary }]}
+        sheetStyle={[styles.sheet, { backgroundColor: palette.background }]}
         minBottomPadding={12}>
         <View accessible={false} style={styles.content}>
           <View

@@ -8,8 +8,7 @@ import { EVENT_RECORDED_TOAST_DURATION_MS } from '@/lib/constants';
 type TutorialAction =
   | { type: 'score-team1' }
   | { type: 'score-team2' }
-  | { type: 'timeout'; team: 'team1' | 'team2'; index: number }
-  | { type: 'undo' };
+  | { type: 'timeout'; team: 'team1' | 'team2'; index: number };
 
 interface TutorialStepDef {
   title: string;

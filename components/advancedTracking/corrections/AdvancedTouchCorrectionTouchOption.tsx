@@ -65,7 +65,7 @@ export function AdvancedTouchCorrectionTouchOption({
         <MaterialCommunityIcons
           name="arrow-right"
           size={scaleBySizeClass(15, sizeClass)}
-          color={palette.modalTextMuted}
+          color={palette.textMuted}
         />
       )}
       <Pressable
@@ -78,15 +78,14 @@ export function AdvancedTouchCorrectionTouchOption({
         style={({ pressed }) => [
           styles.chip,
           {
-            backgroundColor: isSelected ? palette.accentOverlay15 : palette.overlay10,
+            backgroundColor: isSelected ? palette.accentTintStrong : palette.overlay10,
             borderColor: isSelected ? palette.accent : palette.overlay15,
           },
           !isEditable && styles.disabled,
           pressed && styles.pressed,
         ]}>
         <View style={styles.chipContent}>
-          <ThemedText
-            style={[styles.text, { color: isSelected ? palette.accent : palette.modalText }]}>
+          <ThemedText style={[styles.text, { color: isSelected ? palette.accent : palette.text }]}>
             {displayedTouchLabel}
           </ThemedText>
           {isProposedReplacement && (

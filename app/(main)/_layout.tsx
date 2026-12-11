@@ -14,7 +14,7 @@ export default function MainLayout() {
         screenOptions={{
           headerShown: false,
           animation: 'none',
-          contentStyle: { backgroundColor: palette.primary },
+          contentStyle: { backgroundColor: palette.background },
         }}
       />
     </SafeAreaView>

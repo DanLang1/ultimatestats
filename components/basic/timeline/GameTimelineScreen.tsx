@@ -13,8 +13,8 @@ import { canEditBasicPointLine } from '@/lib/basic/pointLineEditUtils';
 import { computePointByPointEvents } from '@/lib/basic/timelineUtils';
 import { resolveTeamName } from '@/lib/playerUtils';
 import { StatsRouteScope } from '@/lib/statsRouteScope';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useCurrentTeam, useTeamStore } from '@/store/teamStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useCurrentTeam, useTrackedTeamStore } from '@/store/teamStore';
 import { Fonts } from '@/theme/theme';
 
 interface GameTimelineScreenProps {
@@ -32,7 +32,7 @@ export default function GameTimelineScreen({ routeScope }: GameTimelineScreenPro
   const [showSplitSeparators, setShowSplitSeparators] = useState(true);
   const [showLineups, setShowLineups] = useState(true);
   const currentTeam = useCurrentTeam();
-  const teams = useTeamStore((state) => state.teams);
+  const { teams } = useTrackedTeamStore();
   const {
     team2Name,
     events,
@@ -44,7 +44,7 @@ export default function GameTimelineScreen({ routeScope }: GameTimelineScreenPro
     currentPoint,
     currentGameId,
     pointLines: currentPointLines,
-  } = useGameStore();
+  } = useTrackedGameStore();
   const savedGame = useSavedBasicGame(savedGameId);
   const team1Name = currentTeam.name;
 
@@ -86,7 +86,7 @@ export default function GameTimelineScreen({ routeScope }: GameTimelineScreenPro
 
   if (!gameData) {
     return (
-      <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+      <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
         <Stack.Screen options={{ headerShown: false }} />
         <ThemedText style={[styles.errorText, { color: palette.textMuted }]}>
           Game not found
@@ -117,7 +117,7 @@ export default function GameTimelineScreen({ routeScope }: GameTimelineScreenPro
     });
 
   return (
-    <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       <View style={styles.header}>
@@ -131,7 +131,7 @@ export default function GameTimelineScreen({ routeScope }: GameTimelineScreenPro
           <MaterialCommunityIcons
             name="arrow-left"
             size={scaleBySizeClass(24, sizeClass)}
-            color={palette.textInverse}
+            color={palette.text}
           />
         </Pressable>
         <ThemedText style={[styles.headerTitle, { color: palette.textMuted }]}>
@@ -141,7 +141,7 @@ export default function GameTimelineScreen({ routeScope }: GameTimelineScreenPro
       </View>
 
       <View style={styles.gameInfo}>
-        <ThemedText style={[styles.teamNames, { color: palette.textInverse }]}>
+        <ThemedText style={styles.teamNames}>
           {gameData.team1Name} vs {gameData.team2Name}
         </ThemedText>
         {(canToggleSplits || hasLineupData) && (
@@ -152,21 +152,19 @@ export default function GameTimelineScreen({ routeScope }: GameTimelineScreenPro
                 style={[
                   styles.timelineToggleChip,
                   {
-                    backgroundColor: showSplitSeparators
-                      ? palette.accentOverlay10
-                      : palette.overlay08,
+                    backgroundColor: showSplitSeparators ? palette.accentTint : palette.overlay08,
                     borderColor: showSplitSeparators ? palette.accent : palette.border,
                   },
                 ]}>
                 <MaterialCommunityIcons
                   name="arrow-split-horizontal"
                   size={scaleBySizeClass(12, sizeClass)}
-                  color={showSplitSeparators ? palette.accent : palette.textSecondary}
+                  color={showSplitSeparators ? palette.accent : palette.textMuted}
                 />
                 <ThemedText
                   style={[
                     styles.timelineToggleText,
-                    { color: showSplitSeparators ? palette.accent : palette.textSecondary },
+                    { color: showSplitSeparators ? palette.accent : palette.textMuted },
                   ]}>
                   Show Splits: {showSplitSeparators ? 'On' : 'Off'}
                 </ThemedText>
@@ -178,19 +176,19 @@ export default function GameTimelineScreen({ routeScope }: GameTimelineScreenPro
                 style={[
                   styles.timelineToggleChip,
                   {
-                    backgroundColor: showLineups ? palette.accentOverlay10 : palette.overlay08,
+                    backgroundColor: showLineups ? palette.accentTint : palette.overlay08,
                     borderColor: showLineups ? palette.accent : palette.border,
                   },
                 ]}>
                 <MaterialCommunityIcons
                   name="account-group-outline"
                   size={scaleBySizeClass(12, sizeClass)}
-                  color={showLineups ? palette.accent : palette.textSecondary}
+                  color={showLineups ? palette.accent : palette.textMuted}
                 />
                 <ThemedText
                   style={[
                     styles.timelineToggleText,
-                    { color: showLineups ? palette.accent : palette.textSecondary },
+                    { color: showLineups ? palette.accent : palette.textMuted },
                   ]}>
                   Show Lines: {showLineups ? 'On' : 'Off'}
                 </ThemedText>

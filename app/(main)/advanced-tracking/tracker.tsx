@@ -40,7 +40,7 @@ import { getPointTimer } from '@/lib/advancedTracking/pointClock';
 import { isAdvancedGameOver } from '@/lib/advancedTracking/trackingUtils';
 import { PassModifier } from '@/lib/advancedTracking/types';
 import { buildVoiceParticipantContexts } from '@/lib/advancedTracking/voiceContext';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
 import { Fonts, Palette } from '@/theme/theme';
 
 const TRACKING_SURFACE_TOP_PADDING = 4;
@@ -51,15 +51,15 @@ export default function AdvancedTrackerScreen() {
   const styles = createStyles(palette, sizeClass);
   const insets = useSafeAreaInsets();
 
-  const isHalftimeBreakActive = useAdvancedTrackingStore((state) => state.isHalftimeBreakActive);
-  const recordCaptureIntent = useAdvancedTrackingStore((state) => state.recordCaptureIntent);
-  const amendOpeningPullAsDropped = useAdvancedTrackingStore(
-    (state) => state.amendOpeningPullAsDropped,
-  );
-  const startGameClockPause = useAdvancedTrackingStore((state) => state.startGameClockPause);
-  const triggerHalftimeEarly = useAdvancedTrackingStore((state) => state.triggerHalftimeEarly);
-  const updateGameMetadata = useAdvancedTrackingStore((state) => state.updateGameMetadata);
-  const updatePointNote = useAdvancedTrackingStore((state) => state.updatePointNote);
+  const {
+    isHalftimeBreakActive,
+    recordCaptureIntent,
+    amendOpeningPullAsDropped,
+    startGameClockPause,
+    triggerHalftimeEarly,
+    updateGameMetadata,
+    updatePointNote,
+  } = useTrackedAdvancedTrackingStore();
   const [showDevModal, setShowDevModal] = useState(false);
   const [showHomeMenu, setShowHomeMenu] = useState(false);
   const [showHelp, setShowHelp] = useState(false);

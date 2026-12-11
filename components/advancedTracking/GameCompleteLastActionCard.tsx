@@ -17,7 +17,7 @@ import {
   type AdvancedTrackedGame,
   type ThrowType,
 } from '@/lib/advancedTracking/types';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
 import { Fonts } from '@/theme/theme';
 
 interface GameCompleteLastActionCardProps {
@@ -28,7 +28,7 @@ export function GameCompleteLastActionCard({ game }: GameCompleteLastActionCardP
   const { palette } = useTheme();
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
-  const { updateThrowType } = useAdvancedTrackingStore();
+  const { updateThrowType } = useTrackedAdvancedTrackingStore();
 
   const point = game.points.at(-1) ?? null;
   const goalInfo = getGoalInfo(point, game.focusSideId, game.participants);
@@ -78,9 +78,7 @@ export function GameCompleteLastActionCard({ game }: GameCompleteLastActionCardP
         <View style={styles.nameRow}>
           {goalInfo.assisterName != null && goalInfo.scorerName != null && (
             <>
-              <ThemedText
-                numberOfLines={1}
-                style={[styles.nameText, { color: palette.textInverse }]}>
+              <ThemedText numberOfLines={1} style={styles.nameText}>
                 {goalInfo.assisterName}
               </ThemedText>
               <MaterialCommunityIcons
@@ -92,7 +90,7 @@ export function GameCompleteLastActionCard({ game }: GameCompleteLastActionCardP
           )}
 
           {goalInfo.scorerName != null && (
-            <ThemedText numberOfLines={1} style={[styles.nameText, { color: palette.textInverse }]}>
+            <ThemedText numberOfLines={1} style={styles.nameText}>
               {goalInfo.scorerName}
             </ThemedText>
           )}

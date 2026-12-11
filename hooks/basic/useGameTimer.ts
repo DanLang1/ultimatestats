@@ -2,24 +2,25 @@ import { useEffect } from 'react';
 
 import { useNow } from '@/hooks/useTimer';
 import { getGameClockSecondsLeft } from '@/lib/basic/gameClockUtils';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 
 /**
  * The basic game clock (hard cap countdown). Seconds left derive from the persisted deadline, so
  * the store is written only on start, pause, reset, and the two one-shot transitions below.
  */
 export function useGameTimer() {
-  const hardCapMins = useSettingsStore((state) => state.hardCapMins);
-  const softCapMins = useSettingsStore((state) => state.softCapMins);
-  const timerEndTime = useGameStore((state) => state.timerEndTime);
-  const timerTimeLeft = useGameStore((state) => state.timerTimeLeft);
-  const softCapPending = useGameStore((state) => state.softCapPending);
-  const setSoftCapPending = useGameStore((state) => state.setSoftCapPending);
-  const startGameClock = useGameStore((state) => state.startGameClock);
-  const pauseGameClock = useGameStore((state) => state.pauseGameClock);
-  const expireGameClock = useGameStore((state) => state.expireGameClock);
-  const resetGameClock = useGameStore((state) => state.resetGameClock);
+  const { hardCapMins, softCapMins } = useTrackedSettingsStore();
+  const {
+    timerEndTime,
+    timerTimeLeft,
+    softCapPending,
+    setSoftCapPending,
+    startGameClock,
+    pauseGameClock,
+    expireGameClock,
+    resetGameClock,
+  } = useTrackedGameStore();
 
   const isActive = timerEndTime !== null;
   const now = useNow(isActive);

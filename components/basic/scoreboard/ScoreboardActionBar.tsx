@@ -12,8 +12,8 @@ import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/context/ThemeContext';
 import { getSizeClassValue, SizeClass, useLayout } from '@/hooks/useLayout';
 import { useReclampOnResize } from '@/hooks/useReclampOnResize';
-import { useGameStore } from '@/store/basic/gameStore';
-import { useUIStore } from '@/store/uiStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
+import { useTrackedUIStore } from '@/store/uiStore';
 import { Fonts } from '@/theme/theme';
 
 export type ActionBarAction =
@@ -46,10 +46,10 @@ export function ScoreboardActionBar({ possession, onAction }: ScoreboardActionBa
     actionBarOrientation,
     setActionBarPosition,
     toggleActionBarOrientation,
-  } = useUIStore();
+  } = useTrackedUIStore();
 
   const { statTrackingEnabled, pointTimerPausedElapsed, currentGameStatus, togglePointTimerPause } =
-    useGameStore();
+    useTrackedGameStore();
 
   const showResumePoint =
     statTrackingEnabled && pointTimerPausedElapsed !== null && currentGameStatus !== 'finished';
@@ -248,11 +248,7 @@ export function ScoreboardActionBar({ possession, onAction }: ScoreboardActionBa
         style={({ pressed }) => [styles.button, pressed && styles.buttonPressed]}
         onPress={() => onAction(btn.action)}>
         {btn.renderIcon()}
-        {!isVertical && (
-          <ThemedText style={[styles.buttonText, { color: palette.textInverse }]}>
-            {btn.label}
-          </ThemedText>
-        )}
+        {!isVertical && <ThemedText style={styles.buttonText}>{btn.label}</ThemedText>}
       </Pressable>
     ));
   }

@@ -5,14 +5,14 @@ import { useLiveRosterParticipants } from '@/hooks/advancedTracking/useLiveRoste
 import { getLivePlayState } from '@/lib/advancedTracking/livePlayState';
 import { canChangeLine } from '@/lib/advancedTracking/trackerCommands';
 import { areBothSidesFullyTracked } from '@/lib/advancedTracking/trackingModeUtils';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
 
 export default function TrackerEditLineScreen() {
-  const currentGameId = useAdvancedTrackingStore((state) => state.currentGameId);
-  const game = useAdvancedTrackingStore((state) => state.currentGame);
-  const correctCurrentGamePointActiveLines = useAdvancedTrackingStore(
-    (state) => state.correctCurrentGamePointActiveLines,
-  );
+  const {
+    currentGameId,
+    currentGame: game,
+    correctCurrentGamePointActiveLines,
+  } = useTrackedAdvancedTrackingStore();
   const participants = useLiveRosterParticipants(game?.participants ?? []);
 
   if (!currentGameId || !game) {

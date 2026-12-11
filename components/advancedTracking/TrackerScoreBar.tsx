@@ -61,7 +61,7 @@ export const TrackerScoreBar = ({
         style={[
           styles.scoreboardCard,
           {
-            backgroundColor: palette.primary,
+            backgroundColor: palette.background,
             borderColor: data.redZoneSelected ? palette.danger : palette.border,
             borderWidth: data.redZoneSelected ? 2 : 1,
           },

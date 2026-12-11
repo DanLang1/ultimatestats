@@ -118,9 +118,6 @@ export function ModalPlayerGrid({
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
 
-  const labelColor = useModalColorsProp ? palette.modalTextMuted : palette.textMuted;
-  const emptyTextColor = useModalColorsProp ? palette.modalTextMuted : palette.textMuted;
-
   const playingTime = computePlayingTime(pointLines, currentPoint);
   const selectedSet = new Set(selectedIds);
 
@@ -165,12 +162,12 @@ export function ModalPlayerGrid({
         <MaterialCommunityIcons
           name="account-group-outline"
           size={scaleBySizeClass(40, sizeClass)}
-          color={emptyTextColor}
+          color={palette.textMuted}
         />
-        <ThemedText style={[styles.emptyText, { color: emptyTextColor }]}>
+        <ThemedText style={[styles.emptyText, { color: palette.textMuted }]}>
           No active players
         </ThemedText>
-        <ThemedText style={[styles.emptyHint, { color: emptyTextColor }]}>
+        <ThemedText style={[styles.emptyHint, { color: palette.textMuted }]}>
           Add players in Edit Roster
         </ThemedText>
       </View>
@@ -184,7 +181,7 @@ export function ModalPlayerGrid({
   const renderRoleGroups = (players: Player[], groupKey: string) =>
     groupPlayersByRole(players).map(([role, sectionPlayers]) => (
       <View key={`${groupKey}-${role}`} collapsable={false} style={styles.section}>
-        <ThemedText style={[styles.sectionLabel, { color: labelColor }]}>
+        <ThemedText style={[styles.sectionLabel, { color: palette.textMuted }]}>
           {GENERIC_COLUMN_LABELS[role]}
         </ThemedText>
         {renderTwoColumnChips(sectionPlayers)}
@@ -208,11 +205,13 @@ export function ModalPlayerGrid({
             { borderColor: palette.border },
             pressed && { opacity: 0.7 },
           ]}>
-          <ThemedText style={[styles.focusLabel, { color: labelColor }]}>{otherLabel}</ThemedText>
+          <ThemedText style={[styles.focusLabel, { color: palette.textMuted }]}>
+            {otherLabel}
+          </ThemedText>
           <MaterialCommunityIcons
             name={showOtherPlayers ? 'chevron-up' : 'chevron-down'}
             size={scaleBySizeClass(20, sizeClass)}
-            color={labelColor}
+            color={palette.textMuted}
           />
         </Pressable>
       )}
@@ -222,7 +221,7 @@ export function ModalPlayerGrid({
         </View>
       )}
       {unavailableNames.length > 0 && (
-        <ThemedText style={[styles.unavailableText, { color: labelColor }]}>
+        <ThemedText style={[styles.unavailableText, { color: palette.textMuted }]}>
           Unavailable for this line: {unavailableNames.join(', ')}
         </ThemedText>
       )}

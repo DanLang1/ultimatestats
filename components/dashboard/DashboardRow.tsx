@@ -43,7 +43,7 @@ export default function DashboardRow({
         pressed && { backgroundColor: palette.overlay05 },
       ]}>
       {isLive && <View style={[styles.dot, { backgroundColor: palette.danger }]} />}
-      <ThemedText style={[styles.label, { color: palette.textInverse }]}>{label}</ThemedText>
+      <ThemedText style={styles.label}>{label}</ThemedText>
       {showDot && <View style={[styles.dot, { backgroundColor: palette.accent }]} />}
       <MaterialCommunityIcons
         name="chevron-right"

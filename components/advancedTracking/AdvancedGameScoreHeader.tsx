@@ -28,7 +28,7 @@ export default function AdvancedGameScoreHeader({
   const { isLandscape, sizeClass } = useLayout();
   const styles = createStyles(isLandscape, sizeClass);
 
-  const opponentNameColor = isScrimmage ? palette.textInverse : palette.textMuted;
+  const opponentNameColor = isScrimmage ? palette.text : palette.textMuted;
   // On the score rather than the row, so the names stay separate elements for Maestro.
   const scoreAccessibilityLabel = formatScoreAccessibilityLabel({
     myTeamName,
@@ -40,10 +40,7 @@ export default function AdvancedGameScoreHeader({
   return (
     <View style={styles.row}>
       <View style={styles.matchup}>
-        <ThemedText
-          testID="advanced-stats-team-name"
-          style={[styles.teamName, { color: palette.textInverse }]}
-          numberOfLines={2}>
+        <ThemedText testID="advanced-stats-team-name" style={styles.teamName} numberOfLines={2}>
           {myTeamName}
         </ThemedText>
         <ThemedText style={[styles.opponentLine, { color: palette.textMuted }]} numberOfLines={1}>

@@ -57,14 +57,12 @@ export function PointPlusMinusInfoSheet({ visible, onDismiss }: PointPlusMinusIn
       onRequestClose={onDismiss}>
       <BottomSheet
         onDismiss={onDismiss}
-        sheetStyle={[styles.sheet, { backgroundColor: palette.modalBg }]}>
+        sheetStyle={[styles.sheet, { backgroundColor: palette.background }]}>
         <View style={styles.content}>
           <View style={styles.header}>
             <View style={styles.titleGroup}>
-              <ThemedText style={[styles.title, { color: palette.modalText }]}>
-                Point +/-
-              </ThemedText>
-              <ThemedText style={[styles.subtitle, { color: palette.modalTextMuted }]}>
+              <ThemedText style={[styles.title, { color: palette.text }]}>Point +/-</ThemedText>
+              <ThemedText style={[styles.subtitle, { color: palette.textMuted }]}>
                 Weighted result of every point the player played
               </ThemedText>
             </View>
@@ -76,7 +74,7 @@ export function PointPlusMinusInfoSheet({ visible, onDismiss }: PointPlusMinusIn
               <MaterialCommunityIcons
                 name="close"
                 size={scaleBySizeClass(22, sizeClass)}
-                color={palette.modalTextMuted}
+                color={palette.textMuted}
               />
             </Pressable>
           </View>
@@ -89,7 +87,7 @@ export function PointPlusMinusInfoSheet({ visible, onDismiss }: PointPlusMinusIn
                   key={outcome.label}
                   style={[styles.outcomeRow, { borderBottomColor: palette.overlay10 }]}>
                   <View style={styles.outcomeText}>
-                    <ThemedText style={[styles.outcomeLabel, { color: palette.modalText }]}>
+                    <ThemedText style={[styles.outcomeLabel, { color: palette.text }]}>
                       {outcome.label}
                     </ThemedText>
                   </View>
@@ -97,9 +95,7 @@ export function PointPlusMinusInfoSheet({ visible, onDismiss }: PointPlusMinusIn
                     style={[
                       styles.valueChip,
                       {
-                        backgroundColor: isPositive
-                          ? palette.successOverlay10
-                          : palette.dangerOverlay10,
+                        backgroundColor: isPositive ? palette.successTint : palette.dangerTint,
                       },
                     ]}>
                     <ThemedText
@@ -120,12 +116,10 @@ export function PointPlusMinusInfoSheet({ visible, onDismiss }: PointPlusMinusIn
               styles.formulaCard,
               { backgroundColor: palette.overlay05, borderColor: palette.overlay10 },
             ]}>
-            <ThemedText style={[styles.formulaLabel, { color: palette.modalTextMuted }]}>
+            <ThemedText style={[styles.formulaLabel, { color: palette.textMuted }]}>
               FORMULA
             </ThemedText>
-            <ThemedText style={[styles.formula, { color: palette.modalText }]}>
-              {formula}
-            </ThemedText>
+            <ThemedText style={[styles.formula, { color: palette.text }]}>{formula}</ThemedText>
           </View>
 
           <Pressable

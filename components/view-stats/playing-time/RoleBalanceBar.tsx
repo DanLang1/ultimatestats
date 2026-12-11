@@ -46,9 +46,7 @@ export default function RoleBalanceBar({
       <View style={styles.roleCard}>
         <ThemedText style={[styles.roleLabel, { color: palette.accent }]}>O-Line</ThemedText>
         <View style={styles.countRow}>
-          <ThemedText style={[styles.pointCount, { color: palette.textInverse }]}>
-            {oPoints}
-          </ThemedText>
+          <ThemedText style={styles.pointCount}>{oPoints}</ThemedText>
           <ThemedText style={[styles.ptsLabel, { color: palette.textMuted }]}>
             {oPoints === 1 ? 'pt' : 'pts'}
           </ThemedText>
@@ -64,7 +62,7 @@ export default function RoleBalanceBar({
           )}
         </View>
         <View style={styles.effRow}>
-          <ThemedText style={[styles.effPercent, { color: palette.textInverse }]}>
+          <ThemedText style={styles.effPercent}>
             {oHoldPercent != null ? `${oHoldPercent.toFixed(0)}%` : '—'}
           </ThemedText>
           <ThemedText style={[styles.effSub, { color: palette.textMuted }]}>
@@ -83,9 +81,7 @@ export default function RoleBalanceBar({
       <View style={styles.roleCard}>
         <ThemedText style={[styles.roleLabel, { color: dLineColor }]}>D-Line</ThemedText>
         <View style={styles.countRow}>
-          <ThemedText style={[styles.pointCount, { color: palette.textInverse }]}>
-            {dPoints}
-          </ThemedText>
+          <ThemedText style={styles.pointCount}>{dPoints}</ThemedText>
           <ThemedText style={[styles.ptsLabel, { color: palette.textMuted }]}>
             {dPoints === 1 ? 'pt' : 'pts'}
           </ThemedText>
@@ -98,7 +94,7 @@ export default function RoleBalanceBar({
           )}
         </View>
         <View style={styles.effRow}>
-          <ThemedText style={[styles.effPercent, { color: palette.textInverse }]}>
+          <ThemedText style={styles.effPercent}>
             {dBreakPercent != null ? `${dBreakPercent.toFixed(0)}%` : '—'}
           </ThemedText>
           <ThemedText style={[styles.effSub, { color: palette.textMuted }]}>

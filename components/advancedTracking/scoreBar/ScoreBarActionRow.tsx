@@ -5,7 +5,7 @@ import { useScoreBarData } from '@/components/advancedTracking/scoreBar/useScore
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 import { Fonts } from '@/theme/theme';
 
 import { getScoreBarSize } from './scoreBarSizing';
@@ -27,7 +27,7 @@ export const ScoreBarActionRow = ({ width, isHalfWidth }: ScoreBarActionRowProps
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass, isHalfWidth);
   const data = useScoreBarData();
-  const { mmpColor, fmpColor } = useSettingsStore();
+  const { mmpColor, fmpColor } = useTrackedSettingsStore();
 
   if (!data) return null;
 
@@ -76,7 +76,7 @@ export const ScoreBarActionRow = ({ width, isHalfWidth }: ScoreBarActionRowProps
             <ThemedText style={[styles.ratioText, { color: ratioColor }]}>{ratioLabel}</ThemedText>
           </View>
         )}
-        <ThemedText style={[styles.gameToText, { color: palette.textInverse }]} numberOfLines={1}>
+        <ThemedText style={styles.gameToText} numberOfLines={1}>
           {`Game to ${gameTo}`}
         </ThemedText>
       </View>

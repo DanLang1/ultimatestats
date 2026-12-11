@@ -12,10 +12,10 @@ import { useShareImport } from '@/hooks/useShareImport';
 import type { AdvancedTrackedGame } from '@/lib/advancedTracking/types';
 import type { SharedPayload } from '@/lib/sharing';
 import type { SavedGame } from '@/lib/storage';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
-import { useSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
 import { useLinePresetsStore } from '@/store/linePresetsStore';
-import { useTeamStore } from '@/store/teamStore';
+import { useTrackedTeamStore } from '@/store/teamStore';
 
 type GamePayload = Extract<SharedPayload, { type: 'game' }>;
 type AdvancedGamePayload = Extract<SharedPayload, { type: 'advanced-game' }>;
@@ -26,11 +26,9 @@ export default function ImportScreen() {
   const { palette } = useTheme();
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
-  const importGame = useSavedBasicGamesStore((state) => state.importGame);
-  const teams = useTeamStore((state) => state.teams);
-  const importTeam = useTeamStore((state) => state.importTeam);
-  const switchTeam = useTeamStore((state) => state.switchTeam);
-  const { importAdvancedGame } = useAdvancedTrackingStore();
+  const { importGame } = useTrackedSavedBasicGamesStore();
+  const { teams, importTeam, switchTeam } = useTrackedTeamStore();
+  const { importAdvancedGame } = useTrackedAdvancedTrackingStore();
   const { isPending, importState, setImportState } = useShareImport(shareId);
   const gameActive = useIsGameActive();
   const importMutation = useMutation({
@@ -49,13 +47,13 @@ export default function ImportScreen() {
 
   if (!shareId) {
     return (
-      <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+      <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
         <Stack.Screen options={{ headerShown: false }} />
         <View style={styles.centered}>
           <View
             style={[
               styles.card,
-              { backgroundColor: palette.modalBg, shadowColor: palette.shadow },
+              { backgroundColor: palette.background, shadowColor: palette.shadow },
             ]}>
             <ImportStatusContent
               status="error"
@@ -126,11 +124,14 @@ export default function ImportScreen() {
   };
 
   return (
-    <ThemedView style={[styles.container, { backgroundColor: palette.primary }]}>
+    <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.centered}>
         <View
-          style={[styles.card, { backgroundColor: palette.modalBg, shadowColor: palette.shadow }]}>
+          style={[
+            styles.card,
+            { backgroundColor: palette.background, shadowColor: palette.shadow },
+          ]}>
           <ImportStateContent
             isPending={isPending}
             isImporting={importMutation.isPending}

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import { GameEvent, Player, PointLineRecord, SavedGame } from '@/lib/storage';
+import { createTrackedStoreHook } from '@/store/createTrackedStoreHook';
 
 interface PlayerStatsStore {
   playerId: string | null;
@@ -64,3 +65,5 @@ export const usePlayerStatsStore = create<PlayerStatsStore>((set) => ({
     }),
   setSelectedGameId: (id) => set({ selectedGameId: id }),
 }));
+
+export const useTrackedPlayerStatsStore = createTrackedStoreHook(usePlayerStatsStore);

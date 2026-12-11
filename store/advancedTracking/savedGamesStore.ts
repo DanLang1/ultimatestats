@@ -28,6 +28,7 @@ import {
 import type { AdvancedGameSummary } from '@/lib/advancedTracking/summary';
 import { compareAdvancedGameSummaries } from '@/lib/advancedTracking/summary';
 import type { AdvancedTrackedGame } from '@/lib/advancedTracking/types';
+import { createTrackedStoreHook } from '@/store/createTrackedStoreHook';
 
 type SavedAdvancedGamesState = {
   summaries: AdvancedGameSummary[];
@@ -243,3 +244,5 @@ export const useSavedAdvancedGamesStore = create<SavedAdvancedGamesState>()(
     },
   })),
 );
+
+export const useTrackedSavedAdvancedGamesStore = createTrackedStoreHook(useSavedAdvancedGamesStore);

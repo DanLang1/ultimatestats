@@ -43,9 +43,7 @@ export default function TutorialStatIntroRoute() {
       <View style={styles.content}>
         <View style={styles.leftColumn}>
           <Animated.View entering={FadeInDown.delay(200).springify()} style={styles.heroSection}>
-            <ThemedText style={[styles.title, { color: palette.textInverse }]}>
-              Basic Tracking
-            </ThemedText>
+            <ThemedText style={styles.title}>Basic Tracking</ThemedText>
           </Animated.View>
 
           {useRowLayout && (
@@ -56,7 +54,7 @@ export default function TutorialStatIntroRoute() {
                 onPress={handleStart}
                 style={({ pressed }) => [
                   styles.ctaButton,
-                  { backgroundColor: pressed ? palette.accentOverlay30 : palette.accent },
+                  { backgroundColor: pressed ? palette.accentTintBorder : palette.accent },
                 ]}>
                 <ThemedText style={[styles.ctaText, { color: palette.textOnAccent }]}>
                   Start Tutorial
@@ -77,7 +75,7 @@ export default function TutorialStatIntroRoute() {
                   <View
                     style={[
                       styles.featureIconContainer,
-                      { backgroundColor: palette.accentOverlay15 },
+                      { backgroundColor: palette.accentTintStrong },
                     ]}>
                     <MaterialCommunityIcons
                       name={feature.icon}
@@ -86,9 +84,7 @@ export default function TutorialStatIntroRoute() {
                     />
                   </View>
                   <View style={styles.featureText}>
-                    <ThemedText style={[styles.featureTitle, { color: palette.textInverse }]}>
-                      {feature.title}
-                    </ThemedText>
+                    <ThemedText style={styles.featureTitle}>{feature.title}</ThemedText>
                     <ThemedText style={[styles.featureDescription, { color: palette.textMuted }]}>
                       {feature.description}
                     </ThemedText>
@@ -105,7 +101,7 @@ export default function TutorialStatIntroRoute() {
                   onPress={handleStart}
                   style={({ pressed }) => [
                     styles.ctaButton,
-                    { backgroundColor: pressed ? palette.accentOverlay30 : palette.accent },
+                    { backgroundColor: pressed ? palette.accentTintBorder : palette.accent },
                   ]}>
                   <ThemedText style={[styles.ctaText, { color: palette.textOnAccent }]}>
                     Start Tutorial

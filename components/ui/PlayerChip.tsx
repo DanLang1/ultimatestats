@@ -7,7 +7,7 @@ import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { getContrastingTextColor } from '@/lib/colorUtils';
 import { MatchingType, PlayerRole } from '@/lib/storage/types';
-import { useSettingsStore } from '@/store/settingsStore';
+import { useTrackedSettingsStore } from '@/store/settingsStore';
 import { Fonts } from '@/theme/theme';
 
 export interface PlayerChipRestriction {
@@ -28,7 +28,7 @@ interface PlayerChipProps {
   compact?: boolean;
   selectionCard?: boolean;
   restriction?: PlayerChipRestriction;
-  /** Use modal-appropriate colors (modalText, modalTextMuted) */
+  /** Use the border color for chips shown in a modal. */
   useModalColors?: boolean;
   onPress: () => void;
 }
@@ -60,13 +60,13 @@ export function PlayerChip({
 }: PlayerChipProps) {
   const { sizeClass } = useLayout();
   const { palette } = useTheme();
-  const { mmpColor, fmpColor } = useSettingsStore();
+  const { mmpColor, fmpColor } = useTrackedSettingsStore();
   const styles = createStyles(sizeClass);
 
   const activeColor = getMatchingColor(matchingType, fmpColor, mmpColor, palette.accent);
   const roleColor = getMatchingColor(matchingType, fmpColor, mmpColor, palette.textMuted);
 
-  // Text colors - use luminance-based contrast when selected, modal variants when useModalColors is true
+  // Selected text contrasts with the fill by luminance; useModalColors only changes the border.
   const selectedTextColor = getContrastingTextColor(activeColor);
 
   const borderColor = getBorderColor({
@@ -82,24 +82,15 @@ export function PlayerChip({
   const textColor = getTextColor({
     selected,
     isActive,
-    useModalColors,
     selectedTextColor,
-    activeTextColor: palette.textInverse,
+    activeTextColor: palette.text,
     inactiveTextColor: palette.textMuted,
-    modalTextColor: palette.modalText,
-    modalMutedTextColor: palette.modalTextMuted,
   });
-  const subtitleColor = getSubtitleColor(
-    selected,
-    useModalColors,
-    selectedTextColor,
-    palette.modalTextMuted,
-    palette.textMuted,
-  );
+  const subtitleColor = selected ? selectedTextColor : palette.textMuted;
 
   const handlePress = disabled ? undefined : (restriction?.onPress ?? onPress);
 
-  const unselectedBackground = selectionCard ? 'transparent' : palette.overlay12;
+  const unselectedBackground = selectionCard ? 'transparent' : palette.overlay10;
   const displaySubtitle = selectionCard
     ? [number ? `#${number}` : undefined, subtitle].filter(Boolean).join(' · ')
     : subtitle;
@@ -234,36 +225,19 @@ function getBorderColor({
 function getTextColor({
   selected,
   isActive,
-  useModalColors,
   selectedTextColor,
   activeTextColor,
   inactiveTextColor,
-  modalTextColor,
-  modalMutedTextColor,
 }: {
   selected: boolean;
   isActive: boolean;
-  useModalColors: boolean;
   selectedTextColor: string;
   activeTextColor: string;
   inactiveTextColor: string;
-  modalTextColor: string;
-  modalMutedTextColor: string;
 }): string {
   if (selected) return selectedTextColor;
-  if (isActive) return useModalColors ? modalTextColor : activeTextColor;
-  return useModalColors ? modalMutedTextColor : inactiveTextColor;
-}
-
-function getSubtitleColor(
-  selected: boolean,
-  useModalColors: boolean,
-  selectedTextColor: string,
-  modalMutedTextColor: string,
-  textMutedColor: string,
-): string {
-  if (selected) return selectedTextColor;
-  return useModalColors ? modalMutedTextColor : textMutedColor;
+  if (isActive) return activeTextColor;
+  return inactiveTextColor;
 }
 
 interface PlayerChipStyleOptions {

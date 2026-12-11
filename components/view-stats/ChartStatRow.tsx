@@ -24,9 +24,7 @@ export default function ChartStatRow({ stats }: ChartStatRowProps) {
     <View style={styles.row}>
       {stats.map((stat) => (
         <View key={stat.label} style={styles.stat}>
-          <ThemedText style={[styles.value, { color: palette.textInverse }]}>
-            {stat.display}
-          </ThemedText>
+          <ThemedText style={styles.value}>{stat.display}</ThemedText>
           <ThemedText style={[styles.label, { color: palette.textMuted }]}>{stat.label}</ThemedText>
         </View>
       ))}

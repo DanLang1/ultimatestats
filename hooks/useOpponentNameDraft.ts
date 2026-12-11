@@ -1,9 +1,9 @@
 import { useState } from 'react';
 
-import { useSettingsStore } from '@/store/settingsStore';
+import { useSettingsStore, useTrackedSettingsStore } from '@/store/settingsStore';
 
 export function useOpponentNameDraft() {
-  const otherSideTeamName = useSettingsStore((state) => state.otherSideTeamName);
+  const { otherSideTeamName } = useTrackedSettingsStore();
   const [opponentNameDraft, setOpponentNameDraft] = useState(otherSideTeamName);
 
   const [isEditingOpponentName, setIsEditingOpponentName] = useState(false);

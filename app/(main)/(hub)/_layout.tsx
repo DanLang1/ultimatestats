@@ -14,7 +14,7 @@ export default function HubLayout() {
       tabBar={(props) => <HubTabBar {...props} />}
       screenOptions={{
         headerShown: false,
-        sceneStyle: { backgroundColor: palette.primary },
+        sceneStyle: { backgroundColor: palette.background },
       }}>
       <Tabs.Screen name="(home)" options={{ title: 'Home', tabBarButtonTestID: 'hub-tab-home' }} />
       <Tabs.Screen name="(game)" options={{ title: 'Game', tabBarButtonTestID: 'hub-tab-game' }} />

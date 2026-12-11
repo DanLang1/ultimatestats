@@ -6,7 +6,7 @@ import { getFooterActionHeight } from '@/components/advancedTracking/bottomCard/
 import { useTheme } from '@/context/ThemeContext';
 import { VoiceStatCommandsControls } from '@/hooks/advancedTracking/useVoiceStatCommands';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
-import { useTutorialStore } from '@/store/tutorialStore';
+import { useTrackedTutorialStore, useTutorialStore } from '@/store/tutorialStore';
 import { Palette } from '@/theme/theme';
 
 import { AdvancedVoiceHintModal } from './AdvancedVoiceHintModal';
@@ -20,7 +20,7 @@ export const TrackerVoiceButton = ({ controls, disabled }: TrackerVoiceButtonPro
   const { palette } = useTheme();
   const { sizeClass, isCompactHeight } = useLayout();
   const styles = createStyles(sizeClass, isCompactHeight);
-  const hasSeenAdvancedVoiceHint = useTutorialStore((state) => state.hasSeenAdvancedVoiceHint);
+  const { hasSeenAdvancedVoiceHint } = useTrackedTutorialStore();
   const [showVoiceHint, setShowVoiceHint] = useState(false);
 
   const isActive = controls.isListening;

@@ -21,8 +21,8 @@ import { resolveTeamName } from '@/lib/playerUtils';
 import { shareCsvExport } from '@/lib/shareCsvExport';
 import { GameEvent, Player, SavedGame, SavedTeam } from '@/lib/storage';
 import { GameKind } from '@/lib/storage/types';
-import { useSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
-import { useTeamStore } from '@/store/teamStore';
+import { useTrackedSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
+import { useTrackedTeamStore } from '@/store/teamStore';
 
 export interface BasicCombinedStats {
   kind: 'basic';
@@ -95,9 +95,9 @@ function combineBasicGames(
 /** Combined results for one team's games of one kind, plus their CSV export. */
 export function useCombinedStats(kind: GameKind, gameIds: string[]) {
   const { showAlert } = useAlert();
-  const teams = useTeamStore((state) => state.teams);
+  const { teams } = useTrackedTeamStore();
   const savedGames = useSavedBasicGames();
-  const basicGamesLoadStatus = useSavedBasicGamesStore((state) => state.savedGamesLoadStatus);
+  const { savedGamesLoadStatus: basicGamesLoadStatus } = useTrackedSavedBasicGamesStore();
   const { data: completedAdvancedSavedGameSummaries } = useCompletedAdvancedGameSummaries();
   const gameIdSet = new Set(gameIds);
 

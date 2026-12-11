@@ -2,10 +2,10 @@ import { Redirect, usePathname } from 'expo-router';
 
 import LiveScoreboard from '@/components/basic/scoreboard/LiveScoreboard';
 import { useStatsTutorialPending } from '@/hooks/basic/useStatsTutorialPending';
-import { useGameStore } from '@/store/basic/gameStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
 
 export default function BasicScoreboard() {
-  const { currentGameStatus, isPostGameFlowPending } = useGameStore();
+  const { currentGameStatus, isPostGameFlowPending } = useTrackedGameStore();
   const statsTutorialPending = useStatsTutorialPending();
   const pathname = usePathname();
 

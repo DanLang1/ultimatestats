@@ -22,11 +22,11 @@ export function StatEntryHeader({ teamName, step, badgeValue, badgeLabel }: Stat
 
   return (
     <View style={styles.container}>
-      <ThemedText style={[styles.teamName, { color: palette.modalText }]}>{teamName}</ThemedText>
+      <ThemedText style={[styles.teamName, { color: palette.text }]}>{teamName}</ThemedText>
       <Animated.Text
         key={step}
         entering={FadeIn.duration(300)}
-        style={[styles.stepLabel, { color: palette.modalText }]}>
+        style={[styles.stepLabel, { color: palette.text }]}>
         {step === 'goal' ? 'Who scored?' : 'Who threw the assist?'}
       </Animated.Text>
 
@@ -35,7 +35,7 @@ export function StatEntryHeader({ teamName, step, badgeValue, badgeLabel }: Stat
           entering={FadeIn}
           style={[
             styles.badge,
-            { backgroundColor: palette.accentOverlay15, borderColor: palette.accent },
+            { backgroundColor: palette.accentTintStrong, borderColor: palette.accent },
           ]}>
           <ThemedText style={[styles.badgeLabel, { color: palette.accent }]}>
             {badgeLabel || 'SELECTED'}

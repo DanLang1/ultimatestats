@@ -7,6 +7,7 @@ import { hasReachedGameTo } from '@/lib/basic/gameUtils';
 import { reportHydrationError } from '@/lib/sentry';
 import type { SavedGame } from '@/lib/storage/types';
 import { isRecord } from '@/lib/utils';
+import { createTrackedStoreHook } from '@/store/createTrackedStoreHook';
 
 import { GameState } from './gameStore.types';
 import { createLiveGameSlice } from './slices/liveGameSlice';
@@ -178,3 +179,5 @@ export function selectNextPointLineStatus(state: GameState): NextPointLineStatus
 export function selectIsDecidedBetweenPoints(state: GameState): boolean {
   return hasNoPointInPlay(state) && hasReachedGameTo(state);
 }
+
+export const useTrackedGameStore = createTrackedStoreHook(useGameStore);

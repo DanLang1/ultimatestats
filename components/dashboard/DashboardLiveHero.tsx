@@ -19,7 +19,7 @@ export default function DashboardLiveHero({ onResume }: DashboardLiveHeroProps) 
   const { palette } = useTheme();
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
-  const opponentNameColor = liveScore.isScrimmage ? palette.textInverse : palette.textMuted;
+  const opponentNameColor = liveScore.isScrimmage ? palette.text : palette.textMuted;
 
   return (
     <View
@@ -37,7 +37,7 @@ export default function DashboardLiveHero({ onResume }: DashboardLiveHeroProps) 
 
       <View style={styles.matchupRow}>
         <View style={styles.matchup}>
-          <ThemedText style={[styles.teamName, { color: palette.textInverse }]} numberOfLines={2}>
+          <ThemedText style={styles.teamName} numberOfLines={2}>
             {liveScore.myTeamName}
           </ThemedText>
           <ThemedText style={[styles.opponentLine, { color: palette.textMuted }]} numberOfLines={1}>

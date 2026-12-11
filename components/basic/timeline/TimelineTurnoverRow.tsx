@@ -47,10 +47,10 @@ export default function TimelineTurnoverRow({
   const eventBgColor = getEventBackgroundColor(turnover.type, isOpponent, palette);
   const longPressBorderColor = getLongPressBorderColor(turnover.type, isOpponent, palette);
   const displayLabel = getDisplayLabel(turnover.type, isOpponent, label);
-  const playerColor = getPlayerColor(turnoverMatchingType, mmpColor, fmpColor, palette.textInverse);
+  const playerColor = getPlayerColor(turnoverMatchingType, mmpColor, fmpColor, palette.text);
   const player2Color = isOpponent
     ? palette.textMuted
-    : getPlayerColor(turnover2MatchingType, mmpColor, fmpColor, palette.textInverse);
+    : getPlayerColor(turnover2MatchingType, mmpColor, fmpColor, palette.text);
 
   return (
     <TimelineInteractiveRow
@@ -69,15 +69,11 @@ export default function TimelineTurnoverRow({
             borderWidth: 1,
           },
         ]}>
-        <ThemedText style={[styles.eventLabel, { color: palette.textInverse }]}>
-          {displayLabel}
-        </ThemedText>
+        <ThemedText style={styles.eventLabel}>{displayLabel}</ThemedText>
         {!isOpponent && (
           <>
             {turnover.type === 'fiftyfifty' && turnoverPlayer2Name && (
-              <ThemedText style={[styles.eventLabel, { color: palette.textInverse, opacity: 0.7 }]}>
-                Thr:
-              </ThemedText>
+              <ThemedText style={[styles.eventLabel, { opacity: 0.7 }]}>Thr:</ThemedText>
             )}
             <ThemedText
               style={[
@@ -100,7 +96,7 @@ export default function TimelineTurnoverRow({
               style={[
                 styles.eventLabel,
                 {
-                  color: isOpponent ? palette.textMuted : palette.textInverse,
+                  color: isOpponent ? palette.textMuted : palette.text,
                   opacity: 0.7,
                 },
               ]}>

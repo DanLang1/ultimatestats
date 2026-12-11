@@ -5,7 +5,7 @@ import {
   getSideScore,
 } from '@/lib/advancedTracking/trackingUtils';
 import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
-import { useGameStore } from '@/store/basic/gameStore';
+import { useTrackedGameStore } from '@/store/basic/gameStore';
 import { selectCurrentTeam, useTeamStore } from '@/store/teamStore';
 
 export interface LiveGameScore {
@@ -23,9 +23,11 @@ export function useLiveGameScore(): LiveGameScore {
   const { kind } = useActiveGameSession();
   const liveAdvancedGame = useAdvancedTrackingStore(getLiveInProgressGame);
   const basicTeam1Name = useTeamStore((state) => selectCurrentTeam(state).name);
-  const basicTeam2Name = useGameStore((state) => state.team2Name);
-  const basicTeam1Score = useGameStore((state) => state.team1Score);
-  const basicTeam2Score = useGameStore((state) => state.team2Score);
+  const {
+    team2Name: basicTeam2Name,
+    team1Score: basicTeam1Score,
+    team2Score: basicTeam2Score,
+  } = useTrackedGameStore();
 
   if (kind === 'none') throw new Error('No game in progress.');
   if (kind === 'basic') {

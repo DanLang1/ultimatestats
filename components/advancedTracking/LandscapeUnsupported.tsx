@@ -54,7 +54,6 @@ function createStyles(palette: Palette, sizeClass: SizeClass) {
       marginBottom: scaleBySizeClass(20, sizeClass),
     },
     title: {
-      color: palette.textPrimary,
       fontSize: scaleBySizeClass(20, sizeClass),
       fontFamily: Fonts.bold,
       textAlign: 'center',

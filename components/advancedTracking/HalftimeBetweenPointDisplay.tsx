@@ -15,7 +15,7 @@ import {
   getCurrentPendingNextPointLineSelection,
   resolvePendingNextPointLines,
 } from '@/store/advancedTracking/pendingLineSelection';
-import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
+import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
 import { Fonts } from '@/theme/theme';
 
 import { HalftimeTimer } from './HalftimeTimer';
@@ -42,7 +42,7 @@ export const HalftimeBetweenPointDisplay = ({
   const { isLandscape, sizeClass } = useLayout();
   const styles = createStyles(sizeClass, isLandscape);
   const { pendingNextPointLineSelection, undoLastOperation, undoStack } =
-    useAdvancedTrackingStore();
+    useTrackedAdvancedTrackingStore();
   const showStandaloneUndo = isStandaloneUndo(undoStack.at(-1));
   const lineSize = getLineSize(game);
 
@@ -97,16 +97,16 @@ export const HalftimeBetweenPointDisplay = ({
 
           <View style={styles.statsSection}>
             <View style={styles.statCardRow}>
-              <View style={[styles.statCard, { backgroundColor: palette.accentOverlay10 }]}>
-                <ThemedText style={[styles.statValue, { color: palette.textInverse }]}>
+              <View style={[styles.statCard, { backgroundColor: palette.accentTint }]}>
+                <ThemedText style={styles.statValue}>
                   {teamStats.holds}/{teamStats.oPoints}
                 </ThemedText>
                 <ThemedText style={[styles.statLabel, { color: palette.textMuted }]}>
                   HOLD
                 </ThemedText>
               </View>
-              <View style={[styles.statCard, { backgroundColor: palette.successOverlay10 }]}>
-                <ThemedText style={[styles.statValue, { color: palette.textInverse }]}>
+              <View style={[styles.statCard, { backgroundColor: palette.successTint }]}>
+                <ThemedText style={styles.statValue}>
                   {teamStats.breaks}/{teamStats.dPoints}
                 </ThemedText>
                 <ThemedText style={[styles.statLabel, { color: palette.textMuted }]}>
@@ -132,9 +132,7 @@ export const HalftimeBetweenPointDisplay = ({
                         <ThemedText style={[styles.performerRank, { color: palette.accent }]}>
                           {index + 1}
                         </ThemedText>
-                        <ThemedText
-                          style={[styles.performerName, { color: palette.textInverse }]}
-                          numberOfLines={1}>
+                        <ThemedText style={styles.performerName} numberOfLines={1}>
                           {performer.name}
                         </ThemedText>
                       </View>
@@ -236,7 +234,7 @@ export const HalftimeBetweenPointDisplay = ({
               <MaterialCommunityIcons
                 name="undo"
                 size={scaleBySizeClass(22, sizeClass)}
-                color={palette.textInverse}
+                color={palette.text}
               />
             </Pressable>
           )}
@@ -250,7 +248,7 @@ export const HalftimeBetweenPointDisplay = ({
             testID="halftime-between-point-start-next"
             style={({ pressed }) => [
               styles.actionButton,
-              { borderColor: palette.accent, backgroundColor: palette.accentOverlay10 },
+              { borderColor: palette.accent, backgroundColor: palette.accentTint },
               pressed && { opacity: 0.7 },
             ]}
             onPress={handleStartSecondHalf}>

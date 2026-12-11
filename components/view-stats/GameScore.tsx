@@ -30,7 +30,7 @@ export default function GameScore({
   const styles = createStyles(sizeClass);
 
   // Ties and scrimmages have no side to credit, so our score stays neutral.
-  let scoreColor = palette.textInverse;
+  let scoreColor = palette.text;
   if (!isScrimmage && myScore > opponentScore) scoreColor = palette.success;
   else if (!isScrimmage && myScore < opponentScore) scoreColor = palette.danger;
 

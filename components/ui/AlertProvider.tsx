@@ -83,7 +83,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
           <View
             style={[
               styles.container,
-              { backgroundColor: palette.secondary, borderColor: palette.overlay20 },
+              { backgroundColor: palette.elevatedBg, borderColor: palette.overlay20 },
             ]}>
             <Pressable
               style={[styles.closeButton, { backgroundColor: palette.overlay10 }]}
@@ -96,9 +96,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
               />
             </Pressable>
 
-            <ThemedText style={[styles.title, { color: palette.textInverse }]}>
-              {options?.title}
-            </ThemedText>
+            <ThemedText style={styles.title}>{options?.title}</ThemedText>
             {options?.message && (
               <ThemedText style={[styles.message, { color: palette.textMuted }]}>
                 {options.message}
@@ -109,7 +107,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
                 style={[
                   styles.input,
                   {
-                    color: palette.textInverse,
+                    color: palette.text,
                     borderColor: palette.overlay20,
                     backgroundColor: palette.overlay05,
                   },
@@ -133,9 +131,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
                       pressed && styles.buttonPressed,
                     ]}
                     onPress={handleDismiss}>
-                    <ThemedText style={[styles.buttonText, { color: palette.textInverse }]}>
-                      Cancel
-                    </ThemedText>
+                    <ThemedText style={styles.buttonText}>Cancel</ThemedText>
                   </Pressable>
                   <Pressable
                     style={({ pressed }) => [
@@ -173,7 +169,7 @@ export function AlertProvider({ children }: { children: React.ReactNode }) {
                         <ThemedText
                           style={[
                             styles.buttonText,
-                            { color: isCancel ? palette.textInverse : palette.textOnAccent },
+                            { color: isCancel ? palette.text : palette.textOnAccent },
                           ]}>
                           {button.text}
                         </ThemedText>
