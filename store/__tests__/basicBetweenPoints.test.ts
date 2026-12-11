@@ -82,3 +82,28 @@ it('keeps the next point playable when the hard cap expires between points with 
   expect(selectIsBetweenPoints(useGameStore.getState())).toBe(true);
   expect(selectIsDecidedBetweenPoints(useGameStore.getState())).toBe(false);
 });
+
+it('starts each halftime break with a fresh countdown, even after the break was undone', () => {
+  useGameStore.setState({
+    gameTo: 15,
+    baseGameTo: 15,
+    autoHalftimeEnabled: true,
+    team2Score: 7,
+    currentPoint: 8,
+    possession: 'team2',
+    currentPointStartTime: Date.now(),
+  });
+  const { halftimeTimeLeft: defaultBreakSeconds } = useGameStore.getState();
+  useGameStore.getState().incrementScore(false);
+  useGameStore.getState().setHalftimeTimeLeft(60);
+  useGameStore.getState().setHalftimeEndTime(Date.now() + 60_000);
+
+  useGameStore.getState().undoLastAction();
+  useGameStore.getState().incrementScore(false);
+
+  expect(useGameStore.getState()).toMatchObject({
+    isHalftimeBreak: true,
+    halftimeEndTime: null,
+    halftimeTimeLeft: defaultBreakSeconds,
+  });
+});

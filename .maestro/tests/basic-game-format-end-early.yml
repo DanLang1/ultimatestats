@@ -58,7 +58,7 @@ tags:
       text: '1'
     timeout: 5000
 - assertNotVisible:
-    id: 'halftime-modal-continue'
+    id: 'between-points-halftime'
 
 # End the game early from Game Status; the 1-0 result is saved.
 - tapOn:

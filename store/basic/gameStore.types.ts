@@ -117,7 +117,7 @@ export interface LiveGameSlice {
    */
   startGame: () => void;
   setGameToInGame: (score: number) => void;
-  incrementScore: (isTeam1: boolean) => { didIncrement: boolean; isHalftime: boolean };
+  incrementScore: (isTeam1: boolean) => { didIncrement: boolean };
   triggerHalftimeEarly: () => boolean;
   undoLastAction: () => boolean; // Returns true if something was undone
   toggleTimeout: (isTeam1: boolean, index: number) => void;

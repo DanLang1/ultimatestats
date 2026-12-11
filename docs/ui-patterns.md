@@ -13,7 +13,7 @@ switcher pill can stay centered without measuring.
 ## Modals
 
 - Exit with `router.back()`. Use `router.dismissTo(...)` only when the target may not be directly
-  underneath (the modal can be reached by `<Redirect>`, as `HalftimeModal` is) or the exit must
+  underneath (the modal can be reached by `<Redirect>`) or the exit must
   change the target's params (`AdvancedGameSelectorModal` game selection).
 - Never call `showAlert` (`components/ui/AlertProvider.tsx`) from a modal route. Its root RN
   `<Modal>` cannot present over an Expo Router modal on iOS; it stays invisible and keeps swallowing

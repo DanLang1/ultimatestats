@@ -9,7 +9,7 @@ import {
   ActionBarAction,
   ScoreboardActionBar,
 } from '@/components/basic/scoreboard/ScoreboardActionBar';
-import SettingsBar from '@/components/basic/scoreboard/SettingsBar';
+import SettingsBar, { SETTINGS_BAR_MIN_HEIGHT } from '@/components/basic/scoreboard/SettingsBar';
 import TeamScoreSection from '@/components/basic/scoreboard/TeamScoreSection';
 import { TimeoutIndicator } from '@/components/basic/scoreboard/TimeoutDots';
 import { StatEntryOverlay } from '@/components/basic/stat-entry/StatEntryOverlay';
@@ -28,6 +28,7 @@ import { getContrastingTextColor } from '@/lib/colorUtils';
 import {
   selectIsBetweenPoints,
   selectIsDecidedBetweenPoints,
+  selectIsOnHalftimeBreak,
   selectNextPointLineStatus,
   useGameStore,
 } from '@/store/basic/gameStore';
@@ -67,12 +68,14 @@ export default function LiveScoreboard() {
     addTurnoverEvent,
     currentGameStatus,
     startPoint,
+    clearHalftimeBreak,
     pendingTimeoutModal,
     eventToastSignal,
     clearEventToastSignal,
   } = useGameStore();
   const isBetweenPoints = useGameStore(selectIsBetweenPoints);
   const hasReachedGameTotal = useGameStore(selectIsDecidedBetweenPoints);
+  const isOnHalftimeBreak = useGameStore(selectIsOnHalftimeBreak);
   const nextPointLineStatus = useGameStore(selectNextPointLineStatus);
   const finishGame = useFinishBasicGame();
   const [isFinishingGame, setIsFinishingGame] = useState(false);
@@ -132,13 +135,20 @@ export default function LiveScoreboard() {
     router.push('/timeout-modal');
   };
 
-  // Starting the point is the pull, so it also ends a timeout taken between points.
+  // Starting the point is the pull, so it also ends a timeout taken between points and the
+  // halftime break. A score-only game has no point to start: its halves just score again.
   const handleStartPoint = () => {
     if (pendingTimeoutModal) {
       endTimeout();
     }
 
-    startPoint();
+    if (isOnHalftimeBreak) {
+      clearHalftimeBreak();
+    }
+
+    if (statTrackingEnabled) {
+      startPoint();
+    }
   };
 
   // A stat-tracking game stays on the scoreboard while it saves; the route then redirects the
@@ -168,7 +178,7 @@ export default function LiveScoreboard() {
       endTimeout();
     }
 
-    const { didIncrement, isHalftime } = incrementScore(isTeam1);
+    const { didIncrement } = incrementScore(isTeam1);
 
     if (!didIncrement) return;
 
@@ -182,11 +192,6 @@ export default function LiveScoreboard() {
       } else {
         await finishGame(() => router.push('/game-complete'));
       }
-      return;
-    }
-
-    if (isHalftime) {
-      router.push('/halftime-modal');
     }
   };
 
@@ -216,11 +221,12 @@ export default function LiveScoreboard() {
   // A finished game keeps the panel while it saves. Finish game is the way out when the game
   // total is reached but the game is unsaved: after a failed save, or reopening the app on one.
   const isGameOver = hasReachedGameTotal || isFinishingGame;
-  const showBetweenPointsPanel = isBetweenPoints || isGameOver;
+  const isHalftime = isOnHalftimeBreak && !isGameOver;
+  const showBetweenPointsPanel = isBetweenPoints || isGameOver || isHalftime;
 
   // Between points a tap on a team half scores nothing, so it points at the panel instead.
   const handleBlockedScoreTap = () => {
-    const needsLine = lineCallingEnabled && nextPointLineStatus === 'needed';
+    const needsLine = statTrackingEnabled && lineCallingEnabled && nextPointLineStatus === 'needed';
     let message = 'Start the point first';
     let icon: EventIconInfo = { name: 'play' };
     if (isGameOver) {
@@ -229,6 +235,8 @@ export default function LiveScoreboard() {
     } else if (needsLine) {
       message = 'Set the line first';
       icon = { name: 'account-group' };
+    } else if (isHalftime) {
+      message = 'Start the 2nd half first';
     }
 
     nudgePrimaryAction();
@@ -239,8 +247,15 @@ export default function LiveScoreboard() {
   const showEditLineButton =
     lineCallingEnabled && currentGameStatus !== 'finished' && !showBetweenPointsPanel;
   const showActionBar = (statTrackingEnabled || pendingTimeoutModal) && !showBetweenPointsPanel;
-  const onTimeoutUse = isGameOver ? undefined : handleTimeoutUse;
+  // A timeout cannot be taken once the game is over or during the halftime break.
+  const onTimeoutUse = isGameOver || isHalftime ? undefined : handleTimeoutUse;
   const onBlockedScoreTap = showBetweenPointsPanel ? handleBlockedScoreTap : undefined;
+  // In landscape the settings bar lies across the top of both halves. The panel makes the halves
+  // shorter, so their centered content has to start below the bar to keep the timeouts clear.
+  const landscapeBarClearance =
+    layout.isLandscape && showBetweenPointsPanel
+      ? getSizeClassValue(SETTINGS_BAR_MIN_HEIGHT, layout.sizeClass)
+      : 0;
   // The panel sits under team 2's half, so the half no longer borders the screen edge.
   const team2BottomInset = showBetweenPointsPanel ? 0 : bottomSafeInset;
 
@@ -257,7 +272,7 @@ export default function LiveScoreboard() {
           textColor={getContrastingTextColor(team1Color)}
           backgroundColor={team1Color}
           isCompactVertical={isCompactVertical}
-          contentInsetTop={topSafeInset}
+          contentInsetTop={topSafeInset + landscapeBarClearance}
           contentInsetBottom={centerBarClearance}
           timeouts={team1Combined}
           onTimeoutUse={onTimeoutUse && ((index) => onTimeoutUse(true, index))}
@@ -305,7 +320,7 @@ export default function LiveScoreboard() {
           textColor={getContrastingTextColor(team2Color)}
           backgroundColor={team2Color}
           isCompactVertical={isCompactVertical}
-          contentInsetTop={centerBarClearance}
+          contentInsetTop={centerBarClearance + landscapeBarClearance}
           contentInsetBottom={team2BottomInset}
           timeouts={team2Combined}
           onTimeoutUse={onTimeoutUse && ((index) => onTimeoutUse(false, index))}
@@ -317,6 +332,7 @@ export default function LiveScoreboard() {
         <BetweenPointsPanel
           isGameOver={isGameOver}
           isFinishingGame={isFinishingGame}
+          isHalftime={isHalftime}
           primaryActionNudgeStyle={primaryActionNudgeStyle}
           onPrimaryPress={isGameOver ? finishStatTrackingGame : handleStartPoint}
           onOpenLineEditor={() => router.push('/line-editor')}

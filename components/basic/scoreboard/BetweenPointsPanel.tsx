@@ -3,6 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View, ViewStyle } from 'react
 import Animated, { AnimatedStyle } from 'react-native-reanimated';
 
 import { BetweenPointsRowLabel } from '@/components/basic/scoreboard/BetweenPointsRowLabel';
+import { HalftimeHeader } from '@/components/basic/scoreboard/HalftimeHeader';
 import { LastPointSummary } from '@/components/basic/scoreboard/LastPointSummary';
 import { PendingTimeoutHeader } from '@/components/basic/scoreboard/PendingTimeoutHeader';
 import { ThemedText } from '@/components/ThemedText';
@@ -17,9 +18,10 @@ interface BetweenPointsPanelProps {
   /** The game is saving, or has reached its total and is waiting to be finished. */
   isGameOver: boolean;
   isFinishingGame: boolean;
+  isHalftime: boolean;
   /** Pulses the primary button when a tap on a team half scores nothing. */
   primaryActionNudgeStyle: AnimatedStyle<ViewStyle>;
-  /** Start point, or Finish game once the game is over. */
+  /** Start point, Start 2nd half at halftime, or Finish game once the game is over. */
   onPrimaryPress: () => void;
   onEndTimeout: () => void;
   /** Set line, and Edit line once the next point's line is settled. */
@@ -28,12 +30,16 @@ interface BetweenPointsPanelProps {
 
 /**
  * Docked under the scoreboard while a stat-tracking game is between points: a Last row for the
- * last point (a pending timeout takes its place), a Next row for the next point, and Start point (Finish game once the game is decided). With line
- * calling on, Set line takes Start point's place until the next point's line is set or skipped.
+ * last point (a pending timeout or the halftime break takes its place), a Next row for the next
+ * point, and Start point (Finish game once the game is decided). With line calling on, Set line
+ * takes Start point's place until the next point's line is set or skipped.
+ *
+ * A score-only game shows it only for the halftime break, without the Next row.
  */
 export function BetweenPointsPanel({
   isGameOver,
   isFinishingGame,
+  isHalftime,
   primaryActionNudgeStyle,
   onPrimaryPress,
   onEndTimeout,
@@ -43,7 +49,8 @@ export function BetweenPointsPanel({
   const { isLandscape, sizeClass } = useLayout();
   const styles = createStyles(isLandscape, sizeClass);
   const currentTeam = useCurrentTeam();
-  const { currentPoint, possession, pendingTimeoutModal, events, team2Name } = useGameStore();
+  const { currentPoint, possession, pendingTimeoutModal, events, team2Name, statTrackingEnabled } =
+    useGameStore();
   const nextPointLineStatus = useGameStore(selectNextPointLineStatus);
   const { lineCallingEnabled } = useSettingsStore();
 
@@ -61,7 +68,8 @@ export function BetweenPointsPanel({
   const weReceive = possession === 'team1';
   const pullRole = weReceive ? 'We receive' : 'We pull';
 
-  const showsLineControls = lineCallingEnabled && !isGameOver;
+  const showsNextPoint = statTrackingEnabled && !isGameOver;
+  const showsLineControls = lineCallingEnabled && showsNextPoint;
   const needsLine = showsLineControls && nextPointLineStatus === 'needed';
   const showsEditLine = showsLineControls && nextPointLineStatus !== 'needed';
   const firstPointHint = needsLine
@@ -69,7 +77,7 @@ export function BetweenPointsPanel({
     : 'Tap Start point at the pull to time the point.';
   const editLineLabel = nextPointLineStatus === 'set' ? 'Edit line' : 'Set line';
 
-  let primaryLabel = 'Start point';
+  let primaryLabel = isHalftime ? 'Start 2nd half' : 'Start point';
   let primaryTestID = 'between-points-start';
   let primaryIcon: 'play' | 'account-group' | 'flag-checkered' = 'play';
   let handlePrimaryPress = onPrimaryPress;
@@ -86,6 +94,13 @@ export function BetweenPointsPanel({
   const primaryContentColor = isFinishingGame ? palette.textMuted : palette.textOnAccent;
   const hasSecondaryAction = pendingTimeoutTeamName !== null;
 
+  let topRow = <LastPointSummary firstPointHint={firstPointHint} />;
+  if (pendingTimeoutTeamName !== null) {
+    topRow = <PendingTimeoutHeader teamName={pendingTimeoutTeamName} />;
+  } else if (isHalftime) {
+    topRow = <HalftimeHeader />;
+  }
+
   return (
     <View
       key={isLandscape ? 'landscape' : 'portrait'}
@@ -95,15 +110,12 @@ export function BetweenPointsPanel({
         { backgroundColor: palette.statsCardBg, borderTopColor: palette.overlay10 },
       ]}>
       <View style={styles.info}>
-        {pendingTimeoutTeamName !== null ? (
-          <PendingTimeoutHeader teamName={pendingTimeoutTeamName} />
-        ) : (
-          <LastPointSummary firstPointHint={firstPointHint} />
-        )}
+        {topRow}
 
-        {isGameOver ? (
+        {isGameOver && (
           <ThemedText style={[styles.title, { color: palette.textInverse }]}>Game over</ThemedText>
-        ) : (
+        )}
+        {showsNextPoint && (
           <View testID="between-points-next-point" style={styles.nextRow}>
             <BetweenPointsRowLabel label="Next" />
             <View style={styles.nextPoint}>
@@ -260,8 +272,10 @@ function createStyles(isLandscape: boolean, sizeClass: SizeClass) {
       gap: scaleBySizeClass(8, sizeClass),
       paddingHorizontal: scaleBySizeClass(16, sizeClass),
     },
+    // In landscape the buttons sit beside the text and keep their own width; growing there would
+    // take the whole row and squeeze the text out.
     primaryButton: {
-      flexGrow: 1,
+      flexGrow: isLandscape ? 0 : 1,
       minWidth: scaleBySizeClass(isLandscape ? 156 : 180, sizeClass),
     },
     // End timeout keeps its full label; the primary button takes the rest of the row.

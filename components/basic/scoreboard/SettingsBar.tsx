@@ -21,6 +21,8 @@ interface SettingsBarProps {
   isUndoDisabled?: boolean;
 }
 
+export const SETTINGS_BAR_MIN_HEIGHT = { small: 50, medium: 58, large: 64 } as const;
+
 export default function SettingsBar({ onUndo, isUndoDisabled = false }: SettingsBarProps) {
   const { timeLeft, isActive, toggleTimer } = useGameTimer();
   const { isSoftCap, softCapPending, events, statTrackingEnabled, currentPoint } = useGameStore();
@@ -155,7 +157,7 @@ export default function SettingsBar({ onUndo, isUndoDisabled = false }: Settings
 function createStyles(isLandscape: boolean, sizeClass: SizeClass) {
   const horizontalPadding = getSizeClassValue({ small: 20, medium: 24, large: 28 }, sizeClass);
   const verticalPadding = getSizeClassValue({ small: 10, medium: 12, large: 14 }, sizeClass);
-  const minHeight = getSizeClassValue({ small: 50, medium: 58, large: 64 }, sizeClass);
+  const minHeight = getSizeClassValue(SETTINGS_BAR_MIN_HEIGHT, sizeClass);
   const gap = getSizeClassValue({ small: 15, medium: 18, large: 22 }, sizeClass);
   const timerTextSize = getSizeClassValue({ small: 20, medium: 22, large: 24 }, sizeClass);
   const ratioTextSize = getSizeClassValue({ small: 18, medium: 20, large: 22 }, sizeClass);

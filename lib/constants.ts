@@ -84,6 +84,3 @@ export const MODAL_MAX_WIDTH_INFO = { small: 400, medium: 520, large: 600 } as c
 
 /** Picker/number-input modal (e.g. EditDurationModal, NumberPickerModal). */
 export const MODAL_MAX_WIDTH_PICKER = { small: 420, medium: 520, large: 580 } as const;
-
-/** Large content modal (e.g. HalftimeModal). */
-export const MODAL_MAX_WIDTH_LARGE = { small: 680, medium: 780, large: 880 } as const;

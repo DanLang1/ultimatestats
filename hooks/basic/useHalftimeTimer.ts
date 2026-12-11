@@ -4,13 +4,8 @@ import { useGameStore } from '@/store/basic/gameStore';
 
 /** Halftime break countdown, adjusted in whole minutes. */
 export function useHalftimeTimer() {
-  const {
-    halftimeEndTime,
-    setHalftimeEndTime,
-    halftimeTimeLeft,
-    setHalftimeTimeLeft,
-    clearHalftimeBreak,
-  } = useGameStore();
+  const { halftimeEndTime, setHalftimeEndTime, halftimeTimeLeft, setHalftimeTimeLeft } =
+    useGameStore();
 
   const countdown = usePausableCountdown({
     endTime: halftimeEndTime,
@@ -25,13 +20,8 @@ export function useHalftimeTimer() {
     countdown.adjustTimer(deltaMinutes * 60);
   };
 
-  const handleContinue = () => {
-    clearHalftimeBreak();
-  };
-
   return {
     ...countdown,
     adjustTimer,
-    handleContinue,
   };
 }

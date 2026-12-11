@@ -133,14 +133,13 @@ export const useGameStore = create<GameState>()(
 );
 
 /**
- * A stat-tracking game has no point in play from each goal until Start point. Score-only games
- * never do; their score buttons stay live between points.
+ * A stat-tracking game has no point in play from each goal until Start point, the halftime break
+ * included. Score-only games never do; their score buttons stay live between points.
  */
 function hasNoPointInPlay(state: GameState): boolean {
   return (
     state.statTrackingEnabled &&
     state.currentGameStatus === 'inProgress' &&
-    !state.isHalftimeBreak &&
     state.currentPointStartTime === null &&
     state.pendingStatEntry === null
   );
@@ -149,6 +148,15 @@ function hasNoPointInPlay(state: GameState): boolean {
 /** Between points with the score short of the game total, so the next point can start. */
 export function selectIsBetweenPoints(state: GameState): boolean {
   return hasNoPointInPlay(state) && !hasReachedGameTo(state);
+}
+
+/** The halftime break, once the goal that started it is fully recorded. */
+export function selectIsOnHalftimeBreak(state: GameState): boolean {
+  return (
+    state.isHalftimeBreak &&
+    state.currentGameStatus === 'inProgress' &&
+    state.pendingStatEntry === null
+  );
 }
 
 /** Whether the next point's line is still to be chosen, was confirmed, or was skipped. */

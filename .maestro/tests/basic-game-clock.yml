@@ -95,7 +95,7 @@ tags:
     id: 'player-chip-Jon'
 - extendedWaitUntil:
     visible:
-      id: 'halftime-modal-continue'
+      id: 'between-points-halftime'
     timeout: 5000
 
 - takeScreenshot:

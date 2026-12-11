@@ -7,13 +7,11 @@ import EditEventModal from '@/app/(modals)/edit-event-modal';
 import EditPlayerModal from '@/app/(modals)/edit-player-modal';
 import EditPointLineModal from '@/app/(modals)/edit-point-line-modal';
 import GameSelectorModal from '@/app/(modals)/game-selector-modal';
-import HalftimeModal from '@/app/(modals)/halftime-modal';
 import TeamManagementModal from '@/app/(modals)/team-management-modal';
 import TimeoutModal from '@/app/(modals)/timeout-modal';
 import { useGameStore } from '@/store/basic/gameStore';
 import { useSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
 import { usePlayerStatsStore } from '@/store/playerStatsStore';
-import { useSettingsStore } from '@/store/settingsStore';
 import { getCurrentTeam, useTeamStore } from '@/store/teamStore';
 import {
   arrangeAdvancedGame,
@@ -296,17 +294,6 @@ describe('modal routes', () => {
     expect(screen.getByText('SELECT GAME')).toBeVisible();
   });
 
-  it('renders halftime from real game and timer state', async () => {
-    arrangeBasicGame({ statTrackingEnabled: true });
-    useGameStore.setState({ isHalftimeBreak: true, team1Score: 8, team2Score: 6 });
-
-    await renderScreen(<HalftimeModal />);
-
-    expect(screen.getByText('HALFTIME')).toBeVisible();
-    expect(screen.getByText('Windchill')).toBeVisible();
-    expect(screen.getByText('Rivals')).toBeVisible();
-  });
-
   it('renders a timeout from real pending timeout state', async () => {
     arrangeBasicGame();
     useGameStore.setState({
@@ -571,61 +558,6 @@ describe('continuing game breaks', () => {
     resetAllStores();
     resetMockRouter();
     arrangeBasicGame({ statTrackingEnabled: true });
-  });
-
-  it.each([true, false])(
-    'continues halftime to the between-points page with line calling %s',
-    async (lineCallingEnabled) => {
-      useSettingsStore.setState({ lineCallingEnabled });
-      useGameStore.setState({
-        isHalftimeBreak: true,
-        halftimeEndTime: null,
-        startingPossession: 'team2',
-      });
-      const user = userEvent.setup();
-      await renderScreen(<HalftimeModal />);
-      expect(screen.getByText('YOU RECEIVE')).toBeVisible();
-      if (lineCallingEnabled) {
-        await user.press(screen.getByText('SET LINE'));
-        expect(router.push).toHaveBeenCalledWith('/line-editor');
-      }
-      await user.press(screen.getByText('CONTINUE'));
-      expect(useGameStore.getState().isHalftimeBreak).toBe(false);
-      expect(router.dismissTo).toHaveBeenCalledWith('/scoreboard');
-      expect(router.replace).not.toHaveBeenCalled();
-    },
-  );
-
-  it('shows halftime impact and sets the next line from the stats layout', async () => {
-    useSettingsStore.setState({ lineCallingEnabled: true });
-    useGameStore.setState({
-      isHalftimeBreak: true,
-      halftimeEndTime: null,
-      events: [
-        {
-          type: 'goal',
-          team: 'team1',
-          goalPlayerId: 'player-alex',
-          assistPlayerId: null,
-          pointNumber: 1,
-        },
-        {
-          type: 'turnover',
-          team: 'team1',
-          subtype: 'drop',
-          playerId: 'player-blair',
-          pointNumber: 2,
-        },
-      ],
-    });
-    const user = userEvent.setup();
-    await renderScreen(<HalftimeModal />);
-    expect(screen.getByText('HOLD')).toBeVisible();
-    expect(screen.getByText('Alex')).toBeVisible();
-    expect(screen.getByText('+1')).toBeVisible();
-    expect(screen.getByText('-1')).toBeVisible();
-    await user.press(screen.getByText('SET LINE'));
-    expect(router.push).toHaveBeenCalledWith('/line-editor');
   });
 
   it('ends an opponent timeout and resumes the paused point timer', async () => {

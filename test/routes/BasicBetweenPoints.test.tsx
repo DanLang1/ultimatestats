@@ -393,6 +393,66 @@ describe('with line calling on', () => {
   });
 });
 
+describe('at halftime', () => {
+  it('shows the break on the panel and starts the second half from it', async () => {
+    arrangeBasicGame({ statTrackingEnabled: true });
+    useGameStore.setState({
+      isHalftimeBreak: true,
+      gameHalf: 2,
+      halftimeEndTime: null,
+      halftimeTimeLeft: 420,
+      team1Score: 1,
+      currentPoint: 2,
+      possession: 'team2',
+      currentPointStartTime: null,
+    });
+    const user = userEvent.setup();
+    await renderScreen(<BasicScoreboard />);
+
+    const halftime = screen.getByTestId('between-points-halftime');
+    expect(within(halftime).getByText('Halftime')).toBeVisible();
+    expect(screen.getByTestId('between-points-halftime-countdown')).toHaveTextContent('7:00');
+    expect(screen.getByTestId('between-points-next-point')).toHaveTextContent('NextPoint 2We pull');
+    expect(screen.getByLabelText('Use timeout 1 for Rivals')).toBeDisabled();
+    expect(router.replace).not.toHaveBeenCalled();
+
+    await user.press(screen.getByLabelText('Decrease halftime by one minute'));
+    expect(screen.getByTestId('between-points-halftime-countdown')).toHaveTextContent('6:00');
+    await user.press(screen.getByLabelText('Score for Rivals'));
+    expect(screen.getByText('Start the 2nd half first')).toBeVisible();
+
+    await user.press(screen.getByText('Start 2nd half'));
+
+    expect(useGameStore.getState().isHalftimeBreak).toBe(false);
+    expect(useGameStore.getState().currentPointStartTime).not.toBeNull();
+    expect(screen.queryByTestId('between-points-page')).not.toBeOnTheScreen();
+  });
+
+  it('gives a score-only game the break without a next point, then its one-tap flow back', async () => {
+    arrangeBasicGame({ statTrackingEnabled: false });
+    useGameStore.setState({
+      isHalftimeBreak: true,
+      gameHalf: 2,
+      halftimeEndTime: null,
+      team1Score: 1,
+    });
+    const user = userEvent.setup();
+    await renderScreen(<BasicScoreboard />);
+
+    expect(screen.getByTestId('between-points-halftime')).toBeVisible();
+    expect(screen.queryByTestId('between-points-next-point')).not.toBeOnTheScreen();
+    await user.press(screen.getByLabelText('Score for Windchill'));
+    expect(useGameStore.getState().team1Score).toBe(1);
+
+    await user.press(screen.getByText('Start 2nd half'));
+
+    expect(useGameStore.getState().isHalftimeBreak).toBe(false);
+    expect(screen.queryByTestId('between-points-page')).not.toBeOnTheScreen();
+    await user.press(screen.getByLabelText('Score for Windchill'));
+    expect(useGameStore.getState().team1Score).toBe(2);
+  });
+});
+
 it('keeps the one-tap flow in score-only games', async () => {
   arrangeBasicGame();
   const user = userEvent.setup();

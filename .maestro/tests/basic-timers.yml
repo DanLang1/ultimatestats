@@ -75,7 +75,7 @@ tags:
 - assertNotVisible:
     id: 'timeout-modal-timer-toggle'
 
-# Score the halftime point (game to 2) to open the halftime modal.
+# Score the halftime point (game to 2) to start the halftime break.
 - tapOn: 'Score for Zoboomafoo'
 - extendedWaitUntil:
     visible: 'Who scored?'
@@ -90,55 +90,55 @@ tags:
     rightOf: 'Back'
 - extendedWaitUntil:
     visible:
-      id: 'halftime-modal-timer-toggle'
+      id: 'between-points-halftime-timer'
     timeout: 5000
 
-# Halftime modal: adjusts by whole minutes while stopped.
+# Halftime panel: adjusts by whole minutes while stopped.
 - runFlow:
     file: ../flows/read-timer-seconds.yaml
     env:
-      TIMER_ID: halftime-modal-timer-toggle
+      TIMER_ID: between-points-halftime-countdown
       TIMER_KEY: halftimeIdleSeconds
 - tapOn: 'Decrease halftime by one minute'
 - runFlow:
     file: ../flows/read-timer-seconds.yaml
     env:
-      TIMER_ID: halftime-modal-timer-toggle
+      TIMER_ID: between-points-halftime-countdown
       TIMER_KEY: halftimeDecreasedSeconds
 - assertTrue: ${output.halftimeDecreasedSeconds === output.halftimeIdleSeconds - 60}
 
 # Running: counts down, and adding a minute keeps it running.
 - tapOn:
-    id: 'halftime-modal-timer-toggle'
+    id: 'between-points-halftime-timer'
 - runFlow:
     file: ../flows/assert-timer-running.yaml
     env:
-      TIMER_ID: halftime-modal-timer-toggle
+      TIMER_ID: between-points-halftime-countdown
 - runFlow:
     file: ../flows/read-timer-seconds.yaml
     env:
-      TIMER_ID: halftime-modal-timer-toggle
+      TIMER_ID: between-points-halftime-countdown
       TIMER_KEY: halftimeBeforeIncreaseSeconds
 - tapOn: 'Increase halftime by one minute'
 - runFlow:
     file: ../flows/read-timer-seconds.yaml
     env:
-      TIMER_ID: halftime-modal-timer-toggle
+      TIMER_ID: between-points-halftime-countdown
       TIMER_KEY: halftimeAfterIncreaseSeconds
 - assertTrue: ${output.halftimeAfterIncreaseSeconds - output.halftimeBeforeIncreaseSeconds >= 57 && output.halftimeAfterIncreaseSeconds - output.halftimeBeforeIncreaseSeconds <= 60}
 - runFlow:
     file: ../flows/assert-timer-running.yaml
     env:
-      TIMER_ID: halftime-modal-timer-toggle
+      TIMER_ID: between-points-halftime-countdown
 
 # Paused: holds its value until continuing.
 - tapOn:
-    id: 'halftime-modal-timer-toggle'
+    id: 'between-points-halftime-timer'
 - runFlow:
     file: ../flows/assert-timer-paused.yaml
     env:
-      TIMER_ID: halftime-modal-timer-toggle
+      TIMER_ID: between-points-halftime-countdown
 - tapOn:
-    id: 'halftime-modal-continue'
+    id: 'between-points-start'
 - assertNotVisible:
-    id: 'halftime-modal-timer-toggle'
+    id: 'between-points-halftime-timer'

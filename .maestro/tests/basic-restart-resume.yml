@@ -75,10 +75,10 @@ tags:
 # The first goal of a game to 2 is the halftime point.
 - extendedWaitUntil:
     visible:
-      id: 'halftime-modal-continue'
+      id: 'between-points-halftime'
     timeout: 5000
 - tapOn:
-    id: 'halftime-modal-continue'
+    id: 'between-points-start'
 - extendedWaitUntil:
     visible:
       id: 'scoreboard-team1-score'

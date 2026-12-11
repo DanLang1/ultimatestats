@@ -42,6 +42,9 @@ function applyHalftimeTransition(state: GameState) {
   state.team2Timeouts.fill(true);
   // Note: Floaters are NOT reset - they're once per game, not per half
   state.isHalftimeBreak = true;
+  // An undone break can leave its countdown behind; every break starts from a stopped default.
+  state.halftimeEndTime = null;
+  state.halftimeTimeLeft = DEFAULT_HALFTIME_BREAK_SECONDS;
   state.currentPointStartTime = null;
   state.pointTimerPausedElapsed = null;
 
@@ -135,7 +138,6 @@ export const createLiveGameSlice: GameSliceCreator<LiveGameSlice> = (set, get) =
 
   incrementScore: (isTeam1: boolean) => {
     let didIncrement = false;
-    let isHalftime = false;
     let triggeredSoftcap = false;
     set((state: GameState) => {
       // Guard: Prevent scoring past gameTo (race condition prevention)
@@ -164,7 +166,6 @@ export const createLiveGameSlice: GameSliceCreator<LiveGameSlice> = (set, get) =
       }
 
       didIncrement = true;
-      isHalftime = isHalftimeGoal;
 
       // Soft Cap Logic - per USAU 6.D.1:
       // "At the soft cap, play continues until the current scoring attempt is completed.
@@ -200,13 +201,10 @@ export const createLiveGameSlice: GameSliceCreator<LiveGameSlice> = (set, get) =
       const pointStartTime = state.currentPointStartTime;
       const goalElapsedMs = getPointElapsedMs(state);
 
-      if (isHalftimeGoal && !gameWon) {
+      const triggeredHalftime = isHalftimeGoal && !gameWon;
+      if (triggeredHalftime) {
         applyHalftimeTransition(state);
-      } else if (gameWon) {
-        isHalftime = false;
       }
-
-      const triggeredHalftime = isHalftime;
 
       const goalEvent: GoalEvent = {
         type: 'goal',
@@ -246,7 +244,7 @@ export const createLiveGameSlice: GameSliceCreator<LiveGameSlice> = (set, get) =
         state.pendingStatEntry = { team: 'team1', pointNumber: newScore };
       }
     });
-    return { didIncrement, isHalftime };
+    return { didIncrement };
   },
 
   triggerHalftimeEarly: () => {
