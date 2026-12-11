@@ -1,5 +1,6 @@
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { BetweenPointsRowLabel } from '@/components/basic/scoreboard/BetweenPointsRowLabel';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
@@ -12,7 +13,7 @@ import { useGameStore } from '@/store/basic/gameStore';
 import { useCurrentTeam } from '@/store/teamStore';
 import { Fonts } from '@/theme/theme';
 
-/** One line for the completed point: outcome, duration, and who scored; a hint before point 1. */
+/** The Last row for the completed point: outcome, duration, and who scored; a hint before point 1. */
 export function LastPointSummary({ firstPointHint }: { firstPointHint: string }) {
   const { palette } = useTheme();
   const { sizeClass } = useLayout();
@@ -57,15 +58,18 @@ export function LastPointSummary({ firstPointHint }: { firstPointHint: string })
   const detailsText = details.map((detail) => ` · ${detail}`).join('');
 
   return (
-    <ThemedText
-      testID="between-points-last-point"
-      style={[styles.line, { color: palette.textMuted }]}
-      numberOfLines={2}>
-      <ThemedText style={[styles.line, styles.outcome, { color: outcomeColor }]}>
-        {pointOutcome.label}
+    <View style={styles.row}>
+      <BetweenPointsRowLabel label="Last" />
+      <ThemedText
+        testID="between-points-last-point"
+        style={[styles.line, styles.summary, { color: palette.textMuted }]}
+        numberOfLines={2}>
+        <ThemedText style={[styles.line, styles.outcome, { color: outcomeColor }]}>
+          {pointOutcome.label}
+        </ThemedText>
+        {detailsText}
       </ThemedText>
-      {detailsText}
-    </ThemedText>
+    </View>
   );
 }
 
@@ -87,6 +91,13 @@ function getRecordedPlayerName(playerId: string | null, roster: Player[]): strin
 
 function createStyles(sizeClass: SizeClass) {
   return StyleSheet.create({
+    row: {
+      flexDirection: 'row',
+      alignItems: 'baseline',
+    },
+    summary: {
+      flex: 1,
+    },
     line: {
       fontSize: scaleBySizeClass(14, sizeClass),
       fontFamily: Fonts.regular,

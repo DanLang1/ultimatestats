@@ -4,7 +4,6 @@ import { TimeoutDots, TimeoutIndicator } from '@/components/basic/scoreboard/Tim
 import ScoreDisplay from '@/components/ScoreDisplay';
 import TeamText from '@/components/TeamText';
 import { ThemedView } from '@/components/ThemedView';
-import { useHaptics } from '@/hooks/useHaptics';
 import { getSizeClassValue, SizeClass, useLayout } from '@/hooks/useLayout';
 
 interface TeamScoreSectionProps {
@@ -12,8 +11,8 @@ interface TeamScoreSectionProps {
   score: number;
   scoreTestID: string;
   onIncrement: () => void;
-  /** No point is in play, so a tap on the half scores nothing. */
-  isScoringDisabled?: boolean;
+  /** Set while no point is in play: a tap on the half scores nothing and calls this instead. */
+  onBlockedTap?: () => void;
   textColor: string;
   backgroundColor: string;
   isCompactVertical?: boolean;
@@ -34,7 +33,7 @@ export default function TeamScoreSection({
   score,
   scoreTestID,
   onIncrement,
-  isScoringDisabled = false,
+  onBlockedTap,
   textColor,
   backgroundColor,
   isCompactVertical = false,
@@ -44,7 +43,6 @@ export default function TeamScoreSection({
   onTimeoutUse,
   hasPossession,
 }: TeamScoreSectionProps) {
-  const { triggerScoreHaptic } = useHaptics();
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass, isCompactVertical);
   const timeoutSize = getTimeoutSize(sizeClass, isCompactVertical);
@@ -55,11 +53,13 @@ export default function TeamScoreSection({
   //   - If this team does NOT have possession: tap does nothing (turnovers come from the action bar)
   // If possession tracking is disabled (hasPossession is undefined): tap = score (original behavior)
   const handleTap = () => {
-    if (hasPossession === undefined) {
-      triggerScoreHaptic();
-      onIncrement();
-    } else if (hasPossession) {
-      triggerScoreHaptic();
+    if (onBlockedTap) {
+      onBlockedTap();
+      return;
+    }
+
+    const canScore = hasPossession === undefined || hasPossession;
+    if (canScore) {
       onIncrement();
     }
   };
@@ -69,7 +69,6 @@ export default function TeamScoreSection({
       <Pressable
         accessibilityLabel={`Score for ${teamName}`}
         accessibilityRole="button"
-        disabled={isScoringDisabled}
         onPress={handleTap}
         style={styles.scoreTapArea}
       />

@@ -1,7 +1,7 @@
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons/static';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { AccessibilityInfo, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BetweenPointsPanel } from '@/components/basic/scoreboard/BetweenPointsPanel';
@@ -16,8 +16,9 @@ import { StatEntryOverlay } from '@/components/basic/stat-entry/StatEntryOverlay
 import { TurnoverEntryOverlay } from '@/components/basic/turnover-entry/TurnoverEntryOverlay';
 import { ThemedView } from '@/components/ThemedView';
 import EventToast from '@/components/toast/EventToast';
-import { useEventToast } from '@/components/toast/hooks/useEventToast';
+import { EventIconInfo, useEventToast } from '@/components/toast/hooks/useEventToast';
 import { useFinishBasicGame } from '@/hooks/basic/useFinishBasicGame';
+import { usePrimaryActionNudge } from '@/hooks/basic/usePrimaryActionNudge';
 import { useTimeoutTimer } from '@/hooks/basic/useTimeoutTimer';
 import { getSizeClassValue, scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { getGameClockSecondsLeft } from '@/lib/basic/gameClockUtils';
@@ -27,6 +28,7 @@ import { getContrastingTextColor } from '@/lib/colorUtils';
 import {
   selectIsBetweenPoints,
   selectIsDecidedBetweenPoints,
+  selectNextPointLineStatus,
   useGameStore,
 } from '@/store/basic/gameStore';
 import { useSettingsStore } from '@/store/settingsStore';
@@ -71,17 +73,19 @@ export default function LiveScoreboard() {
   } = useGameStore();
   const isBetweenPoints = useGameStore(selectIsBetweenPoints);
   const hasReachedGameTotal = useGameStore(selectIsDecidedBetweenPoints);
+  const nextPointLineStatus = useGameStore(selectNextPointLineStatus);
   const finishGame = useFinishBasicGame();
   const [isFinishingGame, setIsFinishingGame] = useState(false);
   const { lineCallingEnabled, team1Color, team2Color } = useSettingsStore();
   const [pendingTurnoverType, setPendingTurnoverType] = useState<TurnoverType | null>(null);
 
   const { handleContinue: endTimeout } = useTimeoutTimer();
+  const { nudgePrimaryAction, primaryActionNudgeStyle } = usePrimaryActionNudge();
   const floatingEditIconColor = getContrastingTextColor(
     layout.isLandscape ? team2Color : team1Color,
   );
   const roster = currentTeam.roster;
-  const { toast, toastInstanceId } = useEventToast({
+  const { toast, toastInstanceId, showToast } = useEventToast({
     roster,
     team2Name,
     eventToastSignal,
@@ -213,10 +217,30 @@ export default function LiveScoreboard() {
   // total is reached but the game is unsaved: after a failed save, or reopening the app on one.
   const isGameOver = hasReachedGameTotal || isFinishingGame;
   const showBetweenPointsPanel = isBetweenPoints || isGameOver;
+
+  // Between points a tap on a team half scores nothing, so it points at the panel instead.
+  const handleBlockedScoreTap = () => {
+    const needsLine = lineCallingEnabled && nextPointLineStatus === 'needed';
+    let message = 'Start the point first';
+    let icon: EventIconInfo = { name: 'play' };
+    if (isGameOver) {
+      message = 'Finish the game first';
+      icon = { name: 'flag-checkered' };
+    } else if (needsLine) {
+      message = 'Set the line first';
+      icon = { name: 'account-group' };
+    }
+
+    nudgePrimaryAction();
+    showToast({ message, tone: 'neutral', icon });
+    AccessibilityInfo.announceForAccessibility(message);
+  };
+
   const showEditLineButton =
     lineCallingEnabled && currentGameStatus !== 'finished' && !showBetweenPointsPanel;
   const showActionBar = (statTrackingEnabled || pendingTimeoutModal) && !showBetweenPointsPanel;
   const onTimeoutUse = isGameOver ? undefined : handleTimeoutUse;
+  const onBlockedScoreTap = showBetweenPointsPanel ? handleBlockedScoreTap : undefined;
   // The panel sits under team 2's half, so the half no longer borders the screen edge.
   const team2BottomInset = showBetweenPointsPanel ? 0 : bottomSafeInset;
 
@@ -229,7 +253,7 @@ export default function LiveScoreboard() {
           score={team1Score}
           scoreTestID="scoreboard-team1-score"
           onIncrement={() => handleIncrement(true)}
-          isScoringDisabled={showBetweenPointsPanel}
+          onBlockedTap={onBlockedScoreTap}
           textColor={getContrastingTextColor(team1Color)}
           backgroundColor={team1Color}
           isCompactVertical={isCompactVertical}
@@ -277,7 +301,7 @@ export default function LiveScoreboard() {
           score={team2Score}
           scoreTestID="scoreboard-team2-score"
           onIncrement={() => handleIncrement(false)}
-          isScoringDisabled={showBetweenPointsPanel}
+          onBlockedTap={onBlockedScoreTap}
           textColor={getContrastingTextColor(team2Color)}
           backgroundColor={team2Color}
           isCompactVertical={isCompactVertical}
@@ -293,6 +317,7 @@ export default function LiveScoreboard() {
         <BetweenPointsPanel
           isGameOver={isGameOver}
           isFinishingGame={isFinishingGame}
+          primaryActionNudgeStyle={primaryActionNudgeStyle}
           onPrimaryPress={isGameOver ? finishStatTrackingGame : handleStartPoint}
           onOpenLineEditor={() => router.push('/line-editor')}
           onEndTimeout={endTimeout}

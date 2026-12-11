@@ -151,6 +151,17 @@ export function selectIsBetweenPoints(state: GameState): boolean {
   return hasNoPointInPlay(state) && !hasReachedGameTo(state);
 }
 
+/** Whether the next point's line is still to be chosen, was confirmed, or was skipped. */
+export type NextPointLineStatus = 'needed' | 'set' | 'skipped';
+
+export function selectNextPointLineStatus(state: GameState): NextPointLineStatus {
+  const hasNextPointLine = state.pointLines.some(
+    (record) => record.pointNumber === state.currentPoint && !record.isSubstitution,
+  );
+  if (hasNextPointLine) return 'set';
+  return state.lineSkippedForNextPoint ? 'skipped' : 'needed';
+}
+
 /**
  * Between points with the game total reached. It stays true until the finish flow marks the game
  * finished, including after a failed save. The hard cap never decides a game between points: the

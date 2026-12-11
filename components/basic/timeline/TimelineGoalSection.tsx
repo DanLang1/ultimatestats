@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import { StyleSheet, View } from 'react-native';
 
 import TimelineInteractiveRow from '@/components/basic/timeline/TimelineInteractiveRow';
@@ -55,17 +54,14 @@ export default function TimelineGoalSection({
   const isCurrentPoint = currentPointNumber === pointNumber;
 
   const handleEditTime = () => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     onEditPointDuration?.(goalEventIndex, pointDurationMs);
   };
 
   const handleEditScorer = () => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     onEditGoal?.(goalEventIndex, goalPlayerId, 'scorer');
   };
 
   const handleEditAssist = () => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     onEditGoal?.(goalEventIndex, assistPlayerId, 'assist');
   };
 

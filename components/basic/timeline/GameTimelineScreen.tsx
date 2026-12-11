@@ -1,5 +1,4 @@
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons/static';
-import * as Haptics from 'expo-haptics';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
@@ -214,7 +213,6 @@ export default function GameTimelineScreen({ routeScope }: GameTimelineScreenPro
           showLineups={showLineups}
           canEditLineup={canEditLineup}
           onEditEvent={(eventIndex, turnover) => {
-            void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             router.push({
               pathname: '/edit-event-modal',
               params: {
@@ -229,7 +227,6 @@ export default function GameTimelineScreen({ routeScope }: GameTimelineScreenPro
             });
           }}
           onEditGoal={(eventIndex, playerId, editField) => {
-            void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
             router.push({
               pathname: '/edit-event-modal',
               params: {
@@ -253,7 +250,6 @@ export default function GameTimelineScreen({ routeScope }: GameTimelineScreenPro
           onEditPointDuration={
             canEditTiming
               ? (goalEventIndex, currentDurationMs) => {
-                  void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                   router.push({
                     pathname: '/edit-duration-modal',
                     params: {
@@ -270,7 +266,6 @@ export default function GameTimelineScreen({ routeScope }: GameTimelineScreenPro
           onEditEventTime={
             canEditTiming
               ? (eventIndex, currentElapsedMs, eventType) => {
-                  void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                   router.push({
                     pathname: '/edit-duration-modal',
                     params: {

@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import React from 'react';
 
 import TimelineEventSeparator from '@/components/basic/timeline/TimelineEventSeparator';
@@ -64,7 +63,6 @@ export default function TimelineMergedEvents({
           const timeout = event.data;
           const canEditTime = !!onEditEventTime && !isCurrentPoint;
           const handlePress = () => {
-            void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
             onEditEventTime?.(timeout.eventIndex, timeout.elapsedMs, 'timeout');
           };
 
@@ -91,11 +89,9 @@ export default function TimelineMergedEvents({
         const canEdit = !!onEditEvent && !isCurrentPoint;
         const canEditTime = !!onEditEventTime && !isCurrentPoint;
         const handleEditTime = () => {
-          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
           onEditEventTime?.(turnover.eventIndex, turnover.elapsedMs, 'turnover');
         };
         const handleLongPress = () => {
-          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
           onEditEvent?.(turnover.eventIndex, turnover);
         };
 

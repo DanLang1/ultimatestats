@@ -4,7 +4,6 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import ScoreDisplay from '@/components/ScoreDisplay';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
-import { useHaptics } from '@/hooks/useHaptics';
 import { getSizeClassValue, SizeClass, useLayout } from '@/hooks/useLayout';
 
 interface TutorialStatTeamScoreSectionProps {
@@ -30,19 +29,12 @@ export default function TutorialStatTeamScoreSection({
   contentInsetBottom = 0,
   hasPossession,
 }: TutorialStatTeamScoreSectionProps) {
-  const { triggerScoreHaptic } = useHaptics();
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass, isCompactVertical);
 
   const handleTap = () => {
-    if (hasPossession === undefined) {
-      triggerScoreHaptic();
-      onIncrement();
-      return;
-    }
-
-    if (hasPossession) {
-      triggerScoreHaptic();
+    const canScore = hasPossession === undefined || hasPossession;
+    if (canScore) {
       onIncrement();
     }
   };

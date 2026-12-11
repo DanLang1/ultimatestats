@@ -35,7 +35,9 @@ it('shows the last point on the between-points panel after a goal and starts the
 
   const panel = screen.getByTestId('between-points-page');
   expect(within(panel).getByText('Point 2')).toBeVisible();
-  expect(within(panel).getByText('O point · We receive')).toBeVisible();
+  expect(within(panel).getByTestId('between-points-next-point')).toHaveTextContent(
+    'NextPoint 2We receive',
+  );
   expect(screen.getByTestId('scoreboard-team2-score')).toHaveTextContent('1');
   expect(within(panel).getByTestId('between-points-last-point')).toHaveTextContent(
     'Opp hold · 1m 10s',
@@ -46,6 +48,7 @@ it('shows the last point on the between-points panel after a goal and starts the
   await user.press(screen.getByLabelText('Score for Rivals'));
   expect(useGameStore.getState()).toMatchObject({ team1Score: 0, team2Score: 1 });
   expect(screen.queryByTestId('stat-entry-overlay')).not.toBeOnTheScreen();
+  expect(screen.getByText('Start the point first')).toBeVisible();
 
   await user.press(within(panel).getByText('Start point'));
 
@@ -73,7 +76,7 @@ it('runs a timeout from the panel and returns to the live point when the goal is
   const timeout = screen.getByTestId('between-points-timeout');
   expect(within(timeout).getByText('Timeout · Rivals')).toBeVisible();
   expect(within(timeout).getByTestId('between-points-timeout-countdown')).toBeVisible();
-  expect(screen.getByText('Next: point 2 · We pull')).toBeVisible();
+  expect(screen.getByTestId('between-points-next-point')).toHaveTextContent('NextPoint 2We pull');
 
   await user.press(screen.getByText('End timeout'));
   expect(useGameStore.getState().pendingTimeoutModal).toBe(false);
@@ -282,6 +285,8 @@ describe('with line calling on', () => {
     expect(within(panel).getByText('Point 1')).toBeVisible();
     expect(within(panel).queryByTestId('between-points-start')).not.toBeOnTheScreen();
     expect(within(panel).queryByTestId('between-points-edit-line')).not.toBeOnTheScreen();
+    await user.press(screen.getByLabelText('Score for Rivals'));
+    expect(screen.getByText('Set the line first')).toBeVisible();
     await user.press(within(panel).getByTestId('between-points-set-line'));
 
     expect(router.push).toHaveBeenCalledWith('/line-editor');

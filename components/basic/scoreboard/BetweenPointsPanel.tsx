@@ -1,12 +1,14 @@
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons/static';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View, ViewStyle } from 'react-native';
+import Animated, { AnimatedStyle } from 'react-native-reanimated';
 
+import { BetweenPointsRowLabel } from '@/components/basic/scoreboard/BetweenPointsRowLabel';
 import { LastPointSummary } from '@/components/basic/scoreboard/LastPointSummary';
 import { PendingTimeoutHeader } from '@/components/basic/scoreboard/PendingTimeoutHeader';
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
-import { useGameStore } from '@/store/basic/gameStore';
+import { selectNextPointLineStatus, useGameStore } from '@/store/basic/gameStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { useCurrentTeam } from '@/store/teamStore';
 import { Fonts } from '@/theme/theme';
@@ -15,6 +17,8 @@ interface BetweenPointsPanelProps {
   /** The game is saving, or has reached its total and is waiting to be finished. */
   isGameOver: boolean;
   isFinishingGame: boolean;
+  /** Pulses the primary button when a tap on a team half scores nothing. */
+  primaryActionNudgeStyle: AnimatedStyle<ViewStyle>;
   /** Start point, or Finish game once the game is over. */
   onPrimaryPress: () => void;
   onEndTimeout: () => void;
@@ -23,13 +27,14 @@ interface BetweenPointsPanelProps {
 }
 
 /**
- * Docked under the scoreboard while a stat-tracking game is between points: the next point, the
- * last point, a pending timeout, and Start point (Finish game once the game is decided). With line
+ * Docked under the scoreboard while a stat-tracking game is between points: a Last row for the
+ * last point (a pending timeout takes its place), a Next row for the next point, and Start point (Finish game once the game is decided). With line
  * calling on, Set line takes Start point's place until the next point's line is set or skipped.
  */
 export function BetweenPointsPanel({
   isGameOver,
   isFinishingGame,
+  primaryActionNudgeStyle,
   onPrimaryPress,
   onEndTimeout,
   onOpenLineEditor,
@@ -38,15 +43,8 @@ export function BetweenPointsPanel({
   const { isLandscape, sizeClass } = useLayout();
   const styles = createStyles(isLandscape, sizeClass);
   const currentTeam = useCurrentTeam();
-  const {
-    currentPoint,
-    possession,
-    pendingTimeoutModal,
-    events,
-    team2Name,
-    pointLines,
-    lineSkippedForNextPoint,
-  } = useGameStore();
+  const { currentPoint, possession, pendingTimeoutModal, events, team2Name } = useGameStore();
+  const nextPointLineStatus = useGameStore(selectNextPointLineStatus);
   const { lineCallingEnabled } = useSettingsStore();
 
   const isTimeoutPending = pendingTimeoutModal && !isGameOver;
@@ -62,19 +60,14 @@ export function BetweenPointsPanel({
 
   const weReceive = possession === 'team1';
   const pullRole = weReceive ? 'We receive' : 'We pull';
-  const nextPointContext = `${weReceive ? 'O' : 'D'} point · ${pullRole}`;
 
   const showsLineControls = lineCallingEnabled && !isGameOver;
-  const nextPointLine = pointLines.find(
-    (record) => record.pointNumber === currentPoint && !record.isSubstitution,
-  );
-  const isLineSettled = nextPointLine !== undefined || lineSkippedForNextPoint;
-  const needsLine = showsLineControls && !isLineSettled;
-  const showsEditLine = showsLineControls && isLineSettled;
+  const needsLine = showsLineControls && nextPointLineStatus === 'needed';
+  const showsEditLine = showsLineControls && nextPointLineStatus !== 'needed';
   const firstPointHint = needsLine
     ? 'Set the line, then Start point at the pull to time the point.'
     : 'Tap Start point at the pull to time the point.';
-  const editLineLabel = nextPointLine ? 'Edit line' : 'Set line';
+  const editLineLabel = nextPointLineStatus === 'set' ? 'Edit line' : 'Set line';
 
   let primaryLabel = 'Start point';
   let primaryTestID = 'between-points-start';
@@ -105,54 +98,47 @@ export function BetweenPointsPanel({
         {pendingTimeoutTeamName !== null ? (
           <PendingTimeoutHeader teamName={pendingTimeoutTeamName} />
         ) : (
-          <View style={styles.headerRow}>
-            <ThemedText style={[styles.title, { color: palette.textInverse }]}>
-              {isGameOver ? 'Game over' : `Point ${currentPoint}`}
-            </ThemedText>
-            {!isGameOver && (
+          <LastPointSummary firstPointHint={firstPointHint} />
+        )}
+
+        {isGameOver ? (
+          <ThemedText style={[styles.title, { color: palette.textInverse }]}>Game over</ThemedText>
+        ) : (
+          <View testID="between-points-next-point" style={styles.nextRow}>
+            <BetweenPointsRowLabel label="Next" />
+            <View style={styles.nextPoint}>
+              <ThemedText style={[styles.title, { color: palette.textInverse }]}>
+                Point {currentPoint}
+              </ThemedText>
               <View style={[styles.rolePill, { backgroundColor: palette.overlay08 }]}>
                 <ThemedText
                   style={[styles.rolePillText, { color: palette.textInverse }]}
                   numberOfLines={1}>
-                  {nextPointContext}
+                  {pullRole}
                 </ThemedText>
               </View>
+            </View>
+            {showsEditLine && (
+              <Pressable
+                testID="between-points-edit-line"
+                onPress={onOpenLineEditor}
+                accessibilityRole="button"
+                accessibilityLabel={editLineLabel}
+                hitSlop={scaleBySizeClass(8, sizeClass)}
+                style={({ pressed }) => [
+                  styles.rolePill,
+                  { backgroundColor: palette.overlay08 },
+                  pressed && styles.pressed,
+                ]}>
+                <ThemedText
+                  style={[styles.rolePillText, { color: palette.textInverse }]}
+                  numberOfLines={1}>
+                  {editLineLabel}
+                </ThemedText>
+              </Pressable>
             )}
           </View>
         )}
-
-        <View style={styles.secondaryRow}>
-          <View style={styles.secondaryContent}>
-            {pendingTimeoutTeamName !== null ? (
-              <ThemedText
-                style={[styles.secondaryLine, { color: palette.textMuted }]}
-                numberOfLines={1}>
-                Next: point {currentPoint} · {pullRole}
-              </ThemedText>
-            ) : (
-              <LastPointSummary firstPointHint={firstPointHint} />
-            )}
-          </View>
-          {showsEditLine && (
-            <Pressable
-              testID="between-points-edit-line"
-              onPress={onOpenLineEditor}
-              accessibilityRole="button"
-              accessibilityLabel={editLineLabel}
-              hitSlop={scaleBySizeClass(8, sizeClass)}
-              style={({ pressed }) => [
-                styles.rolePill,
-                { backgroundColor: palette.overlay08 },
-                pressed && styles.pressed,
-              ]}>
-              <ThemedText
-                style={[styles.rolePillText, { color: palette.textInverse }]}
-                numberOfLines={1}>
-                {editLineLabel}
-              </ThemedText>
-            </Pressable>
-          )}
-        </View>
       </View>
 
       <View style={styles.actions}>
@@ -175,31 +161,38 @@ export function BetweenPointsPanel({
             </ThemedText>
           </Pressable>
         )}
-        <Pressable
-          testID={primaryTestID}
-          accessibilityRole="button"
-          accessibilityLabel={primaryLabel}
-          disabled={isFinishingGame}
-          onPress={handlePrimaryPress}
-          style={({ pressed }) => [
-            styles.button,
+        <Animated.View
+          style={[
             hasSecondaryAction ? styles.primaryPairedButton : styles.primaryButton,
-            { backgroundColor: isFinishingGame ? palette.overlay10 : palette.accent },
-            pressed && styles.pressed,
+            primaryActionNudgeStyle,
           ]}>
-          {isFinishingGame ? (
-            <ActivityIndicator size="small" color={primaryContentColor} />
-          ) : (
-            <MaterialCommunityIcons
-              name={primaryIcon}
-              size={scaleBySizeClass(24, sizeClass)}
-              color={primaryContentColor}
-            />
-          )}
-          <ThemedText style={[styles.buttonText, { color: primaryContentColor }]} numberOfLines={1}>
-            {primaryLabel}
-          </ThemedText>
-        </Pressable>
+          <Pressable
+            testID={primaryTestID}
+            accessibilityRole="button"
+            accessibilityLabel={primaryLabel}
+            disabled={isFinishingGame}
+            onPress={handlePrimaryPress}
+            style={({ pressed }) => [
+              styles.button,
+              { backgroundColor: isFinishingGame ? palette.overlay10 : palette.accent },
+              pressed && styles.pressed,
+            ]}>
+            {isFinishingGame ? (
+              <ActivityIndicator size="small" color={primaryContentColor} />
+            ) : (
+              <MaterialCommunityIcons
+                name={primaryIcon}
+                size={scaleBySizeClass(24, sizeClass)}
+                color={primaryContentColor}
+              />
+            )}
+            <ThemedText
+              style={[styles.buttonText, { color: primaryContentColor }]}
+              numberOfLines={1}>
+              {primaryLabel}
+            </ThemedText>
+          </Pressable>
+        </Animated.View>
       </View>
     </View>
   );
@@ -227,14 +220,19 @@ function createStyles(isLandscape: boolean, sizeClass: SizeClass) {
       justifyContent: 'center',
       gap: scaleBySizeClass(6, sizeClass),
     },
-    headerRow: {
+    nextRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    nextPoint: {
+      flex: 1,
       flexDirection: 'row',
       alignItems: 'center',
       flexWrap: 'wrap',
       gap: scaleBySizeClass(10, sizeClass),
     },
     title: {
-      fontSize: scaleBySizeClass(22, sizeClass),
+      fontSize: scaleBySizeClass(20, sizeClass),
       fontFamily: Fonts.bold,
       fontVariant: ['tabular-nums'],
     },
@@ -247,20 +245,6 @@ function createStyles(isLandscape: boolean, sizeClass: SizeClass) {
     rolePillText: {
       fontSize: scaleBySizeClass(13, sizeClass),
       fontFamily: Fonts.semiBold,
-    },
-    secondaryLine: {
-      flexShrink: 1,
-      fontSize: scaleBySizeClass(14, sizeClass),
-      fontFamily: Fonts.regular,
-      fontVariant: ['tabular-nums'],
-    },
-    secondaryRow: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: scaleBySizeClass(10, sizeClass),
-    },
-    secondaryContent: {
-      flex: 1,
     },
     actions: {
       flexDirection: 'row',

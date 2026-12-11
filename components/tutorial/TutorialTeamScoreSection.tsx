@@ -6,7 +6,6 @@ import ScoreDisplay from '@/components/ScoreDisplay';
 import { ThemedView } from '@/components/ThemedView';
 import TutorialTeamText from '@/components/tutorial/TutorialTeamText';
 import { useTheme } from '@/context/ThemeContext';
-import { useHaptics } from '@/hooks/useHaptics';
 import { getSizeClassValue, SizeClass, useLayout } from '@/hooks/useLayout';
 import { usePulseAnimation } from '@/hooks/usePulseAnimation';
 
@@ -47,7 +46,6 @@ export default function TutorialTeamScoreSection({
   highlightTimeoutIndex,
   timeoutLeadingIndicator,
 }: TutorialTeamScoreSectionProps) {
-  const { triggerScoreHaptic } = useHaptics();
   const { sizeClass } = useLayout();
   const { palette } = useTheme();
   const styles = createStyles(sizeClass, isCompactVertical);
@@ -58,17 +56,12 @@ export default function TutorialTeamScoreSection({
     ReduceMotion.Never,
   );
 
-  const handleTap = () => {
-    triggerScoreHaptic();
-    onIncrement();
-  };
-
   return (
     <ThemedView style={[styles.container, { backgroundColor }]}>
       <Pressable
         accessibilityLabel={`Score for ${teamName}`}
         accessibilityRole="button"
-        onPress={handleTap}
+        onPress={onIncrement}
         style={styles.scoreTapArea}
       />
 

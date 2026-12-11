@@ -164,6 +164,12 @@ export function useEventToast({
   });
   const [toastInstanceId, setToastInstanceId] = useState(0);
 
+  /** Shows a message that no store event stands behind, such as a hint about a blocked tap. */
+  const showToast = (nextToast: Omit<EventToastState, 'visible'>) => {
+    setToast({ ...nextToast, visible: true });
+    setToastInstanceId((current) => current + 1);
+  };
+
   const dismissToast = () => {
     setToast((current) => (current.visible ? { ...current, visible: false } : current));
   };
@@ -208,5 +214,5 @@ export function useEventToast({
     // eslint-disable-next-line react/exhaustive-effect-dependencies -- toastInstanceId intentionally restarts the dismissal timer for consecutive toast events.
   }, [toast.visible, toastInstanceId]);
 
-  return { toast, toastInstanceId, dismissToast };
+  return { toast, toastInstanceId, showToast, dismissToast };
 }
