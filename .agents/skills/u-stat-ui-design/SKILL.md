@@ -1,127 +1,185 @@
 ---
 name: u-stat-ui-design
-description: Design, implement, or review U-Stat React Native and Expo user interfaces by extending the app's established UI conventions, especially current advanced-tracking patterns. Use for screens, modals, tracker controls, analytics views, responsive layouts, styling, interaction design, and visual polish. Prefer existing project patterns and alert the user with evidence before introducing a new UI architecture, library, or platform convention.
+description: Design, implement, restyle, or review U-Stat React Native and Expo user interfaces in the app's calm, result-first visual direction. Use for screens, modals, lists, cards, stats sections, tracker controls, analytics views, responsive layouts, styling, interaction design, and visual polish, including requests to "modernize", "clean up", "unify", or "remove the boxy look" and migrations of older bordered or outlined UI. Prefer existing project patterns and alert the user with evidence before introducing a new UI architecture, library, or platform convention.
 ---
 
 # U-Stat UI Design
 
-Build polished mobile UI that feels native to the existing U-Stat product.
+U-Stat is moving from bordered, boxy, uppercase-captioned UI toward a calmer style where hierarchy,
+whitespace, and a few meaningful colors do the work. The Saved Games list is the reference
+implementation. Build new UI in this direction, and migrate older surfaces one at a time.
 
 ## Start from the current product
 
-1. Read `docs/README.md` and the domain docs it routes to.
-2. For screen or modal work, read:
-   - `docs/ui-patterns.md`
-   - `docs/responsive-layout.md`
-3. Inspect the target file and nearby components before designing the change.
-4. For newer implementation examples, consult
-   [references/current-patterns.md](references/current-patterns.md) and the relevant
-   `advancedTracking` folders.
-
-Treat `AGENTS.md` and domain docs as contracts. Treat existing code as evidence of convention, not
-as permission to copy every historical detail.
+Read `docs/README.md` and the domain docs it routes to; for screen or modal work, also
+`docs/ui-patterns.md` and `docs/responsive-layout.md`. Inspect the target file and nearby components
+before designing. For current implementation examples, see
+[references/current-patterns.md](references/current-patterns.md) and the relevant `advancedTracking`
+folders. Treat existing code as evidence of convention, not as permission to copy every historical
+detail.
 
 ## Extend the design language with purpose
 
 - Reuse the existing component, hook, layout, navigation, and styling patterns when they satisfy the
-  requirement.
-- Extend an existing primitive before creating a parallel component family.
-- Keep the app's font family, semantic palette, and interaction language. Improve sizing,
-  spacing, contrast, and composition when the current presentation is hard to read or feels flat;
-  existing density is not a requirement to preserve.
-- Avoid introducing a new abstraction merely because it is fashionable or personally preferable.
+  requirement. Extend an existing primitive before creating a parallel component family.
+- Keep the app's font family, semantic palette, and interaction language. Existing density is not a
+  requirement to preserve.
 - Keep a feature change focused; do not silently turn it into a design-system migration.
 
-Introduce a new pattern only when there is a concrete reason, such as:
+Introduce a new pattern only when the existing one cannot satisfy a stated requirement, official
+React Native, Expo, or library documentation deprecates it, it causes a demonstrated correctness,
+accessibility, performance, or maintainability problem, or an approved new dependency changes the
+best approach. Then tell the user what is insufficient, cite the evidence, and describe the
+migration impact; keep a broader migration separate unless the change requires it.
 
-- the existing pattern cannot satisfy a stated requirement;
-- current official React Native, Expo, or library documentation deprecates or replaces it;
-- the existing pattern causes a demonstrated correctness, accessibility, performance, or
-  maintainability problem;
-- a new dependency or platform capability was explicitly approved and changes the best approach.
+## Principles
 
-When one of these applies, tell the user what is outdated or insufficient, cite the evidence, and
-describe the migration impact. If the broader migration is not required for the requested change,
-keep it separate.
+Principles 1–8 come from decisions the user made while redesigning Saved Games.
+
+1. **Every element earns its place.** Remove information that repeats on every item or that another
+   element already says. Saved Games dropped the points count, the "Advanced" outlined badge, the
+   footer divider, and the "Team by X" margin line once the colored score carried the result.
+   Label only the exception: row subtitles say "Basic" or "Scrimmage" but never the default
+   "Advanced", and drop the time when a day header already dates the row.
+2. **Lead with the result, give numbers context.** Put the thing people scan for first. A bare
+   number is weaker than a number with a comparison or meaning (a result-colored score, or "4 of 12
+   broken" instead of "4/12").
+3. **Color with intent, once per meaning.** Green/red mean win/loss (or good/bad). Use one colored
+   element per meaning in a row; don't repeat the same signal in a second color. Results with no
+   side to credit stay neutral: tie and scrimmage scores are uncolored.
+4. **No outlines; at most one surface.** Prefer a single borderless filled surface
+   (`palette.overlay05` or the analytics card tokens) over outlined boxes. Never nest a box inside a
+   box. Inside a surface, separate rows with a hairline (`palette.overlay08`) or spacing only.
+   Show selection with a tint (`palette.accentOverlay10`), not a border.
+5. **Group repeated items; don't card each one.** Lists of similar items become grouped rows under a
+   section header that summarizes the group (Saved Games groups by day, with that day's record
+   when it has more than one game).
+6. **Rank the hierarchy.** Give a section a primary, secondary, and tertiary tier instead of a grid of
+   equal-weight numbers. Larger type for the one or two headline metrics, small type for raw counts.
+7. **Sentence case for content.** Dates, labels, and metadata use normal case ("Sat, Oct 3, 2026",
+   "Oct 3, 2026 · Basic"). Do not change uppercase screen titles or tracker chrome without asking;
+   that is a broader decision.
+8. **Small typographic care.** Use `fontVariant: ['tabular-nums']` for scores and stats, thin spaces
+   (` `) around a score dash so "13 – 10" doesn't read as one number, and truncate the least
+   important name first.
+
+## Broader approaches
+
+Most redesigns end up with less than they started with; a change that only adds is suspect.
+
+- **Space by relationship.** Use a small scale tied to how related two things are: about 4pt between
+  an input and its helper text, 8pt between a heading and its caption, 12–16pt between fields, 24pt
+  between groups, and roughly 40pt of container padding on forms and sheets. Whitespace groups
+  things; borders should not be needed for it.
+- **One alignment edge.** Left-align multi-line text and stacked content to a single edge. Pair a
+  value with its action on one row (a total and its button) instead of stacking centered blocks.
+- **Words are UI.** Buttons are a specific verb + noun ("Delete game", "Start point", "Save
+  roster"), never "Yes", "OK", or "Submit". Confirmations title the action ("Delete 3 games?"), say
+  the consequence in one short line ("This can't be undone"), and use a side-by-side cancel plus a
+  specific destructive button. A discard prompt offers "Keep editing" and "Discard". Keep field
+  labels visible above inputs, write placeholders as instructions ("Enter team name…") rather than
+  "e.g." examples, and use sentence case for buttons and labels.
+- **Visible controls first; gestures are shortcuts.** Every action needs a visible entry point.
+  Long press, swipes, and one-time hints only speed up something a button already offers. Header
+  actions like "Select"/"Cancel" (the iOS convention) go through `ResponsiveHeaderActions` with
+  `inlineStyle: 'text'`, plus an `accessibilityLabel` when the word needs context ("Select games").
+  Keep icons for glyphs everyone reads the same way, like share.
+- **Spend emphasis deliberately.** One filled primary action per view. Secondary actions are tonal:
+  a borderless `palette.accentOverlay15` fill with accent text, so the tap target stays obvious
+  without an outline. Text-only (ghost) styling is for header actions. Red only on the destructive
+  action itself. At most one highlighted surface per card (a winner's row, a colored header).
+- **Similar things look identical.** Items of the same kind share exact styling; a repeated leading
+  visual (letter, icon, avatar) gives a list a column to scan. Paired buttons share a minimum width.
+  Nested corners follow outer radius = inner radius + padding. Use one icon family consistently.
+- **Readable labels, not only readable numbers.** Prefer larger, semibold labels and meaningful
+  section titles over tiny uppercase captions. The analytics summary's base sizes (26 values, 13
+  labels, 15 section headings, scaled through `scaleBySizeClass`) are a starting point. Allow
+  wrapping rather than shrinking important text to fit.
+- **Keep the useful summary visible; disclose detail on demand.** The flip card shows flips won and
+  results by starting possession up front, with choice breakdowns behind a collapsed Details
+  expander (`components/advancedTracking/OpeningSetupStats.tsx`). Use a labeled chevron control with
+  a tap target at least 44pt high, expanded accessibility state, and pressed feedback; hide it when
+  there is nothing to reveal. Keep information needed for a live tracking decision visible.
+- **Design against real content.** Check layouts with realistic, varied names, long team names,
+  ties, zeros, and many items. Shorten long names where a short form is clear.
+- **Motion explains structure.** Stagger entrances by importance with subtle 200–1000ms easing. Name
+  the transition type: context (content changes, layout stays), drill (into a deeper level), or
+  continuity (an element morphs into the next screen). Keep motion out of the live tracker's
+  critical path; tracker surfaces are optimized for fast, repeatable use under game conditions.
+- **Dark mode is the last check.** Re-check every redesign in dark mode and tone down saturated
+  fills, including user-picked team colors, so they don't glare.
+
+## Sports-specific rules
+
+- **Perspective must be explicit.** W/L is relative to the tracked team: show both teams, tracked
+  team first at full weight, opponent muted. Never show W/L beside only the opponent's name unless
+  the screen is scoped to one team named in its title.
+- **Scrimmages have no result** (`isScrimmage`): both sides at full weight, a "Scrimmage" subtitle,
+  a neutral score, and no effect on records (`formatRecord` counts them separately). Scrimmage side
+  labels are not team names.
+- **Records only for one team.** Hide an aggregate record when grouped games span more than one
+  tracked team; a combined record would credit neither.
+- **Our score carries the result color** (`palette.success` / `palette.danger`, opponent muted). No
+  W/L/T/S letter; the accessibility label names the winner in words.
 
 ## Implementation conventions
 
 - Target iOS and Android only; there is no web target.
 - Use `ThemedText`, `ThemedView`, `useTheme()`, semantic palette tokens, and `Fonts`.
-- Add missing theme values to `theme/theme.ts`; do not branch styles on `themeMode`.
-- Follow the outlined-secondary-action convention in `docs/ui-patterns.md`: default to a
-  transparent background, reserving tinted fills for meaningful selected, toggled, or active
-  state.
 - Use `useLayout()`, size-class helpers, and the responsive style-factory conventions from
   `docs/responsive-layout.md`.
 - Keep substantial style definitions in `StyleSheet.create`, normally through a `createStyles`
-  function below the component when styles depend on layout or palette inputs.
-- Derive render state directly. Use effects only for synchronization with an external system, and
-  extract substantial effects into focused hooks.
-- Keep route files focused on route state and composition. Move reusable UI and substantial
-  interaction logic into components or hooks.
-- Use `<Redirect href="..." />` for render-time routing. Put imperative navigation in event handlers
-  or lifecycle callbacks.
-- Prefer exported, named domain types across storage, analytics, state, and UI boundaries.
+  function below the component when styles depend on layout or palette inputs. One component per
+  file; extract a row component when a list item grows.
+- Put a surface's background, padding, and rounded corners on its containing `View` and keep the
+  inner `Text` style typographic: a rounded surface style reused on unpadded `Text` clipped the
+  first letter of section titles on both platforms.
 - Preserve existing accessibility labels, test IDs, touch targets, and gesture semantics. Add stable
   test IDs when a user-facing flow needs device automation.
-- Await persistence before dismissing, navigating, or invalidating saved state.
 
-## Design quality
+## Reference implementation
 
-- Establish purpose, hierarchy, primary action, information density, and interaction feedback before
-  styling.
-- Add visual distinction through composition and refinement within the existing design language,
-  not through arbitrary fonts, palettes, gradients, or motion.
-- Use motion when it clarifies state, confirms an action, or supports spatial continuity. Avoid
-  decorative motion that slows live tracking.
-- Optimize tracker surfaces for fast, repeatable use under game conditions. Optimize analytics
-  surfaces for scanability and comparison.
-- Check empty, loading, error, disabled, pressed, and long-content states.
+- `components/view-stats/SavedGamesList.tsx` — day grouping (`groupGamesByDay`), section header with
+  record on multi-game days (`formatRecord` in `lib/gameListUtils.ts`), one shared surface per group.
+- `components/view-stats/SavedGameResultRow.tsx` — matchup title, result-colored score, selection
+  tint, and an accessibility label that names the winner in words.
+- `components/view-stats/StatsGrid.tsx` (`summary`) — larger unboxed metrics.
 
-## Readable hierarchy and card depth
+## Migrating an older surface
 
-The advanced stats refresh is a preferred starting point for analytics and other information-heavy
-surfaces. Apply these principles to the content; do not force every screen into the same card layout.
+1. **Inventory** the old patterns in the target area:
+   `rg -n "borderWidth: 1|borderColor: palette.overlay10|textTransform: 'uppercase'|statsHeaderBg" <path>`.
+   Also look for a card per repeated item, nested `overlay05` surfaces, duplicated color signals,
+   and outlined secondary buttons.
+2. **Screenshot before** in the iOS Simulator (dark theme first).
+3. **Propose.** For anything beyond a direct application of the principles, show the user one or
+   two options (a quick inline mockup is fine) and ask before building. Keep each change small
+   enough to review in one sitting; don't sweep several screens at once.
+4. **Fix tests deliberately.** Route tests often find items with `getByText` on exact strings.
+   Nested `<Text>` makes each inner string its own match, while the outer node matches the joined
+   string (a score "5–3" matches `/^\d+–\d+$/`). Prefer stable `testID`s for summary values.
+   Maestro flows tap by accessibility label regex; update `.maestro/tests/*` when a label changes.
+5. **Verify.** `npm run check` and the affected Jest suites, then the simulator: dark and light
+   themes, selection mode, long names, ties, scrimmages, and portrait and landscape at the supported
+   size classes. For advanced-tracker flow changes, use `$maestro-advanced-tracker`. Send the user
+   before/after screenshots.
 
-- **Make labels readable, not merely the numbers.** Prefer larger, semibold labels and meaningful
-  section titles over tiny uppercase captions. In the current analytics summary, base sizes are
-  26 for values, 13 for labels/supporting text, and 15 for section headings, scaled through
-  `scaleBySizeClass`. These are starting points, not universal sizes. Allow wrapping rather than
-  shrinking important text to fit.
-- **Group with surfaces and alignment.** Use one outer card for a coherent topic, a visibly distinct
-  header band when a section needs an anchor, and consistent alignment between labels and values.
-  Left-aligned metrics work well for scanning a dense summary; centered rings remain useful for
-  visual comparisons. Avoid making every metric its own inset card.
-- **Use restrained depth that is actually visible.** A subtle outer border, rounded container,
-  contrasting header surface, and soft shadow can establish a card's shape without competing with
-  its data. Use `statsCardBg` and `statsHeaderBg` for analytics surfaces and semantic palette tokens
-  for borders and shadows. Check the result against the surrounding screen in both themes.
-- **Do not use faint internal grids as the default cure for floating numbers.** Repeated hairline
-  dividers and small decorative accent ticks add marks without necessarily clarifying hierarchy.
-  Prefer spacing, readable typography, and surface contrast; add a separator only when it makes a
-  specific boundary easier to understand. Subtle outer borders and internal grid lines serve
-  different purposes.
-- **Keep the useful summary visible; disclose secondary detail on demand.** For example, the flip
-  card shows flips won and game results by starting possession up front, with choice breakdowns
-  behind a collapsed Details expander. Preserve meaningful data rather than removing it to reduce
-  clutter. Use a labeled chevron control with at least a 44-point-high tap target, expanded
-  accessibility state, and pressed feedback. Hide the expander when there is no detail to reveal.
-  Keep information required for a live tracking decision immediately accessible.
-- **Separate surface styles from text styles.** Put a header row's background, padding, and rounded
-  corners on its containing `View`; keep the inner title's style typographic. Reusing a rounded
-  surface style on unpadded `Text` clipped the first letter of Efficiency and Throw Types on both
-  platforms. Do not carry container geometry into an inner label through style overrides.
+## Open decisions (ask, don't assume)
 
-Implementation examples: `components/advancedTracking/AdvancedStatsContent.tsx` for section bands,
-`components/view-stats/StatsGrid.tsx` (`summary`) for larger unboxed metrics, and
-`components/advancedTracking/OpeningSetupStats.tsx` for progressive disclosure. Extend these only
-when the new consumer needs it; do not add unused variants for hypothetical layouts.
+- **Stats section shells.** The user prefers defined section surfaces over fully containerless
+  sections. Whether the title sits in a header band or inside the surface as a muted label is not
+  settled; show both before changing `StatsSectionCard`.
+- **Screen titles and tracker chrome.** Uppercase screen headers and the live tracker's dense
+  controls are out of scope unless the user asks.
 
-## Verify
+## Known migration targets
 
-1. Run the smallest relevant tests.
-2. Run `npm run check`.
-3. For advanced-tracker flow changes, use `$maestro-advanced-tracker`.
-4. Inspect portrait and landscape behavior at the supported size classes.
-5. Check both light and dark themes and avoid platform-specific regressions.
+- `components/view-stats/StatsSectionCard.tsx` — header bands and outlined section cards.
+- The "Played at" and "Game notes" cards at the top of game stats.
+- The game stats header: shorter team names, a sentence-case date, and a single primary action.
+- Confirmation dialogs that still say "Are you sure" (`rg -n "Are you sure" app components hooks`).
+- New-game, roster, and tournament forms: relationship-based spacing, visible labels, and
+  instructional placeholders.
+- Outlined secondary buttons, which become tonal.
+- Content captions using `textTransform: 'uppercase'` (screen titles and tracker chrome stay until
+  the user decides otherwise).

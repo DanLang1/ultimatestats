@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { act, fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 import { Platform } from 'react-native';
 
@@ -18,6 +18,7 @@ import {
 import { resetAllStores } from '@/test/fixtures/resetStores';
 import { resetMockRouter } from '@/test/mocks/expoRouter';
 import { renderScreen } from '@/test/render';
+import { setSwitchValue } from '@/test/switch';
 import { setWindow } from '@/test/window';
 
 jest.mock('@/lib/supabase', () => jest.requireActual('@/test/mocks/supabase'));
@@ -322,9 +323,7 @@ describe('roster management', () => {
     });
     useSettingsStore.setState({ rosterViewMode: 'cards' });
     await renderScreen(<EditRosterScreen />);
-    // RNTL 14 fireEvent returns a promise; the lint plugin still assumes the synchronous API.
-    // eslint-disable-next-line testing-library/no-await-sync-events
-    await fireEvent(screen.getByTestId('quick-edit-active-player-alex'), 'valueChange', false);
+    await setSwitchValue('quick-edit-active-player-alex', false);
     expect(await screen.findByText('Player Already Participated')).toBeVisible();
     expect(getCurrentTeam().roster[0].isActive).toBe(true);
   });

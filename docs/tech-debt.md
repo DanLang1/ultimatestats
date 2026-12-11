@@ -161,23 +161,6 @@ rewrite it to describe only the remaining problem as it exists now.
   `components/view-stats/ImpactTimeline.tsx` + `components/advancedTracking/AdvancedImpactTimeline.tsx` — duplicated impact chart layout, score label fitting, axis labels, step-path, and scale-mode logic; keep basic/advanced event formatting separate
   `store/basic/gameStore.types.ts` + `store/basic/slices/liveGameSlice.ts` — `addTurnoverEvent` parameter type defined inline in both
 
-## P3 - Testing Library Lint Rule Assumes Sync `fireEvent`
-
-- The test-files block spreads `eslint-plugin-testing-library`'s `flat/react` preset (written for
-  React DOM). Its `testing-library/no-await-sync-events` treats `fireEvent` as synchronous, but in
-  RNTL 14 it returns a promise, so `await fireEvent(...)` is flagged while dropping the `await`
-  trips `typescript/no-floating-promises`.
-- Workarounds in place: `EditRoster.test.tsx` uses `await` with a disable comment (correct);
-  `ModalRoutes.test.tsx` uses `void fireEvent(...)` three times, which discards the promise so the
-  next assertion can run before the update lands.
-- Cleanup: turn off `no-await-sync-events` for test files with a short reason, remove the disable
-  comment, and change the `void fireEvent` calls to `await fireEvent`. Check whether other
-  `flat/react` rules make the same sync assumption.
-- References:
-  `oxlint.config.mts`
-  `test/routes/EditRoster.test.tsx`
-  `test/routes/ModalRoutes.test.tsx`
-
 ## P4 - Basic Mode Known Design Debt
 
 - Not planned while basic mode is stable; revisit if basic work resumes.

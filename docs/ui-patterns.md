@@ -47,9 +47,8 @@ specifically needed, commonly for left/right padding.
 
 ## Controls
 
-- Outlined secondary actions use a transparent background by default; the semantic border, icon,
-  and label colors carry the affordance. Add a tinted fill only for meaningful state such as
-  selected, toggled, or active.
+- Secondary actions are tonal: a borderless `palette.accentOverlay15` fill with accent text. Use
+  one filled primary action per view; text-only styling is for header actions.
 - Required segmented inputs show a `Required` chip and highlighted border until a value is chosen,
   then a one-shot confirmation pulse (`SegmentedControl`).
 

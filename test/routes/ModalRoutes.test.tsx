@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { fireEvent, screen, userEvent, waitFor } from '@testing-library/react-native';
+import { screen, userEvent, waitFor } from '@testing-library/react-native';
 import { router } from 'expo-router';
 
 import AdvancedGameSelectorModal from '@/app/(modals)/advanced-game-selector-modal';
@@ -25,6 +25,7 @@ import {
 import { resetAllStores } from '@/test/fixtures/resetStores';
 import { resetMockRouter, setMockSearchParams } from '@/test/mocks/expoRouter';
 import { renderScreen } from '@/test/render';
+import { setSwitchValue } from '@/test/switch';
 
 describe('modal routes', () => {
   beforeEach(async () => {
@@ -187,7 +188,7 @@ describe('modal routes', () => {
     expect(screen.getByText('Edit Player')).toBeVisible();
     expect(screen.getByDisplayValue('Alex')).toBeVisible();
     expect(screen.getByDisplayValue('7')).toBeVisible();
-    void fireEvent(screen.getByTestId('edit-player-active-toggle'), 'valueChange', false);
+    await setSwitchValue('edit-player-active-toggle', false);
     await user.press(screen.getByTestId('edit-player-save'));
 
     expect(getCurrentTeam().roster.find((player) => player.id === 'player-alex')?.isActive).toBe(
@@ -208,7 +209,7 @@ describe('modal routes', () => {
 
     await renderScreen(<EditPlayerModal />);
 
-    void fireEvent(screen.getByTestId('edit-player-active-toggle'), 'valueChange', true);
+    await setSwitchValue('edit-player-active-toggle', true);
     await user.press(screen.getByTestId('edit-player-save'));
 
     expect(getCurrentTeam().roster.find((player) => player.id === 'player-alex')?.isActive).toBe(
@@ -226,7 +227,7 @@ describe('modal routes', () => {
     await renderScreen(<EditPlayerModal />);
 
     recordOpeningPull();
-    void fireEvent(screen.getByTestId('edit-player-active-toggle'), 'valueChange', false);
+    await setSwitchValue('edit-player-active-toggle', false);
     await user.press(screen.getByTestId('edit-player-save'));
 
     expect(screen.getByTestId('edit-player-save-error')).toHaveTextContent(

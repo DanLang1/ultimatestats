@@ -13,8 +13,9 @@ finding: **when the next likely change lands, how many files must someone read a
 many places can drift apart?**
 
 Read `AGENTS.md`, `docs/README.md`, the domain docs for the area, `docs/tech-debt.md` (open work)
-and `docs/decisions.md` (settled or declined design questions). Skip anything either file already
-covers unless the user asks.
+and `docs/decisions.md` if it exists (settled or declined design questions; create it the first
+time a finding is declined for a load-bearing reason). Skip anything either file already covers
+unless the user asks.
 
 ## What to look for
 
@@ -76,8 +77,9 @@ Do not report style or naming that violates no documented convention, single-lin
    git log --since='6 months ago' --name-only --pretty=format: -- . ':!docs' ':!*.test.*' ':!.maestro' | grep -v '^$' | sort | uniq -c | sort -rn | head -40
    ```
    Sweep those paths first; widen only if they are quiet.
-2. **Sweep** (read-only): parallel subagents by area (store/lib, UI, persistence, basic). Ask for
-   top findings with `file:line`, counts verified by grep, principle, direction, size.
+2. **Sweep** (read-only). For a wide sweep, read-only subagents split by the context each part
+   needs can run in parallel; ask each for top findings with `file:line`, counts verified by grep,
+   principle, direction, size. A narrow area is faster to sweep yourself.
 3. **Verify** the claims you'll act on yourself; drop anything unsubstantiated.
 4. **Rank** each finding Strong, Worth exploring, or Speculative by change frequency × drift risk ×
    upcoming roadmap. Prefer small, self-contained steps first. Note what is working well so the
@@ -87,14 +89,15 @@ Do not report style or naming that violates no documented convention, single-lin
    reason, add it to `docs/decisions.md` so the next sweep does not re-suggest it; "not now" is not
    a decision.
 6. **Implement one step at a time** for the user to review:
-   - For a new module interface (a split, an extracted module, a new store boundary), design it
-     twice: 2–3 parallel subagents each design the interface under a different constraint (fewest
-     entry points; easiest common caller; room for the next roadmap feature), then compare on how
-     much each hides, where change would concentrate, and where the interface sits. Recommend one.
-   - For non-trivial timing/domain changes, run an independent fresh-context research subagent first
-     and compare its conclusions with yours; confirm bugs with probe tests, then delete the probes.
-   - Hand implementation to a subagent with a tight brief (scope, out-of-scope list, stop-and-report
-     rule, test-audit bar), using the `advanced-tracker-change-safety` skill for tracker code.
+   - For a new module interface (a split, an extracted module, a new store boundary), compare at
+     least two designs under different constraints (fewest entry points; easiest common caller;
+     room for the next roadmap feature) on how much each hides and where change would concentrate.
+     Recommend one. Parallel subagents help when the designs are large enough to repay their setup.
+   - For non-trivial timing/domain changes, get an independent read before trusting your own (a
+     fresh-context subagent works well here); confirm bugs with probe tests, then delete the probes.
+   - Delegate implementation when the step is sizeable and self-contained; give the subagent a tight
+     brief (scope, out-of-scope list, stop-and-report rule, test-audit bar) and the
+     `advanced-tracker-change-safety` skill for tracker code. Do small steps yourself.
    - Review the diff yourself, then run the `pr-reviewer` agent; resume the same reviewer for
      re-review until findings are fixed or consciously declined.
    - For live-tracker changes, add exploratory Maestro probes on the simulator (scratchpad flows),

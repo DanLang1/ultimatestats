@@ -20,6 +20,12 @@ const RESTRICTED_IMPORTS = [
       'Use AlertProvider for alerts and useLayout() for dimensions instead of importing this API directly.',
   },
   {
+    name: '@testing-library/react-native',
+    importNames: ['fireEvent'],
+    message:
+      'Use userEvent instead. To change a Switch, use setSwitchValue from test/switch.ts (userEvent cannot toggle one).',
+  },
+  {
     name: 'react-native-reanimated',
     importNames: ['runOnJS'],
     message: 'Use scheduleOnRN from react-native-worklets instead of runOnJS.',

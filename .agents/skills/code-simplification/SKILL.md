@@ -58,11 +58,8 @@ migration separate unless it is necessary for the requested refactor.
 
 ## Work incrementally
 
-1. Keep the change within the requested scope.
-2. Apply one coherent simplification at a time.
-3. Run the smallest relevant test after risky steps.
-4. Remove newly dead imports and branches.
-5. Compare the final code with its maintained siblings.
-6. Run `npm run check`, and use `npm run check:all` when the risk warrants it.
+Apply one coherent simplification at a time within the requested scope, so each step can be
+reviewed on its own. Done means the result matches its maintained siblings and `npm run check`
+passes (`npm run check:all` when the risk warrants it).
 
 Do not stage, commit, push, split a PR, or create a PR unless the user asks.
