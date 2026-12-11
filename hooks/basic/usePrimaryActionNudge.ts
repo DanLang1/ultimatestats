@@ -7,7 +7,7 @@ import {
 } from 'react-native-reanimated';
 
 /**
- * Points at the between-points panel's primary button when a tap on a team half scores nothing:
+ * Points at the docked panel's primary button when a tap on a team half scores nothing:
  * the button pulses. The pulse is the only feedback for the tap, so it ignores Reduce Motion.
  */
 export function usePrimaryActionNudge() {

@@ -169,10 +169,6 @@ export default function LiveScoreboard() {
   };
 
   const handleIncrement = async (isTeam1: boolean) => {
-    if (pendingTimeoutModal) {
-      endTimeout();
-    }
-
     const { didIncrement } = incrementScore(isTeam1);
 
     if (!didIncrement) return;
@@ -219,7 +215,12 @@ export default function LiveScoreboard() {
   const isHalftime = isOnHalftimeBreak && !isGameOver;
   const showBetweenPointsPanel = isBetweenPoints || isGameOver || isHalftime;
 
-  // Between points a tap on a team half scores nothing, so it points at the panel instead.
+  // A timeout taken between points shows on the between-points panel; one taken during a point
+  // gets its own panel, in place of the action bar.
+  const showTimeoutPanel = pendingTimeoutModal && !showBetweenPointsPanel;
+  const hasDockedPanel = showBetweenPointsPanel || showTimeoutPanel;
+
+  // While a panel is docked a tap on a team half scores nothing, so it points at the panel instead.
   const handleBlockedScoreTap = () => {
     const needsLine = statTrackingEnabled && lineCallingEnabled && nextPointLineStatus === 'needed';
     let message = 'Start the point first';
@@ -232,6 +233,9 @@ export default function LiveScoreboard() {
       icon = { name: 'account-group' };
     } else if (isHalftime) {
       message = 'Start the 2nd half first';
+    } else if (showTimeoutPanel) {
+      message = 'End the timeout first';
+      icon = { name: 'timer-sand' };
     }
 
     nudgePrimaryAction();
@@ -241,16 +245,12 @@ export default function LiveScoreboard() {
 
   const showEditLineButton =
     lineCallingEnabled && currentGameStatus !== 'finished' && !showBetweenPointsPanel;
-  // A timeout taken between points shows on the between-points panel; one taken during a point
-  // gets its own panel, in place of the action bar.
-  const showTimeoutPanel = pendingTimeoutModal && !showBetweenPointsPanel;
-  const hasDockedPanel = showBetweenPointsPanel || showTimeoutPanel;
   const showActionBar = statTrackingEnabled && !hasDockedPanel;
   // A timeout cannot be taken once the game is over, during the halftime break, or while another
   // timeout is still running. TimeoutDots disables used timeouts and a blocked floater itself.
   const canTakeTimeout = !isGameOver && !isHalftime && !pendingTimeoutModal;
   const onTimeoutUse = canTakeTimeout ? toggleTimeout : undefined;
-  const onBlockedScoreTap = showBetweenPointsPanel ? handleBlockedScoreTap : undefined;
+  const onBlockedScoreTap = hasDockedPanel ? handleBlockedScoreTap : undefined;
   // In landscape the settings bar lies across the top of both halves. The panel makes the halves
   // shorter, so their centered content has to start below the bar to keep the timeouts clear.
   const landscapeBarClearance =
@@ -341,7 +341,9 @@ export default function LiveScoreboard() {
         />
       )}
 
-      {showTimeoutPanel && <TimeoutPanel onEndTimeout={endTimeout} />}
+      {showTimeoutPanel && (
+        <TimeoutPanel primaryActionNudgeStyle={primaryActionNudgeStyle} onEndTimeout={endTimeout} />
+      )}
 
       {showActionBar && (
         <ScoreboardActionBar possession={possession} onAction={handleActionBarAction} />

@@ -1,4 +1,5 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, ViewStyle } from 'react-native';
+import Animated, { AnimatedStyle } from 'react-native-reanimated';
 
 import { PendingTimeoutHeader } from '@/components/basic/scoreboard/PendingTimeoutHeader';
 import { ThemedText } from '@/components/ThemedText';
@@ -10,7 +11,13 @@ import { Fonts } from '@/theme/theme';
  * Docked under the scoreboard for a timeout taken during a point: its countdown and End timeout.
  * A timeout taken between points shows on the between-points panel instead.
  */
-export function TimeoutPanel({ onEndTimeout }: { onEndTimeout: () => void }) {
+interface TimeoutPanelProps {
+  /** Pulses End timeout when a tap on a team half scores nothing. */
+  primaryActionNudgeStyle: AnimatedStyle<ViewStyle>;
+  onEndTimeout: () => void;
+}
+
+export function TimeoutPanel({ primaryActionNudgeStyle, onEndTimeout }: TimeoutPanelProps) {
   const { palette } = useTheme();
   const { isLandscape, sizeClass } = useLayout();
   const styles = createStyles(isLandscape, sizeClass);
@@ -26,20 +33,24 @@ export function TimeoutPanel({ onEndTimeout }: { onEndTimeout: () => void }) {
       <View style={styles.header}>
         <PendingTimeoutHeader />
       </View>
-      <Pressable
-        testID="timeout-panel-end"
-        onPress={onEndTimeout}
-        accessibilityRole="button"
-        accessibilityLabel="End timeout"
-        style={({ pressed }) => [
-          styles.button,
-          { backgroundColor: palette.accent },
-          pressed && styles.pressed,
-        ]}>
-        <ThemedText style={[styles.buttonText, { color: palette.textOnAccent }]} numberOfLines={1}>
-          End timeout
-        </ThemedText>
-      </Pressable>
+      <Animated.View style={primaryActionNudgeStyle}>
+        <Pressable
+          testID="timeout-panel-end"
+          onPress={onEndTimeout}
+          accessibilityRole="button"
+          accessibilityLabel="End timeout"
+          style={({ pressed }) => [
+            styles.button,
+            { backgroundColor: palette.accent },
+            pressed && styles.pressed,
+          ]}>
+          <ThemedText
+            style={[styles.buttonText, { color: palette.textOnAccent }]}
+            numberOfLines={1}>
+            End timeout
+          </ThemedText>
+        </Pressable>
+      </Animated.View>
     </View>
   );
 }

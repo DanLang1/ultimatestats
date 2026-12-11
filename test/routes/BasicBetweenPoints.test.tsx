@@ -424,14 +424,21 @@ describe('a timeout during a point', () => {
     expect(screen.getByText('T/A')).toBeVisible();
   });
 
-  it('shows in a score-only game, and scoring ends it', async () => {
+  it('shows in a score-only game and holds scoring until End timeout', async () => {
     arrangeBasicGame({ statTrackingEnabled: false });
     const user = userEvent.setup();
     await renderScreen(<BasicScoreboard />);
 
     await user.press(screen.getByLabelText('Use timeout 1 for Windchill'));
-    expect(screen.getByTestId('timeout-panel')).toHaveTextContent(/^TimeoutWindchill/);
+    const panel = screen.getByTestId('timeout-panel');
+    expect(panel).toHaveTextContent(/^TimeoutWindchill/);
 
+    await user.press(screen.getByLabelText('Score for Windchill'));
+
+    expect(screen.getByText('End the timeout first')).toBeVisible();
+    expect(useGameStore.getState()).toMatchObject({ team1Score: 0, pendingTimeoutModal: true });
+
+    await user.press(within(panel).getByText('End timeout'));
     await user.press(screen.getByLabelText('Score for Windchill'));
 
     expect(useGameStore.getState()).toMatchObject({ team1Score: 1, pendingTimeoutModal: false });
