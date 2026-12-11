@@ -79,8 +79,5 @@ export const COMPACT_HEIGHT_THRESHOLD = 700;
 // ── Modal max widths by size class (dp) ──────────────────────────────
 // Use with getSizeClassValue() for responsive modal sheet sizing.
 
-/** Standard info/alert modal (e.g. TimeoutModal). */
-export const MODAL_MAX_WIDTH_INFO = { small: 400, medium: 520, large: 600 } as const;
-
 /** Picker/number-input modal (e.g. EditDurationModal, NumberPickerModal). */
 export const MODAL_MAX_WIDTH_PICKER = { small: 420, medium: 520, large: 580 } as const;

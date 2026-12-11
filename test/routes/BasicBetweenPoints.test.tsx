@@ -72,15 +72,15 @@ it('runs a timeout from the panel and returns to the live point when the goal is
   await user.press(screen.getByLabelText('Use timeout 1 for Rivals'));
   expect(useGameStore.getState().team2Timeouts[0]).toBe(false);
   expect(screen.getByLabelText('Use timeout 1 for Rivals')).toBeDisabled();
-  expect(router.push).toHaveBeenCalledWith('/timeout-modal');
-  const timeout = screen.getByTestId('between-points-timeout');
-  expect(within(timeout).getByText('Timeout · Rivals')).toBeVisible();
-  expect(within(timeout).getByTestId('between-points-timeout-countdown')).toBeVisible();
+  expect(router.push).not.toHaveBeenCalled();
+  const timeout = screen.getByTestId('pending-timeout');
+  expect(timeout).toHaveTextContent(/^TimeoutRivals/);
+  expect(within(timeout).getByTestId('pending-timeout-countdown')).toBeVisible();
   expect(screen.getByTestId('between-points-next-point')).toHaveTextContent('NextPoint 2We pull');
 
   await user.press(screen.getByText('End timeout'));
   expect(useGameStore.getState().pendingTimeoutModal).toBe(false);
-  expect(screen.queryByTestId('between-points-timeout')).not.toBeOnTheScreen();
+  expect(screen.queryByTestId('pending-timeout')).not.toBeOnTheScreen();
 
   await user.press(screen.getByLabelText('Undo last action'));
   await user.press(screen.getByLabelText('Undo last action'));
@@ -95,7 +95,7 @@ it('ends a pending timeout when the next point starts', async () => {
   const user = userEvent.setup();
   await renderScreen(<BasicScoreboard />);
   await user.press(screen.getByLabelText('Use timeout 1 for Windchill'));
-  expect(screen.getByTestId('between-points-timeout')).toBeVisible();
+  expect(screen.getByTestId('pending-timeout')).toBeVisible();
 
   await user.press(screen.getByText('Start point'));
 
@@ -390,6 +390,52 @@ describe('with line calling on', () => {
 
     expect(router.push).toHaveBeenLastCalledWith('/line-editor');
     expect(useGameStore.getState().pendingTimeoutModal).toBe(true);
+  });
+});
+
+describe('a timeout during a point', () => {
+  it('docks the timeout under the scoreboard in place of the action bar, and resumes the point', async () => {
+    arrangeBasicGame({ statTrackingEnabled: true });
+    useGameStore.setState({ pointTimerEnabled: true, currentPointStartTime: Date.now() - 20_000 });
+    const user = userEvent.setup();
+    await renderScreen(<BasicScoreboard />);
+
+    await user.press(screen.getByLabelText('Use timeout 1 for Rivals'));
+
+    expect(router.push).not.toHaveBeenCalled();
+    const panel = screen.getByTestId('timeout-panel');
+    expect(panel).toHaveTextContent(/^TimeoutRivals/);
+    expect(screen.queryByTestId('between-points-page')).not.toBeOnTheScreen();
+    expect(screen.queryByText('T/A')).not.toBeOnTheScreen();
+    // A second timeout cannot be taken while this one runs.
+    expect(screen.getByLabelText('Use timeout 1 for Windchill')).toBeDisabled();
+    expect(useGameStore.getState().pointTimerPausedElapsed).not.toBeNull();
+    const { timeoutTimeLeft: defaultTimeoutSeconds } = useGameStore.getState();
+    await user.press(screen.getByLabelText('Increase timeout by 10 seconds'));
+    expect(useGameStore.getState().timeoutTimeLeft).toBe(defaultTimeoutSeconds + 10);
+
+    await user.press(within(panel).getByText('End timeout'));
+
+    expect(useGameStore.getState()).toMatchObject({
+      pendingTimeoutModal: false,
+      pointTimerPausedElapsed: null,
+    });
+    expect(screen.queryByTestId('timeout-panel')).not.toBeOnTheScreen();
+    expect(screen.getByText('T/A')).toBeVisible();
+  });
+
+  it('shows in a score-only game, and scoring ends it', async () => {
+    arrangeBasicGame({ statTrackingEnabled: false });
+    const user = userEvent.setup();
+    await renderScreen(<BasicScoreboard />);
+
+    await user.press(screen.getByLabelText('Use timeout 1 for Windchill'));
+    expect(screen.getByTestId('timeout-panel')).toHaveTextContent(/^TimeoutWindchill/);
+
+    await user.press(screen.getByLabelText('Score for Windchill'));
+
+    expect(useGameStore.getState()).toMatchObject({ team1Score: 1, pendingTimeoutModal: false });
+    expect(screen.queryByTestId('timeout-panel')).not.toBeOnTheScreen();
   });
 });
 

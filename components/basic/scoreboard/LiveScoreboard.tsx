@@ -12,6 +12,7 @@ import {
 import SettingsBar, { SETTINGS_BAR_MIN_HEIGHT } from '@/components/basic/scoreboard/SettingsBar';
 import TeamScoreSection from '@/components/basic/scoreboard/TeamScoreSection';
 import { TimeoutIndicator } from '@/components/basic/scoreboard/TimeoutDots';
+import { TimeoutPanel } from '@/components/basic/scoreboard/TimeoutPanel';
 import { StatEntryOverlay } from '@/components/basic/stat-entry/StatEntryOverlay';
 import { TurnoverEntryOverlay } from '@/components/basic/turnover-entry/TurnoverEntryOverlay';
 import { ThemedView } from '@/components/ThemedView';
@@ -129,12 +130,6 @@ export default function LiveScoreboard() {
       : []),
   ];
 
-  // TimeoutDots disables used timeouts and a floater that regular timeouts still block.
-  const handleTimeoutUse = (isTeam1: boolean, index: number) => {
-    toggleTimeout(isTeam1, index);
-    router.push('/timeout-modal');
-  };
-
   // Starting the point is the pull, so it also ends a timeout taken between points and the
   // halftime break. A score-only game has no point to start: its halves just score again.
   const handleStartPoint = () => {
@@ -246,18 +241,24 @@ export default function LiveScoreboard() {
 
   const showEditLineButton =
     lineCallingEnabled && currentGameStatus !== 'finished' && !showBetweenPointsPanel;
-  const showActionBar = (statTrackingEnabled || pendingTimeoutModal) && !showBetweenPointsPanel;
-  // A timeout cannot be taken once the game is over or during the halftime break.
-  const onTimeoutUse = isGameOver || isHalftime ? undefined : handleTimeoutUse;
+  // A timeout taken between points shows on the between-points panel; one taken during a point
+  // gets its own panel, in place of the action bar.
+  const showTimeoutPanel = pendingTimeoutModal && !showBetweenPointsPanel;
+  const hasDockedPanel = showBetweenPointsPanel || showTimeoutPanel;
+  const showActionBar = statTrackingEnabled && !hasDockedPanel;
+  // A timeout cannot be taken once the game is over, during the halftime break, or while another
+  // timeout is still running. TimeoutDots disables used timeouts and a blocked floater itself.
+  const canTakeTimeout = !isGameOver && !isHalftime && !pendingTimeoutModal;
+  const onTimeoutUse = canTakeTimeout ? toggleTimeout : undefined;
   const onBlockedScoreTap = showBetweenPointsPanel ? handleBlockedScoreTap : undefined;
   // In landscape the settings bar lies across the top of both halves. The panel makes the halves
   // shorter, so their centered content has to start below the bar to keep the timeouts clear.
   const landscapeBarClearance =
-    layout.isLandscape && showBetweenPointsPanel
+    layout.isLandscape && hasDockedPanel
       ? getSizeClassValue(SETTINGS_BAR_MIN_HEIGHT, layout.sizeClass)
       : 0;
   // The panel sits under team 2's half, so the half no longer borders the screen edge.
-  const team2BottomInset = showBetweenPointsPanel ? 0 : bottomSafeInset;
+  const team2BottomInset = hasDockedPanel ? 0 : bottomSafeInset;
 
   return (
     <ThemedView style={styles.container}>
@@ -339,6 +340,8 @@ export default function LiveScoreboard() {
           onEndTimeout={endTimeout}
         />
       )}
+
+      {showTimeoutPanel && <TimeoutPanel onEndTimeout={endTimeout} />}
 
       {showActionBar && (
         <ScoreboardActionBar possession={possession} onAction={handleActionBarAction} />

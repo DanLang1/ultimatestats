@@ -4,7 +4,7 @@ tags:
   - basic
 ---
 # Every live basic-game modal returns to the screen that opened it: the pregame number picker,
-# stat entry back to the between-points page, and the timeout modal close. Finishes by leaving the
+# stat entry back to the between-points page, and the docked timeout panel. Finishes by leaving the
 # game through the hub to confirm the stack under the scoreboard is intact.
 - runFlow: ../flows/setup-team-dashboard.yaml
 - tapOn:
@@ -89,25 +89,19 @@ tags:
     visible: 'Score for Zoboomafoo'
     timeout: 5000
 
-# Timeout: closing the modal keeps the timeout pending; the action bar then ends it.
-# Pause for the previous sheet's dismissal; presenting a modal mid-dismissal hides later modals from accessibility.
+# Timeout: the docked timeout panel replaces the action bar until End timeout.
+# The goal toast briefly covers the timeout dots.
 - extendedWaitUntil:
-    visible:
-      id: 'maestro-pause'
-    timeout: 1000
-    optional: true
+    notVisible: 'Team 2 scored'
+    timeout: 8000
 - tapOn: 'Use timeout 1 for Zoboomafoo'
 - extendedWaitUntil:
     visible:
-      id: 'timeout-modal-end'
+      id: 'timeout-panel-end'
     timeout: 5000
+- assertNotVisible: '.*OPP D'
 - tapOn:
-    id: 'timeout-modal-close'
-- extendedWaitUntil:
-    notVisible:
-      id: 'timeout-modal-end'
-    timeout: 5000
-- tapOn: '.*END TIMEOUT'
+    id: 'timeout-panel-end'
 - extendedWaitUntil:
     visible: '.*OPP D'
     timeout: 5000

@@ -5,75 +5,75 @@ tags:
 ---
 - runFlow: ../flows/setup-basic-game.yaml
 
-# Timeout modal: waits for START, then counts down from DEFAULT_TIMEOUT_SECONDS.
+# Timeout panel: waits for a tap on the countdown, then counts down from DEFAULT_TIMEOUT_SECONDS.
 - tapOn: 'Use timeout 2 for Zoboomafoo'
 - assertVisible:
-    id: 'timeout-modal-timer-toggle'
+    id: 'pending-timeout-timer'
 - runFlow:
     file: ../flows/read-timer-seconds.yaml
     env:
-      TIMER_ID: timeout-modal-timer-toggle
+      TIMER_ID: pending-timeout-countdown
       TIMER_KEY: timeoutIdleSeconds
 - assertTrue: ${output.timeoutIdleSeconds === 70}
 - runFlow:
     file: ../flows/assert-timer-paused.yaml
     env:
-      TIMER_ID: timeout-modal-timer-toggle
+      TIMER_ID: pending-timeout-countdown
 - tapOn:
-    id: 'timeout-modal-timer-toggle'
+    id: 'pending-timeout-timer'
 - runFlow:
     file: ../flows/assert-timer-running.yaml
     env:
-      TIMER_ID: timeout-modal-timer-toggle
+      TIMER_ID: pending-timeout-countdown
 
 # Adding time while running keeps the deadline moving.
 - runFlow:
     file: ../flows/read-timer-seconds.yaml
     env:
-      TIMER_ID: timeout-modal-timer-toggle
+      TIMER_ID: pending-timeout-countdown
       TIMER_KEY: beforeIncreaseSeconds
 - tapOn: 'Increase timeout by 10 seconds'
 - runFlow:
     file: ../flows/read-timer-seconds.yaml
     env:
-      TIMER_ID: timeout-modal-timer-toggle
+      TIMER_ID: pending-timeout-countdown
       TIMER_KEY: afterIncreaseSeconds
 # Allow for ticks between the two reads.
 - assertTrue: ${output.afterIncreaseSeconds - output.beforeIncreaseSeconds >= 7 && output.afterIncreaseSeconds - output.beforeIncreaseSeconds <= 10}
 - runFlow:
     file: ../flows/assert-timer-running.yaml
     env:
-      TIMER_ID: timeout-modal-timer-toggle
+      TIMER_ID: pending-timeout-countdown
 
 # Paused: holds, adjusts exactly, and resumes.
 - tapOn:
-    id: 'timeout-modal-timer-toggle'
+    id: 'pending-timeout-timer'
 - runFlow:
     file: ../flows/assert-timer-paused.yaml
     env:
-      TIMER_ID: timeout-modal-timer-toggle
+      TIMER_ID: pending-timeout-countdown
 - runFlow:
     file: ../flows/read-timer-seconds.yaml
     env:
-      TIMER_ID: timeout-modal-timer-toggle
+      TIMER_ID: pending-timeout-countdown
       TIMER_KEY: pausedSeconds
 - tapOn: 'Decrease timeout by 10 seconds'
 - runFlow:
     file: ../flows/read-timer-seconds.yaml
     env:
-      TIMER_ID: timeout-modal-timer-toggle
+      TIMER_ID: pending-timeout-countdown
       TIMER_KEY: pausedDecreasedSeconds
 - assertTrue: ${output.pausedDecreasedSeconds === output.pausedSeconds - 10}
 - tapOn:
-    id: 'timeout-modal-timer-toggle'
+    id: 'pending-timeout-timer'
 - runFlow:
     file: ../flows/assert-timer-running.yaml
     env:
-      TIMER_ID: timeout-modal-timer-toggle
+      TIMER_ID: pending-timeout-countdown
 - tapOn:
-    id: 'timeout-modal-end'
+    id: 'timeout-panel-end'
 - assertNotVisible:
-    id: 'timeout-modal-timer-toggle'
+    id: 'pending-timeout-timer'
 
 # Score the halftime point (game to 2) to start the halftime break.
 - tapOn: 'Score for Zoboomafoo'

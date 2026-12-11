@@ -11,7 +11,6 @@ import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { selectNextPointLineStatus, useGameStore } from '@/store/basic/gameStore';
 import { useSettingsStore } from '@/store/settingsStore';
-import { useCurrentTeam } from '@/store/teamStore';
 import { Fonts } from '@/theme/theme';
 
 interface BetweenPointsPanelProps {
@@ -48,22 +47,11 @@ export function BetweenPointsPanel({
   const { palette } = useTheme();
   const { isLandscape, sizeClass } = useLayout();
   const styles = createStyles(isLandscape, sizeClass);
-  const currentTeam = useCurrentTeam();
-  const { currentPoint, possession, pendingTimeoutModal, events, team2Name, statTrackingEnabled } =
-    useGameStore();
+  const { currentPoint, possession, pendingTimeoutModal, statTrackingEnabled } = useGameStore();
   const nextPointLineStatus = useGameStore(selectNextPointLineStatus);
   const { lineCallingEnabled } = useSettingsStore();
 
   const isTimeoutPending = pendingTimeoutModal && !isGameOver;
-
-  let pendingTimeoutTeamName: string | null = null;
-  if (isTimeoutPending) {
-    const lastEvent = events.at(-1);
-    if (lastEvent?.type !== 'timeout') {
-      throw new Error('A pending timeout must be the last event between points.');
-    }
-    pendingTimeoutTeamName = lastEvent.team === 'team1' ? currentTeam.name : team2Name;
-  }
 
   const weReceive = possession === 'team1';
   const pullRole = weReceive ? 'We receive' : 'We pull';
@@ -92,11 +80,11 @@ export function BetweenPointsPanel({
     handlePrimaryPress = onOpenLineEditor;
   }
   const primaryContentColor = isFinishingGame ? palette.textMuted : palette.textOnAccent;
-  const hasSecondaryAction = pendingTimeoutTeamName !== null;
+  const hasSecondaryAction = isTimeoutPending;
 
   let topRow = <LastPointSummary firstPointHint={firstPointHint} />;
-  if (pendingTimeoutTeamName !== null) {
-    topRow = <PendingTimeoutHeader teamName={pendingTimeoutTeamName} />;
+  if (isTimeoutPending) {
+    topRow = <PendingTimeoutHeader />;
   } else if (isHalftime) {
     topRow = <HalftimeHeader />;
   }

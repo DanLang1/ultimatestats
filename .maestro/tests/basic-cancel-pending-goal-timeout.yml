@@ -24,8 +24,9 @@ tags:
     path: .maestro/screenshots/basic-cancel-pending-goal-timeout-before-retry
 
 # The used timeout must remain unavailable after the halftime goal is canceled.
-# If cancelPendingGoal fails to re-derive timeout state, this opens TIMEOUT.
+# If cancelPendingGoal fails to re-derive timeout state, this docks the timeout panel.
 - tapOn: 'Use timeout 1 for Zoboomafoo'
-- assertNotVisible: 'TIMEOUT'
+- assertNotVisible:
+    id: 'timeout-panel'
 - takeScreenshot:
     path: .maestro/screenshots/basic-cancel-pending-goal-timeout

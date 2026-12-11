@@ -53,15 +53,6 @@ rewrite it to describe only the remaining problem as it exists now.
   `components/advancedTracking/bottomCard/LastActionCardFrame.tsx`
   `components/advancedTracking/TrackerActionFooter.tsx`
 
-## P3 - Basic Timeout Modal
-
-- The timeout modal labels the calling team "Team 1" / "Team 2" instead of the team names
-  (hard-coded from the last timeout event's `team1`/`team2`).
-- Consider rebuilding it as a bottom sheet so it matches the other in-game sheets; fix the label as
-  part of that.
-- References:
-  `app/(modals)/timeout-modal.tsx`
-
 ## P3 - Size-Class Scaling Helper
 
 - About 2,000 call sites spell out `scaleBySizeClass(x, sizeClass)` and ~220 spell out

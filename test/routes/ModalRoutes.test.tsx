@@ -8,7 +8,6 @@ import EditPlayerModal from '@/app/(modals)/edit-player-modal';
 import EditPointLineModal from '@/app/(modals)/edit-point-line-modal';
 import GameSelectorModal from '@/app/(modals)/game-selector-modal';
 import TeamManagementModal from '@/app/(modals)/team-management-modal';
-import TimeoutModal from '@/app/(modals)/timeout-modal';
 import { useGameStore } from '@/store/basic/gameStore';
 import { useSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
 import { usePlayerStatsStore } from '@/store/playerStatsStore';
@@ -294,20 +293,6 @@ describe('modal routes', () => {
     expect(screen.getByText('SELECT GAME')).toBeVisible();
   });
 
-  it('renders a timeout from real pending timeout state', async () => {
-    arrangeBasicGame();
-    useGameStore.setState({
-      pendingTimeoutModal: true,
-      events: [{ type: 'timeout', team: 'team1', index: 0, isFloater: false }],
-    });
-
-    await renderScreen(<TimeoutModal />);
-
-    expect(screen.getByText('TIMEOUT')).toBeVisible();
-    expect(screen.getByText('Team 1')).toBeVisible();
-    expect(screen.getByText('END TIMEOUT')).toBeVisible();
-  });
-
   it('renders team management from the real saved-team collection', async () => {
     arrangeCurrentTeam(testTeam);
 
@@ -551,31 +536,4 @@ describe('event correction controls', () => {
       expect(screen.queryByText('RECEIVER')).not.toBeOnTheScreen();
     },
   );
-});
-
-describe('continuing game breaks', () => {
-  beforeEach(() => {
-    resetAllStores();
-    resetMockRouter();
-    arrangeBasicGame({ statTrackingEnabled: true });
-  });
-
-  it('ends an opponent timeout and resumes the paused point timer', async () => {
-    useGameStore.setState({
-      pendingTimeoutModal: true,
-      timeoutEndTime: null,
-      pointTimerEnabled: true,
-      currentPointStartTime: Date.now() - 20000,
-      pointTimerPausedElapsed: 12000,
-      events: [{ type: 'timeout', team: 'team2', index: 0, isFloater: false }],
-    });
-    await renderScreen(<TimeoutModal />);
-    expect(screen.getByText('Team 2')).toBeVisible();
-    await userEvent.setup().press(screen.getByText('END TIMEOUT'));
-    expect(useGameStore.getState()).toMatchObject({
-      pendingTimeoutModal: false,
-      pointTimerPausedElapsed: null,
-    });
-    expect(router.back).toHaveBeenCalled();
-  });
 });

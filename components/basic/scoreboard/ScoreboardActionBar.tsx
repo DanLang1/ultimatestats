@@ -1,9 +1,8 @@
 import MaterialCommunityIcons, {
   type MaterialDesignIconsIconName,
 } from '@react-native-vector-icons/material-design-icons/static';
-import { router } from 'expo-router';
 import React, { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet } from 'react-native';
 import { Gesture, GestureDetector } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -11,7 +10,6 @@ import { scheduleOnRN } from 'react-native-worklets';
 
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/context/ThemeContext';
-import { useTimeoutTimer } from '@/hooks/basic/useTimeoutTimer';
 import { getSizeClassValue, SizeClass, useLayout } from '@/hooks/useLayout';
 import { useReclampOnResize } from '@/hooks/useReclampOnResize';
 import { useGameStore } from '@/store/basic/gameStore';
@@ -42,7 +40,6 @@ export function ScoreboardActionBar({ possession, onAction }: ScoreboardActionBa
   const { iconSize } = metrics;
   const dragIconSize = iconSize - 6;
   const startIconSize = iconSize + 2;
-  const timeoutControlIconSize = iconSize + 4;
   const insets = useSafeAreaInsets();
   const {
     actionBarPosition,
@@ -51,15 +48,8 @@ export function ScoreboardActionBar({ possession, onAction }: ScoreboardActionBa
     toggleActionBarOrientation,
   } = useUIStore();
 
-  const {
-    statTrackingEnabled,
-    pointTimerPausedElapsed,
-    currentGameStatus,
-    togglePointTimerPause,
-    pendingTimeoutModal,
-  } = useGameStore();
-
-  const { formattedTime, isRunning, isOvertime, toggleTimer, handleContinue } = useTimeoutTimer();
+  const { statTrackingEnabled, pointTimerPausedElapsed, currentGameStatus, togglePointTimerPause } =
+    useGameStore();
 
   const showResumePoint =
     statTrackingEnabled && pointTimerPausedElapsed !== null && currentGameStatus !== 'finished';
@@ -159,16 +149,13 @@ export function ScoreboardActionBar({ possession, onAction }: ScoreboardActionBa
     };
   });
 
-  if (!possession && !pendingTimeoutModal) return null;
+  if (!possession) return null;
 
   const barBackgroundColor = palette.glassBg;
 
-  let dragHandleIcon: MaterialDesignIconsIconName;
-  if (pendingTimeoutModal) {
-    dragHandleIcon = 'arrow-expand';
-  } else {
-    dragHandleIcon = isVertical ? 'arrow-expand-horizontal' : 'arrow-expand-vertical';
-  }
+  const dragHandleIcon: MaterialDesignIconsIconName = isVertical
+    ? 'arrow-expand-horizontal'
+    : 'arrow-expand-vertical';
 
   type ButtonConfig = {
     label: string;
@@ -241,36 +228,15 @@ export function ScoreboardActionBar({ possession, onAction }: ScoreboardActionBa
       ];
 
   let barContent: React.ReactNode;
-  if (pendingTimeoutModal && isRunning) {
-    barContent = (
-      <View style={styles.timeoutContainer}>
-        <Pressable
-          style={({ pressed }) => [styles.timeoutPlayPause, pressed && styles.buttonPressed]}
-          onPress={toggleTimer}>
-          <MaterialCommunityIcons
-            name="pause"
-            size={timeoutControlIconSize}
-            color={palette.accent}
-          />
-        </Pressable>
-        <ThemedText
-          style={[
-            styles.timeoutTime,
-            { color: isOvertime ? palette.danger : palette.textInverse },
-          ]}>
-          {formattedTime}
-        </ThemedText>
-      </View>
-    );
-  } else if (showResumePoint || (pendingTimeoutModal && !isRunning)) {
+  if (showResumePoint) {
     barContent = (
       <Pressable
         style={({ pressed }) => [styles.startPointButton, pressed && styles.buttonPressed]}
-        onPress={pendingTimeoutModal ? handleContinue : togglePointTimerPause}>
+        onPress={togglePointTimerPause}>
         <MaterialCommunityIcons name="play" size={startIconSize} color={palette.success} />
         {!isVertical && (
           <ThemedText style={[styles.startPointText, { color: palette.success }]}>
-            {pendingTimeoutModal ? 'END TIMEOUT' : 'RESUME POINT'}
+            RESUME POINT
           </ThemedText>
         )}
       </Pressable>
@@ -310,14 +276,10 @@ export function ScoreboardActionBar({ possession, onAction }: ScoreboardActionBa
             shadowColor: palette.shadow,
           },
         ]}>
-        <Pressable
-          style={styles.dragHandle}
-          onPress={
-            pendingTimeoutModal ? () => router.push('/timeout-modal') : toggleActionBarOrientation
-          }>
+        <Pressable style={styles.dragHandle} onPress={toggleActionBarOrientation}>
           <MaterialCommunityIcons
             name={dragHandleIcon}
-            size={pendingTimeoutModal ? iconSize : dragIconSize}
+            size={dragIconSize}
             color={palette.textMuted}
           />
         </Pressable>
@@ -424,23 +386,6 @@ function createStyles(metrics: ActionBarMetrics) {
       fontSize: textSize + 2,
       fontFamily: Fonts.extraBold,
       letterSpacing: 0.5,
-    },
-    timeoutContainer: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      gap: 2 + d * 2,
-      paddingRight: 6 + d,
-    },
-    timeoutPlayPause: {
-      padding: 8 + d,
-      borderRadius: 20 + d,
-    },
-    timeoutTime: {
-      fontSize: iconSize + 2,
-      fontFamily: Fonts.extraBold,
-      fontVariant: ['tabular-nums'],
-      minWidth: 50 + d * 7,
-      textAlign: 'center',
     },
   });
 }
