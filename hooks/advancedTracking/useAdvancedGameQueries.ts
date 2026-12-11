@@ -35,7 +35,9 @@ function mergeAdvancedGamesById(
   return Array.from(gamesById.values());
 }
 
-export function useAdvancedGame(gameId: string): AdvancedGameResult<AdvancedTrackedGame | null> {
+export function useAdvancedGame(
+  gameId: string | undefined,
+): AdvancedGameResult<AdvancedTrackedGame | null> {
   if (!gameId) {
     throw new Error('useAdvancedGame requires a non-empty gameId');
   }

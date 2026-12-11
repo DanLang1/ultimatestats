@@ -6,7 +6,9 @@ import { LATEST_VERSION_JSON_URL } from './constants';
 export const LAST_DISMISSED_REMOTE_VERSION_KEY = 'ultimatestats_last_dismissed_remote_version';
 
 function getCurrentVersion(): string {
-  return Constants.expoConfig!.version!;
+  const version = Constants.expoConfig?.version;
+  if (!version) throw new Error('App config has no version');
+  return version;
 }
 
 /** Compares dotted numeric versions such as `2.10.0` and `2.9.1`. */

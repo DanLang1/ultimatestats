@@ -15,10 +15,8 @@ export function getAllPlayersByPoint(
 
   for (const record of pointLines) {
     if (excludeFromPoint !== undefined && record.pointNumber >= excludeFromPoint) continue;
-    if (!playersByPoint.has(record.pointNumber)) {
-      playersByPoint.set(record.pointNumber, new Set());
-    }
-    const pointPlayers = playersByPoint.get(record.pointNumber)!;
+    const pointPlayers = playersByPoint.get(record.pointNumber) ?? new Set<string>();
+    playersByPoint.set(record.pointNumber, pointPlayers);
     for (const playerId of record.playerIds) {
       pointPlayers.add(playerId);
     }

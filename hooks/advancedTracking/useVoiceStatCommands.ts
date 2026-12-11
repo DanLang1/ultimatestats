@@ -269,8 +269,9 @@ export function useVoiceStatCommands(input: UseVoiceStatCommandsInput): VoiceSta
     }
 
     setTranscript(displayTranscript);
-    // The first transcript is non-empty, so parsing always has at least one candidate.
-    const parseResult = parseBestVoiceStatCommand(event.results, input.activeParticipants)!;
+    const parseResult = parseBestVoiceStatCommand(event.results, input.activeParticipants);
+    if (!parseResult)
+      throw new Error('Voice parsing found no candidate for a non-empty transcript');
     const resultConfidence = event.isFinal ? getAvailableConfidence(parseResult.confidence) : null;
     logVoiceDebug('parse result', {
       confidence: resultConfidence,

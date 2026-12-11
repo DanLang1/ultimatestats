@@ -318,20 +318,17 @@ export const useAdvancedTrackingStore = create<AdvancedTrackingState>()(
           set((state) => {
             const liveGame = getCurrentGame(state);
             const afterPointId = getCurrentPoint(liveGame)?.id ?? null;
-            const selection = state.pendingNextPointLineSelection;
-            if (
-              selection == null ||
-              selection.gameId !== liveGame.id ||
-              selection.afterPointId !== afterPointId
-            ) {
-              state.pendingNextPointLineSelection = {
-                gameId: liveGame.id,
-                afterPointId,
-                participantIdsBySide: {},
-              };
-            }
+            const existingSelection = state.pendingNextPointLineSelection;
+            const isCurrentSelection =
+              existingSelection != null &&
+              existingSelection.gameId === liveGame.id &&
+              existingSelection.afterPointId === afterPointId;
+            const selection = isCurrentSelection
+              ? existingSelection
+              : { gameId: liveGame.id, afterPointId, participantIdsBySide: {} };
 
-            state.pendingNextPointLineSelection!.participantIdsBySide[sideId] = [...participantIds];
+            selection.participantIdsBySide[sideId] = [...participantIds];
+            state.pendingNextPointLineSelection = selection;
           });
         },
 
@@ -698,8 +695,11 @@ export const useAdvancedTrackingStore = create<AdvancedTrackingState>()(
           const now = Date.now();
           set((state) => {
             writeLiveGame(state, now, (liveGame) => {
-              const livePoint = getCurrentPoint(liveGame)!;
-              const livePossession = getCurrentPossession(liveGame)!;
+              const livePoint = getCurrentPoint(liveGame);
+              const livePossession = getCurrentPossession(liveGame);
+              if (!livePoint || !livePossession) {
+                throw new Error('Cannot cancel a stoppage without a current possession');
+              }
               removeActionById(liveGame, livePoint.id, livePossession.id, actionId);
             });
           });

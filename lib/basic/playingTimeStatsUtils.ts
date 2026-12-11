@@ -58,10 +58,11 @@ export function computePlayingTimeStats(
   );
 
   const getOrCreate = (playerId: string): PlayingTimeStats => {
-    if (!statsMap.has(playerId)) {
-      statsMap.set(playerId, createEmptyStats());
-    }
-    return statsMap.get(playerId)!;
+    const existing = statsMap.get(playerId);
+    if (existing) return existing;
+    const stats = createEmptyStats();
+    statsMap.set(playerId, stats);
+    return stats;
   };
 
   for (const point of pointEvents) {
@@ -134,10 +135,11 @@ export function aggregatePlayingTimeStats(games: SavedGame[]): Map<string, Playi
   let completedTrackedPoints = 0;
 
   const getOrCreate = (playerId: string): PlayingTimeStats => {
-    if (!totals.has(playerId)) {
-      totals.set(playerId, createEmptyStats());
-    }
-    return totals.get(playerId)!;
+    const existing = totals.get(playerId);
+    if (existing) return existing;
+    const stats = createEmptyStats();
+    totals.set(playerId, stats);
+    return stats;
   };
 
   for (const game of games) {

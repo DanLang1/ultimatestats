@@ -7,6 +7,7 @@ const TOOLING_FILES = [
   'scripts/**/*.{js,jsx,ts,tsx}',
   'plugins/**/*.{js,jsx,ts,tsx}',
   'test/**/*.{js,jsx,ts,tsx}',
+  '.{agents,claude}/skills/**/*.{js,jsx,ts,tsx}',
   ...TEST_FILES,
   '*.config.{js,cjs,mjs,ts,cts,mts}',
   '**/*.config.{js,cjs,mjs,ts,cts,mts}',
@@ -171,6 +172,7 @@ export default defineConfig({
         'typescript/no-floating-promises': 'error',
         'typescript/no-misused-new': 'error',
         'typescript/no-namespace': 'error',
+        'typescript/no-non-null-assertion': 'error',
         'typescript/no-non-null-asserted-optional-chain': 'error',
         'typescript/no-unnecessary-boolean-literal-compare': 'off',
         'typescript/no-require-imports': [
@@ -271,6 +273,7 @@ export default defineConfig({
         'expo/no-dynamic-env-var': 'off',
         'expo/no-env-var-destructuring': 'off',
         'expo/use-dom-exports': 'off',
+        'typescript/no-non-null-assertion': 'off',
       },
     },
   ],

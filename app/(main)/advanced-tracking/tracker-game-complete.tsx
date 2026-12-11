@@ -44,8 +44,9 @@ export default function TrackerGameCompleteScreen() {
   }
 
   const score = getGameScore(game);
-  const focusSide = game.sides.find((side) => side.id === game.focusSideId)!;
-  const opponentSide = game.sides.find((side) => side.id !== game.focusSideId)!;
+  const focusSide = game.sides.find((side) => side.id === game.focusSideId);
+  const opponentSide = game.sides.find((side) => side.id !== game.focusSideId);
+  if (!focusSide || !opponentSide) throw new Error(`Advanced game ${game.id} is missing a side`);
   const focusScore = score[focusSide.id];
   const opponentScore = score[opponentSide.id];
 

@@ -26,7 +26,7 @@ export default function TimelineEditLineScreen() {
   const { palette } = useTheme();
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
-  const { data: savedGame, isLoading } = useAdvancedGame(gameId!);
+  const { data: savedGame, isLoading } = useAdvancedGame(gameId);
   const currentGameId = useAdvancedTrackingStore((state) => state.currentGameId);
   const currentGame = useAdvancedTrackingStore((state) => state.currentGame);
   const correctCurrentGamePointActiveLines = useAdvancedTrackingStore(

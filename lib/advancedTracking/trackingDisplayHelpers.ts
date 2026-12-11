@@ -156,8 +156,8 @@ export function getPassChainEvents(
   // Capture the initial holder from the first pickup action in the possession
   const firstPickup = actions.find((a) => a.kind === 'disc_pickup');
   const pickupName = getRefName(firstPickup?.player, participants);
-  if (pickupName) {
-    chainEvents.push({ id: firstPickup!.id, name: pickupName });
+  if (firstPickup && pickupName) {
+    chainEvents.push({ id: firstPickup.id, name: pickupName });
   }
 
   actions.forEach((action) => {

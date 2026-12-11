@@ -105,21 +105,29 @@ export function AdvancedTouchCorrectionModal({
     setSaveError(false);
   };
 
+  const getCorrectionLocator = (): AdvancedTouchCorrectionLocator => {
+    if (!isSegment) {
+      return {
+        pointId: context.point.id,
+        possessionId: context.possession.id,
+        actionId: context.action.id,
+        kind: context.kind,
+      };
+    }
+    if (selectedTouchId == null) {
+      throw new Error('A touch-segment correction needs a selected touch');
+    }
+    return {
+      pointId: context.point.id,
+      possessionId: context.possession.id,
+      touchId: selectedTouchId,
+    };
+  };
+
   const handleSave = async () => {
     if (!canSave || selectedParticipantId == null) return;
 
-    const locator: AdvancedTouchCorrectionLocator = isSegment
-      ? {
-          pointId: context.point.id,
-          possessionId: context.possession.id,
-          touchId: selectedTouchId!,
-        }
-      : {
-          pointId: context.point.id,
-          possessionId: context.possession.id,
-          actionId: context.action.id,
-          kind: context.kind,
-        };
+    const locator = getCorrectionLocator();
 
     setIsSaving(true);
     setSaveError(false);

@@ -367,8 +367,6 @@ export function computeTimeOfPossessionStats(
 
     if (!point.goalElapsedMs) continue;
 
-    if (!point.turnovers.every((t) => t.elapsedMs !== undefined)) continue;
-
     let currentPossessor: 'team1' | 'team2' = point.offensiveTeam;
     let prevElapsedMs = 0;
     let team1PointMs = 0;
@@ -376,7 +374,12 @@ export function computeTimeOfPossessionStats(
     let validPoint = true;
 
     for (const turnover of point.turnovers) {
-      const segment = turnover.elapsedMs! - prevElapsedMs;
+      const { elapsedMs } = turnover;
+      if (elapsedMs === undefined) {
+        validPoint = false;
+        break;
+      }
+      const segment = elapsedMs - prevElapsedMs;
       if (segment < 0) {
         validPoint = false;
         break;
@@ -387,7 +390,7 @@ export function computeTimeOfPossessionStats(
         team2PointMs += segment;
       }
       currentPossessor = currentPossessor === 'team1' ? 'team2' : 'team1';
-      prevElapsedMs = turnover.elapsedMs!;
+      prevElapsedMs = elapsedMs;
     }
 
     if (!validPoint) continue;

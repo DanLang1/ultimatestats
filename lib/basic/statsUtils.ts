@@ -100,9 +100,8 @@ export function computePlayerStats(
   const resolveName = (playerId: string | null) => getPlayerName(roster, playerId);
 
   const getOrCreate = (playerId: string): PlayerStats => {
-    if (statsMap.has(playerId)) {
-      return statsMap.get(playerId)!;
-    }
+    const existing = statsMap.get(playerId);
+    if (existing) return existing;
     const stats: PlayerStats = {
       id: playerId,
       name: resolveName(playerId) ?? playerId,
@@ -439,10 +438,11 @@ export function getChemistryStats(
   const resolveName = (id: string | null) => getPlayerName(roster, id);
 
   const getOrCreate = (connPlayerId: string) => {
-    if (!connections.has(connPlayerId)) {
-      connections.set(connPlayerId, { goalsFrom: 0, assistsTo: 0, totalConnections: 0 });
-    }
-    return connections.get(connPlayerId)!;
+    const existing = connections.get(connPlayerId);
+    if (existing) return existing;
+    const connection = { goalsFrom: 0, assistsTo: 0, totalConnections: 0 };
+    connections.set(connPlayerId, connection);
+    return connection;
   };
 
   for (const event of events) {

@@ -46,7 +46,7 @@ export default function AdvancedGameTimelineScreen({
   const { palette } = useTheme();
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
-  const { data: rawGame, isLoading } = useAdvancedGame(gameId!);
+  const { data: rawGame, isLoading } = useAdvancedGame(gameId);
   const correctTouch = useSavedAdvancedGamesStore((state) => state.correctTouch);
   const correctTurnover = useSavedAdvancedGamesStore((state) => state.correctTurnover);
   const liveGame = useAdvancedTrackingStore((state) => {

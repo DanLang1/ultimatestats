@@ -107,7 +107,8 @@ export function useShareImport(shareId: string | undefined) {
   const query = useQuery({
     queryKey: ['sharePayload', shareId],
     queryFn: async () => {
-      const payload = await fetchPayload(shareId!);
+      if (!shareId) throw new Error('Share import query ran without a shareId');
+      const payload = await fetchPayload(shareId);
       // .then() required — Supabase builder is lazy; request only fires when consumed
       supabase.rpc('increment_view_count', { share_id: shareId }).then(() => {});
       return payload;
