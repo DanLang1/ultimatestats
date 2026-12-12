@@ -1,5 +1,7 @@
 import {
+  advancedGameHasNotes,
   withAdvancedGameNote,
+  withLocalAdvancedNotes,
   withAdvancedPointNote,
   withoutAdvancedPrivateNotes,
 } from '@/lib/advancedTracking/gameNoteUtils';
@@ -78,5 +80,60 @@ describe('point notes', () => {
     } satisfies AdvancedTrackedGame;
 
     expect(withoutAdvancedPrivateNotes(game)).toBe(game);
+  });
+});
+
+function makeGame(overrides: Partial<AdvancedTrackedGame> = {}): AdvancedTrackedGame {
+  return {
+    id: 'game-1',
+    schemaVersion: 3,
+    createdAt: 1,
+    updatedAt: 1,
+    gameType: 'game',
+    status: 'final',
+    focusSideId: 'home',
+    initialReceivingSideId: 'home',
+    settings: { locationMode: 'none' },
+    sides: [
+      { id: 'home', label: 'Home', trackingMode: 'full-roster' },
+      { id: 'away', label: 'Away', trackingMode: 'anonymous' },
+    ],
+    participants: [],
+    points: [point],
+    ...overrides,
+  };
+}
+
+describe('advancedGameHasNotes', () => {
+  it('detects a game note or a point note', () => {
+    expect(advancedGameHasNotes(makeGame())).toBe(false);
+    expect(advancedGameHasNotes(makeGame({ metadata: { notes: 'Game note' } }))).toBe(true);
+    expect(advancedGameHasNotes(makeGame({ points: [{ ...point, note: 'Point note' }] }))).toBe(
+      true,
+    );
+  });
+});
+
+describe('withLocalAdvancedNotes', () => {
+  it('applies local notes to the imported game by point id and drops notes for removed points', () => {
+    const importedGame = makeGame({
+      metadata: { title: 'Imported title' },
+      points: [point, { id: 'point-2', lines: [], possessions: [] }],
+    });
+    const localGame = makeGame({
+      metadata: { title: 'Local title', notes: 'Local game note' },
+      points: [
+        { ...point, note: 'Local point note' },
+        { id: 'point-removed', lines: [], possessions: [], note: 'Gone with its point' },
+      ],
+    });
+
+    const mergedGame = withLocalAdvancedNotes(importedGame, localGame);
+
+    expect(mergedGame.metadata).toEqual({ title: 'Imported title', notes: 'Local game note' });
+    expect(mergedGame.points).toEqual([
+      { ...point, note: 'Local point note' },
+      { id: 'point-2', lines: [], possessions: [] },
+    ]);
   });
 });

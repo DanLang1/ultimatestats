@@ -18,6 +18,8 @@ import { useCompletedAdvancedGameSummaries } from '@/hooks/advancedTracking/useA
 import { useSavedBasicGames } from '@/hooks/basic/useSavedBasicGames';
 import { useHasLiveStats } from '@/hooks/useActiveGameSession';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
+import { advancedGameHasNotes } from '@/lib/advancedTracking/gameNoteUtils';
+import type { AdvancedTrackedGame } from '@/lib/advancedTracking/types';
 import {
   advancedGameSummaryToTeamListItem,
   basicGameToListItem,
@@ -32,10 +34,7 @@ import {
 } from '@/lib/savedGamesListUtils';
 import { reportError } from '@/lib/sentry';
 import { serializeAdvancedGames, serializeGames, uploadPayload } from '@/lib/sharing';
-import {
-  runPendingShareAction,
-  SHARE_DATA_UPLOAD_ERROR_MESSAGE,
-} from '@/lib/sharing/shareActionUtils';
+import { type ShareAction, SHARE_DATA_UPLOAD_ERROR_MESSAGE } from '@/lib/sharing/shareActionUtils';
 import { attachTournaments, buildTournamentIndex } from '@/lib/tournamentIndex';
 import { useTrackedSavedAdvancedGamesStore } from '@/store/advancedTracking/savedGamesStore';
 import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
@@ -45,6 +44,12 @@ import { useTrackedTeamStore } from '@/store/teamStore';
 import { useTrackedTournamentStore } from '@/store/tournamentStore';
 
 const GAME_NAVIGATION_GUARD_MS = 750;
+
+/** The share awaiting confirmation, with whether its games have notes to offer sharing. */
+interface PendingShare {
+  action: ShareAction;
+  canIncludeNotes: boolean;
+}
 
 export default function StatsScreen() {
   const { palette } = useTheme();
@@ -75,9 +80,7 @@ export default function StatsScreen() {
   const [selectedSavedGameIds, setSelectedSavedGameIds] = useState<Set<string>>(new Set());
   const [selectionMode, setSelectionMode] = useState(false);
   const [showTournamentPicker, setShowTournamentPicker] = useState(false);
-  const [pendingShareAction, setPendingShareAction] = useState<(() => Promise<string>) | null>(
-    null,
-  );
+  const [pendingShare, setPendingShare] = useState<PendingShare | null>(null);
   const isNavigatingToGameRef = useRef(false);
 
   const allGames = attachTournaments(
@@ -218,21 +221,41 @@ export default function StatsScreen() {
     });
   };
 
-  const handleBulkShareGames = () => {
+  const handleBulkShareGames = async () => {
     const isAdvancedSelection = getSelectionKind(selectedGames) === 'advanced';
     const gameIds = new Set(selectedGames.map((game) => game.id));
-    setPendingShareAction(() => async () => {
-      if (isAdvancedSelection) {
-        const games = await loadAdvancedGames([...gameIds]);
-        const payload = serializeAdvancedGames(games);
+    if (isAdvancedSelection) {
+      // Loaded before confirming so the confirmation knows whether to offer sharing notes.
+      let games: AdvancedTrackedGame[];
+      try {
+        games = await loadAdvancedGames([...gameIds]);
+      } catch (error) {
+        reportError('saved-games-bulk-share-load', error);
+        showAlert({
+          title: 'Share failed',
+          message: 'Could not load the selected games. Please try again.',
+        });
+        return;
+      }
+      setPendingShare({
+        canIncludeNotes: games.some(advancedGameHasNotes),
+        action: async ({ includeNotes }) => {
+          const payload = serializeAdvancedGames(games, { includeNotes });
+          const { url } = await uploadPayload(payload);
+          return url;
+        },
+      });
+      return;
+    }
+
+    setPendingShare({
+      canIncludeNotes: false,
+      action: async () => {
+        const games = savedGames.filter((game) => gameIds.has(game.id));
+        const payload = serializeGames(games);
         const { url } = await uploadPayload(payload);
         return url;
-      }
-
-      const games = savedGames.filter((game) => gameIds.has(game.id));
-      const payload = serializeGames(games);
-      const { url } = await uploadPayload(payload);
-      return url;
+      },
     });
   };
 
@@ -286,14 +309,12 @@ export default function StatsScreen() {
     }
   };
 
-  const handleConfirmShare = () => runPendingShareAction(pendingShareAction);
-
   const handleCancelShare = () => {
-    setPendingShareAction(null);
+    setPendingShare(null);
   };
 
   const handleCloseShareReady = () => {
-    setPendingShareAction(null);
+    setPendingShare(null);
     handleExitSelectionMode();
   };
 
@@ -386,13 +407,16 @@ export default function StatsScreen() {
         />
       )}
 
-      <ShareConfirmModal
-        visible={pendingShareAction !== null}
-        onConfirm={handleConfirmShare}
-        errorMessage={SHARE_DATA_UPLOAD_ERROR_MESSAGE}
-        onCancel={handleCancelShare}
-        onCloseReady={handleCloseShareReady}
-      />
+      {pendingShare !== null && (
+        <ShareConfirmModal
+          visible
+          onConfirm={pendingShare.action}
+          canIncludeNotes={pendingShare.canIncludeNotes}
+          errorMessage={SHARE_DATA_UPLOAD_ERROR_MESSAGE}
+          onCancel={handleCancelShare}
+          onCloseReady={handleCloseShareReady}
+        />
+      )}
     </ThemedView>
   );
 }

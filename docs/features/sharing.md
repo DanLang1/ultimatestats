@@ -7,9 +7,12 @@
 Sharing creates a point-in-time copy. Imported data is independent from the sender's copy; this is
 not account sync or collaborative editing.
 
-Private advanced-game and point notes are local-only data. Single-game and bulk serializers omit
-both `metadata.notes` and `points[].note`, and validation strips them from any incoming payload
-before import.
+Advanced-game and point notes are private unless the sender turns on "Include notes" in the share
+confirmation, which is offered only when a shared advanced game has notes and starts off. Advanced
+payloads carry `includesNotes`; when it is not `true` (including payloads from older app versions),
+serializers omit `metadata.notes` and `points[].note` and validation strips them before import.
+Shared notes must be text within `MAX_ADVANCED_GAME_NOTE_LENGTH`. Showcase copies never include
+notes.
 
 Supported payload types:
 
@@ -40,6 +43,8 @@ will be created or replaced, and performs the appropriate basic or advanced pers
 ## Import Rules
 
 - A game with an existing ID is presented as an update.
+- Updating an advanced game replaces its notes with the shared notes when the payload includes
+  notes; otherwise the local copy's game and point notes are kept.
 - Bulk imports report how many records already exist.
 - Team imports detect an existing team ID and let the user choose whether to update the roster or
   keep the local copy.

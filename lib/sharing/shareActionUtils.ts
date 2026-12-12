@@ -1,7 +1,14 @@
 import { ShareUploadError } from './share';
 import { InvalidSharePayloadError } from './validate';
 
-export type PendingShareAction = (() => Promise<string>) | null;
+/** What the sender chose in the share confirmation. */
+export type ShareConfirmOptions = {
+  includeNotes: boolean;
+};
+
+export type ShareAction = (options: ShareConfirmOptions) => Promise<string>;
+
+export type PendingShareAction = ShareAction | null;
 
 export const SHARE_DATA_UPLOAD_ERROR_MESSAGE =
   'Could not upload data for sharing. Please try again.';
@@ -54,10 +61,13 @@ export function getShareUploadErrorReport(
   };
 }
 
-export function runPendingShareAction(shareAction: PendingShareAction): Promise<string> {
+export function runPendingShareAction(
+  shareAction: PendingShareAction,
+  options: ShareConfirmOptions,
+): Promise<string> {
   if (!shareAction) {
     throw new Error('Missing pending share action.');
   }
 
-  return shareAction();
+  return shareAction(options);
 }

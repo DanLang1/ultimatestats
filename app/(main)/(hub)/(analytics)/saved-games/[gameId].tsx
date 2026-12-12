@@ -25,7 +25,9 @@ import { getGameDisplayTimestamp } from '@/lib/savedGameUtils';
 import { shareCsvExport } from '@/lib/shareCsvExport';
 import { serializeGame, uploadPayload } from '@/lib/sharing';
 import {
+  type PendingShareAction,
   runPendingShareAction,
+  type ShareConfirmOptions,
   SHARE_DATA_UPLOAD_ERROR_MESSAGE,
 } from '@/lib/sharing/shareActionUtils';
 import { leaveStatsScreen, type StatsScreenOrigin } from '@/lib/statsRouteScope';
@@ -48,9 +50,7 @@ export default function SavedGameStatsScreen() {
   const { teams } = useTrackedTeamStore();
   const selectedGame = useSavedBasicGame(gameId);
   const { removeGameFromTournament } = useTrackedTournamentStore();
-  const [pendingShareAction, setPendingShareAction] = useState<(() => Promise<string>) | null>(
-    null,
-  );
+  const [pendingShareAction, setPendingShareAction] = useState<PendingShareAction>(null);
   // Upper bound for the date picker; the change handler still rejects future dates.
   const [latestPlayedAtDate] = useState(() => new Date());
   const [isAndroidDatePickerOpen, setIsAndroidDatePickerOpen] = useState(false);
@@ -84,7 +84,8 @@ export default function SavedGameStatsScreen() {
     });
   };
 
-  const handleConfirmShare = () => runPendingShareAction(pendingShareAction);
+  const handleConfirmShare = (options: ShareConfirmOptions) =>
+    runPendingShareAction(pendingShareAction, options);
 
   const handleCancelShare = () => {
     setPendingShareAction(null);

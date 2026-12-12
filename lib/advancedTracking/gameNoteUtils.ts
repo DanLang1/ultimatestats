@@ -36,9 +36,15 @@ export function withAdvancedGameNote(
   return { ...metadataWithoutNote, notes: normalizedNote };
 }
 
+export function advancedGameHasNotes(game: AdvancedTrackedGame): boolean {
+  return (
+    game.metadata?.notes !== undefined || game.points.some((point) => point.note !== undefined)
+  );
+}
+
 /**
- * Advanced-game notes are private local data. Shared snapshots must never include game or point
- * notes.
+ * Advanced-game notes are private unless the sender opts in to sharing them. Showcase copies never
+ * include notes.
  */
 export function withoutAdvancedPrivateNotes(game: AdvancedTrackedGame): AdvancedTrackedGame {
   let sharedMetadata = game.metadata;
@@ -62,5 +68,40 @@ export function withoutAdvancedPrivateNotes(game: AdvancedTrackedGame): Advanced
     ...game,
     metadata: sharedMetadata,
     points: pointsWithoutNotes,
+  };
+}
+
+/**
+ * Applies the local copy's game and point notes to an imported game that was shared without notes,
+ * so updating a game from a share does not erase notes the recipient wrote. Notes on points the
+ * imported game no longer has are dropped with those points.
+ */
+export function withLocalAdvancedNotes(
+  importedGame: AdvancedTrackedGame,
+  localGame: AdvancedTrackedGame,
+): AdvancedTrackedGame {
+  const localPointNotes = new Map<string, string>();
+  for (const point of localGame.points) {
+    if (point.note !== undefined) localPointNotes.set(point.id, point.note);
+  }
+
+  return {
+    ...importedGame,
+    metadata: withAdvancedGameNote(importedGame.metadata, localGame.metadata?.notes),
+    points: importedGame.points.map((point) => {
+      const localNote = localPointNotes.get(point.id);
+      return localNote === undefined ? point : { ...point, note: localNote };
+    }),
+  };
+}
+
+/** Trims shared notes and drops blank ones, as local note edits do. */
+export function withNormalizedAdvancedNotes(game: AdvancedTrackedGame): AdvancedTrackedGame {
+  return {
+    ...game,
+    metadata: withAdvancedGameNote(game.metadata, game.metadata?.notes),
+    points: game.points.map((point) =>
+      point.note === undefined ? point : withAdvancedPointNote(point, point.note),
+    ),
   };
 }

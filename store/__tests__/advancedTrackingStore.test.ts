@@ -662,7 +662,9 @@ describe('advancedTrackingStore', () => {
     useAdvancedTrackingStore.getState().clearHalftimeBreak();
     expect(useAdvancedTrackingStore.getState().isHalftimeBreakActive).toBe(false);
 
-    await useAdvancedTrackingStore.getState().importAdvancedGame(halftimeGame);
+    await useAdvancedTrackingStore
+      .getState()
+      .importAdvancedGame(halftimeGame, { keepLocalNotes: false });
 
     expect(useAdvancedTrackingStore.getState().isHalftimeBreakActive).toBe(true);
   });
@@ -833,7 +835,9 @@ describe('advancedTrackingStore', () => {
 
     expect(useAdvancedTrackingStore.getState().undoStack.length).toBeGreaterThan(0);
 
-    await useAdvancedTrackingStore.getState().importAdvancedGame(replacementGame);
+    await useAdvancedTrackingStore
+      .getState()
+      .importAdvancedGame(replacementGame, { keepLocalNotes: false });
 
     expect(useAdvancedTrackingStore.getState().undoStack).toEqual([]);
   });

@@ -4,6 +4,7 @@ import {
   type AdvancedTrackedGame,
   type ThrowResult,
 } from '../advancedTracking/types';
+import { MAX_ADVANCED_GAME_NOTE_LENGTH } from '../constants';
 import { validatePayload } from '../sharing/validate';
 import { CURRENT_SCHEMA_VERSION } from '../storage/types';
 
@@ -384,7 +385,7 @@ describe('validatePayload', () => {
       expect(result.schemaVersion).toBe(1);
     });
 
-    it('drops private notes from incoming advanced game payloads', () => {
+    it('drops notes from an advanced game payload that did not opt in to sharing notes', () => {
       const data = makeAdvancedGameData({
         metadata: { opponentName: 'Rivals', notes: 'Sender private note' },
       });
@@ -396,6 +397,51 @@ describe('validatePayload', () => {
       if (result.type !== 'advanced-game') throw new Error('Expected an advanced-game payload.');
       expect(result.data.metadata).toEqual({ opponentName: 'Rivals' });
       expect(result.data.points[0]).not.toHaveProperty('note');
+    });
+
+    it('keeps notes from an advanced game payload that shares notes', () => {
+      const data = makeAdvancedGameData({
+        metadata: { opponentName: 'Rivals', notes: 'Shared game note' },
+      });
+      data.points[0].note = 'Shared point note';
+
+      const result = validatePayload(makeAdvancedGamePayload({ data, includesNotes: true }));
+
+      expect(result.type).toBe('advanced-game');
+      if (result.type !== 'advanced-game') throw new Error('Expected an advanced-game payload.');
+      expect(result.includesNotes).toBe(true);
+      expect(result.data.metadata).toEqual({ opponentName: 'Rivals', notes: 'Shared game note' });
+      expect(result.data.points[0].note).toBe('Shared point note');
+    });
+
+    it('drops blank shared notes', () => {
+      const data = makeAdvancedGameData({ metadata: { notes: '   ' } });
+      data.points[0].note = '';
+
+      const result = validatePayload(makeAdvancedGamePayload({ data, includesNotes: true }));
+
+      if (result.type !== 'advanced-game') throw new Error('Expected an advanced-game payload.');
+      expect(result.data.metadata).toBeUndefined();
+      expect(result.data.points[0]).not.toHaveProperty('note');
+    });
+
+    it('rejects a shared note that is not text', () => {
+      const data = makeAdvancedGameData();
+      Object.assign(data.points[0], { note: 42 });
+
+      expect(() => validatePayload(makeAdvancedGamePayload({ data, includesNotes: true }))).toThrow(
+        'invalid point note',
+      );
+    });
+
+    it('rejects a shared game note longer than the note limit', () => {
+      const data = makeAdvancedGameData({
+        metadata: { notes: 'x'.repeat(MAX_ADVANCED_GAME_NOTE_LENGTH + 1) },
+      });
+
+      expect(() => validatePayload(makeAdvancedGamePayload({ data, includesNotes: true }))).toThrow(
+        'invalid game note',
+      );
     });
 
     it.each(THROW_RESULTS)('accepts the declared %s throw result', (throwResult) => {
@@ -598,7 +644,7 @@ describe('validatePayload', () => {
       expect(result.type).toBe('advanced-games');
     });
 
-    it('drops private notes from incoming bulk advanced game payloads', () => {
+    it('drops notes from a bulk advanced payload that did not opt in to sharing notes', () => {
       const data = [makeAdvancedGameData({ metadata: { notes: 'Sender private note' } })];
 
       const result = validatePayload(makeAdvancedGamesPayload({ data }));
@@ -606,6 +652,17 @@ describe('validatePayload', () => {
       expect(result.type).toBe('advanced-games');
       if (result.type !== 'advanced-games') throw new Error('Expected advanced-games payload.');
       expect(result.data[0].metadata).toBeUndefined();
+    });
+
+    it('keeps notes from a bulk advanced payload that shares notes', () => {
+      const data = [makeAdvancedGameData({ metadata: { notes: 'Shared game note' } })];
+
+      const result = validatePayload(makeAdvancedGamesPayload({ data, includesNotes: true }));
+
+      expect(result.type).toBe('advanced-games');
+      if (result.type !== 'advanced-games') throw new Error('Expected advanced-games payload.');
+      expect(result.includesNotes).toBe(true);
+      expect(result.data[0].metadata).toEqual({ notes: 'Shared game note' });
     });
 
     it('throws for empty advanced games array', () => {
@@ -687,6 +744,8 @@ describe('shared advanced record boundary validation', () => {
     ['status', 'unknown', 'invalid status'],
     ['focusSideId', null, 'missing side ids'],
     ['flip', { result: 'draw' }, 'invalid flip result'],
+    ['metadata', 'Rivals', 'invalid metadata'],
+    ['metadata', ['Rivals'], 'invalid metadata'],
     ['settings', null, 'missing settings'],
     ['sides', [], 'expected two sides'],
     ['sides', [null, { id: 'away', label: 'Away', trackingMode: 'anonymous' }], 'invalid side'],

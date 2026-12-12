@@ -182,7 +182,9 @@ describe('sharing transport', () => {
   });
 
   it('rejects an absent pending action', () => {
-    expect(() => runPendingShareAction(null)).toThrow('Missing pending share action');
+    expect(() => runPendingShareAction(null, { includeNotes: false })).toThrow(
+      'Missing pending share action',
+    );
   });
 });
 

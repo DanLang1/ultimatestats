@@ -1,4 +1,7 @@
-import { withoutAdvancedPrivateNotes } from '@/lib/advancedTracking/gameNoteUtils';
+import {
+  withNormalizedAdvancedNotes,
+  withoutAdvancedPrivateNotes,
+} from '@/lib/advancedTracking/gameNoteUtils';
 import { migrateAdvancedTrackedGame } from '@/lib/advancedTracking/migrations';
 import { isValidLineSize } from '@/lib/advancedTracking/trackingUtils';
 import {
@@ -20,7 +23,7 @@ import {
   getEligibleThrowTypes,
   hasRequiredThrowDefender,
 } from '@/lib/advancedTracking/types';
-import { MAX_SHARE_GAMES } from '@/lib/constants';
+import { MAX_ADVANCED_GAME_NOTE_LENGTH, MAX_SHARE_GAMES } from '@/lib/constants';
 import { CURRENT_SCHEMA_VERSION } from '@/lib/storage/types';
 import type { LinePreset, SavedGame, SavedTeam } from '@/lib/storage/types';
 import { isRecord } from '@/lib/utils';
@@ -264,6 +267,11 @@ function validateAdvancedGame(data: unknown): asserts data is AdvancedTrackedGam
   if (!isNumber(data.schemaVersion)) {
     throw new InvalidSharePayloadError('Invalid advanced game: missing schemaVersion');
   }
+  const hasInvalidMetadata =
+    data.metadata !== undefined && (!isRecord(data.metadata) || Array.isArray(data.metadata));
+  if (hasInvalidMetadata) {
+    throw new InvalidSharePayloadError('Invalid advanced game: invalid metadata');
+  }
   if (data.schemaVersion > ADVANCED_TRACKING_SCHEMA_VERSION) {
     throw new InvalidSharePayloadError(
       `Invalid advanced game: schema version ${data.schemaVersion} is newer than supported version ${ADVANCED_TRACKING_SCHEMA_VERSION}`,
@@ -313,6 +321,27 @@ function validateAdvancedGame(data: unknown): asserts data is AdvancedTrackedGam
   if (actionCount > MAX_ADVANCED_ACTIONS) {
     throw new InvalidSharePayloadError('Invalid advanced game: too many actions', 'exceeds-limit');
   }
+}
+
+function isValidAdvancedNote(note: unknown): boolean {
+  return note === undefined || (isString(note) && note.length <= MAX_ADVANCED_GAME_NOTE_LENGTH);
+}
+
+/** Only called when the sender shared notes; unshared notes are stripped without checking. */
+function validateAdvancedNotes(data: AdvancedTrackedGame): void {
+  if (!isValidAdvancedNote(data.metadata?.notes)) {
+    throw new InvalidSharePayloadError('Invalid advanced game: invalid game note');
+  }
+  if (data.points.some((point) => !isValidAdvancedNote(point.note))) {
+    throw new InvalidSharePayloadError('Invalid advanced game: invalid point note');
+  }
+}
+
+function toValidatedAdvancedGame(raw: unknown, includesNotes: boolean): AdvancedTrackedGame {
+  validateAdvancedGame(raw);
+  if (!includesNotes) return withoutAdvancedPrivateNotes(migrateAdvancedTrackedGame(raw));
+  validateAdvancedNotes(raw);
+  return withNormalizedAdvancedNotes(migrateAdvancedTrackedGame(raw));
 }
 
 function validateAdvancedGameStructure(data: Record<string, unknown>): {
@@ -518,15 +547,14 @@ function validateAdvancedGamesPayload(
       'exceeds-limit',
     );
   }
-  const games = payload.data.map((item) => {
-    validateAdvancedGame(item);
-    return withoutAdvancedPrivateNotes(migrateAdvancedTrackedGame(item));
-  });
+  const includesNotes = payload.includesNotes === true;
+  const games = payload.data.map((item) => toValidatedAdvancedGame(item, includesNotes));
   return {
     type: 'advanced-games',
     appVersion: sanitizeString(payload.appVersion),
     schemaVersion,
     sharedAt: isNumber(payload.sharedAt) ? payload.sharedAt : Date.now(),
+    includesNotes,
     data: games,
   };
 }
@@ -589,11 +617,12 @@ export function validatePayload(raw: unknown): SharedPayload {
   }
 
   if (raw.type === 'advanced-game') {
-    validateAdvancedGame(raw.data);
+    const includesNotes = raw.includesNotes === true;
     return {
       ...base,
       type: 'advanced-game',
-      data: withoutAdvancedPrivateNotes(migrateAdvancedTrackedGame(raw.data)),
+      includesNotes,
+      data: toValidatedAdvancedGame(raw.data, includesNotes),
     };
   }
 

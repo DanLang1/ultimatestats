@@ -28,14 +28,16 @@ import {
   resolveAnalyticsSideId,
 } from '@/lib/advancedTracking/analyticsPerspectiveUtils';
 import { buildAnalyticsGame } from '@/lib/advancedTracking/buildAnalyticsGame';
-import { withAdvancedGameNote } from '@/lib/advancedTracking/gameNoteUtils';
+import { advancedGameHasNotes, withAdvancedGameNote } from '@/lib/advancedTracking/gameNoteUtils';
 import { areBothSidesFullyTracked } from '@/lib/advancedTracking/trackingModeUtils';
 import { MIN_PLAYED_AT_YEAR } from '@/lib/constants';
 import { formatTimestampForDisplay as formatDate } from '@/lib/dateUtils';
 import { shareCsvExport } from '@/lib/shareCsvExport';
 import { serializeAdvancedGame, uploadPayload } from '@/lib/sharing';
 import {
+  type PendingShareAction,
   runPendingShareAction,
+  type ShareConfirmOptions,
   SHARE_DATA_UPLOAD_ERROR_MESSAGE,
 } from '@/lib/sharing/shareActionUtils';
 import { leaveStatsScreen, type StatsScreenOrigin } from '@/lib/statsRouteScope';
@@ -61,9 +63,7 @@ export default function AdvancedSavedGameStatsScreen({
   const { removeGameFromTournament } = useTrackedTournamentStore();
   const { saveGame: saveAdvancedGame } = useTrackedSavedAdvancedGamesStore();
   const { data: rawGame, isLoading } = useAdvancedGame(gameId);
-  const [pendingShareAction, setPendingShareAction] = useState<(() => Promise<string>) | null>(
-    null,
-  );
+  const [pendingShareAction, setPendingShareAction] = useState<PendingShareAction>(null);
   const [selectedSideId, setSelectedSideId] = useState<string | null>(null);
   const [showGameNote, setShowGameNote] = useState(false);
   // Upper bound for the date picker; the change handler still rejects future dates.
@@ -87,6 +87,7 @@ export default function AdvancedSavedGameStatsScreen({
     ? new Date(analyticsGame.metadata.date).getTime() || analyticsGame.createdAt
     : analyticsGame.createdAt;
   const hasPlayedAt = Boolean(rawGame.metadata?.date);
+  const gameHasNotes = advancedGameHasNotes(rawGame);
 
   const handleUpdatePlayedAt = async (playedAt: number) => {
     await saveAdvancedGame(
@@ -128,14 +129,15 @@ export default function AdvancedSavedGameStatsScreen({
     }, showAlert);
 
   const handleShareGame = () => {
-    setPendingShareAction(() => async () => {
-      const payload = serializeAdvancedGame(rawGame);
+    setPendingShareAction(() => async ({ includeNotes }: ShareConfirmOptions) => {
+      const payload = serializeAdvancedGame(rawGame, { includeNotes });
       const { url } = await uploadPayload(payload);
       return url;
     });
   };
 
-  const handleConfirmShare = () => runPendingShareAction(pendingShareAction);
+  const handleConfirmShare = (options: ShareConfirmOptions) =>
+    runPendingShareAction(pendingShareAction, options);
 
   const handleCancelShare = () => {
     setPendingShareAction(null);
@@ -393,6 +395,7 @@ export default function AdvancedSavedGameStatsScreen({
       <ShareConfirmModal
         visible={pendingShareAction !== null}
         onConfirm={handleConfirmShare}
+        canIncludeNotes={gameHasNotes}
         errorMessage={SHARE_DATA_UPLOAD_ERROR_MESSAGE}
         onCancel={handleCancelShare}
         onCloseReady={handleCancelShare}

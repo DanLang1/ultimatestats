@@ -49,7 +49,7 @@ export default function ShowcaseCard({ game }: ShowcaseCardProps) {
       const payload = await fetchShowcasePayload(game.id);
       if (payload.type === 'advanced-game') {
         const importedGame = { ...payload.data, importedAt: Date.now() };
-        await importAdvancedGame(importedGame);
+        await importAdvancedGame(importedGame, { keepLocalNotes: true });
         incrementShowcaseImportCount(game.id);
         return { id: importedGame.id, type: payload.type };
       }

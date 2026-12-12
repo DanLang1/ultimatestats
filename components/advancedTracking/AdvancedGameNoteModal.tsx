@@ -83,9 +83,6 @@ export function AdvancedGameNoteModal({
                     {context}
                   </ThemedText>
                 )}
-                <ThemedText style={[styles.privacyText, { color: palette.textMuted }]}>
-                  Private to this device · not shared
-                </ThemedText>
               </View>
               <Pressable
                 accessibilityRole="button"
@@ -211,10 +208,6 @@ function createStyles(sizeClass: SizeClass) {
     title: {
       fontSize: scaleBySizeClass(20, sizeClass),
       fontFamily: Fonts.bold,
-    },
-    privacyText: {
-      fontSize: scaleBySizeClass(12, sizeClass),
-      fontFamily: Fonts.regular,
     },
     context: {
       fontSize: scaleBySizeClass(14, sizeClass),

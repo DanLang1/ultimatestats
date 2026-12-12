@@ -56,7 +56,7 @@ it.each(['game', 'advanced-game'] as const)(
     const payload =
       type === 'game'
         ? serializeGame(createSavedBasicGame())
-        : serializeAdvancedGame(advancedGame());
+        : serializeAdvancedGame(advancedGame(), { includeNotes: false });
     if (payload.type !== 'game' && payload.type !== 'advanced-game')
       throw new Error('Expected a single game');
     const client = createTestQueryClient();

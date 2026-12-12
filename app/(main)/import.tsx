@@ -9,7 +9,6 @@ import { useTheme } from '@/context/ThemeContext';
 import { useIsGameActive } from '@/hooks/basic/useIsGameActive';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { useShareImport } from '@/hooks/useShareImport';
-import type { AdvancedTrackedGame } from '@/lib/advancedTracking/types';
 import type { SharedPayload } from '@/lib/sharing';
 import type { SavedGame } from '@/lib/storage';
 import { useTrackedAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
@@ -19,6 +18,7 @@ import { useTrackedTeamStore } from '@/store/teamStore';
 
 type GamePayload = Extract<SharedPayload, { type: 'game' }>;
 type AdvancedGamePayload = Extract<SharedPayload, { type: 'advanced-game' }>;
+type AdvancedGamesPayload = Extract<SharedPayload, { type: 'advanced-games' }>;
 type TeamPayload = Extract<SharedPayload, { type: 'team' }>;
 
 export default function ImportScreen() {
@@ -88,16 +88,16 @@ export default function ImportScreen() {
 
   const handleImportAdvancedGame = async (payload: AdvancedGamePayload) => {
     const game = { ...payload.data, importedAt: Date.now() };
-    await importAdvancedGame(game);
+    await importAdvancedGame(game, { keepLocalNotes: !payload.includesNotes });
     setImportState({ status: 'done', type: 'advanced-game', gameId: game.id });
   };
 
-  const handleImportAdvancedGames = async (games: AdvancedTrackedGame[]) => {
-    for (const game of games) {
+  const handleImportAdvancedGames = async (payload: AdvancedGamesPayload) => {
+    for (const game of payload.data) {
       const importedGame = { ...game, importedAt: Date.now() };
-      await importAdvancedGame(importedGame);
+      await importAdvancedGame(importedGame, { keepLocalNotes: !payload.includesNotes });
     }
-    setImportState({ status: 'done', type: 'advanced-games', count: games.length });
+    setImportState({ status: 'done', type: 'advanced-games', count: payload.data.length });
   };
 
   const handleImportGames = async (games: SavedGame[]) => {
@@ -143,8 +143,8 @@ export default function ImportScreen() {
             onImportAdvancedGame={(payload) =>
               importMutation.mutate(() => handleImportAdvancedGame(payload))
             }
-            onImportAdvancedGames={(games) =>
-              importMutation.mutate(() => handleImportAdvancedGames(games))
+            onImportAdvancedGames={(payload) =>
+              importMutation.mutate(() => handleImportAdvancedGames(payload))
             }
             onImportTeam={(payload) => importMutation.mutate(() => handleImportTeam(payload))}
             onViewGame={handleGoToGame}

@@ -1,6 +1,6 @@
 import * as Clipboard from 'expo-clipboard';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, Switch, View } from 'react-native';
 
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/context/ThemeContext';
@@ -9,13 +9,16 @@ import { reportError } from '@/lib/sentry';
 import {
   getShareUploadErrorMessage,
   getShareUploadErrorReport,
+  type ShareAction,
 } from '@/lib/sharing/shareActionUtils';
 import { Fonts } from '@/theme/theme';
 
 import { AlertModal } from './AlertModal';
 
 export interface ShareConfirmModalContentProps {
-  onConfirm: () => Promise<string>;
+  onConfirm: ShareAction;
+  /** Offers an "Include notes" switch, off by default, when the shared games have notes. */
+  canIncludeNotes?: boolean;
   /** Shown for server and unknown failures; size, network, and data errors get specific copy. */
   errorMessage: string;
   onCancel: () => void;
@@ -24,6 +27,7 @@ export interface ShareConfirmModalContentProps {
 
 export function ShareConfirmModalContent({
   onConfirm,
+  canIncludeNotes = false,
   errorMessage,
   onCancel,
   onCloseReady,
@@ -35,12 +39,16 @@ export function ShareConfirmModalContent({
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [didCopy, setDidCopy] = useState(false);
   const [inlineError, setInlineError] = useState<string | null>(null);
+  const [includeNotes, setIncludeNotes] = useState(false);
+  const sharedFields = includeNotes
+    ? ' names, lines, stats, and notes.'
+    : ' names, lines, and stats.';
 
   const handleProceed = async () => {
     setIsLoading(true);
     setInlineError(null);
     try {
-      const url = await onConfirm();
+      const url = await onConfirm({ includeNotes });
       setShareUrl(url);
       setDidCopy(false);
     } catch (error) {
@@ -94,11 +102,27 @@ export function ShareConfirmModalContent({
         <>
           <ThemedText style={[styles.body, { color: palette.textMuted }]}>
             By proceeding, anyone with the generated link can view your game/team data including
-            names, lines, and stats.
+            {sharedFields} The link expires after 30 days.
           </ThemedText>
-          <ThemedText style={[styles.body, { color: palette.textMuted }]}>
-            The link expires after 30 days.
-          </ThemedText>
+          {canIncludeNotes && (
+            <View
+              style={[
+                styles.notesOption,
+                { backgroundColor: palette.overlay05, borderColor: palette.overlay10 },
+              ]}>
+              <ThemedText style={[styles.notesOptionLabel, { color: palette.text }]}>
+                Include notes
+              </ThemedText>
+              <Switch
+                value={includeNotes}
+                onValueChange={setIncludeNotes}
+                trackColor={{ false: palette.overlay20, true: palette.accent }}
+                thumbColor={includeNotes ? palette.textOnAccent : palette.textMuted}
+                accessibilityLabel="Include notes"
+                testID="share-include-notes-switch"
+              />
+            </View>
+          )}
           {inlineError && (
             <ThemedText style={[styles.errorText, { color: palette.danger }]}>
               {inlineError}
@@ -163,6 +187,21 @@ function createStyles(sizeClass: SizeClass) {
       lineHeight: scaleBySizeClass(20, sizeClass),
       textAlign: 'center',
       marginBottom: 20,
+    },
+    notesOption: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 12,
+      borderWidth: 1,
+      borderRadius: 10,
+      paddingVertical: 10,
+      paddingHorizontal: 14,
+      marginBottom: 20,
+    },
+    notesOptionLabel: {
+      flex: 1,
+      fontSize: scaleBySizeClass(15, sizeClass),
+      fontFamily: Fonts.semiBold,
     },
     buttonContainer: {
       flexDirection: 'row',

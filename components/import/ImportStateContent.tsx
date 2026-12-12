@@ -1,5 +1,4 @@
 import type { ShareImportState } from '@/hooks/useShareImport';
-import type { AdvancedTrackedGame } from '@/lib/advancedTracking/types';
 import type { SharedPayload } from '@/lib/sharing';
 import type { SavedGame, SavedTeam } from '@/lib/storage';
 
@@ -11,6 +10,7 @@ import { ImportTeamPreviewContent } from './ImportTeamPreviewContent';
 
 type GamePayload = Extract<SharedPayload, { type: 'game' }>;
 type AdvancedGamePayload = Extract<SharedPayload, { type: 'advanced-game' }>;
+type AdvancedGamesPayload = Extract<SharedPayload, { type: 'advanced-games' }>;
 type TeamPayload = Extract<SharedPayload, { type: 'team' }>;
 
 interface ImportStateContentProps {
@@ -22,7 +22,7 @@ interface ImportStateContentProps {
   onImportGame: (payload: GamePayload) => void;
   onImportGames: (games: SavedGame[]) => void;
   onImportAdvancedGame: (payload: AdvancedGamePayload) => void;
-  onImportAdvancedGames: (games: AdvancedTrackedGame[]) => void;
+  onImportAdvancedGames: (payload: AdvancedGamesPayload) => void;
   onImportTeam: (payload: TeamPayload) => void;
   onViewGame: (gameId: string) => void;
   onViewAdvancedGame: (gameId: string) => void;

@@ -51,6 +51,11 @@ export interface UpdatePointNoteInput {
   note: string;
 }
 
+export interface ImportAdvancedGameOptions {
+  /** Keep the existing local copy's notes, for imports that were shared without notes. */
+  keepLocalNotes: boolean;
+}
+
 export type { AdvancedTrackingUndoEntry } from '@/lib/advancedTracking/persistenceTypes';
 
 export interface AdvancedTrackingState {
@@ -97,6 +102,9 @@ export interface AdvancedTrackingState {
   recordInjurySubs: (input: RecordInjurySubsInput) => string;
   updateInjurySubs: (input: UpdateInjurySubsInput) => void;
   undoLastOperation: () => boolean;
-  importAdvancedGame: (game: AdvancedTrackedGame) => Promise<void>;
+  importAdvancedGame: (
+    game: AdvancedTrackedGame,
+    options: ImportAdvancedGameOptions,
+  ) => Promise<void>;
   deleteSavedGame: (gameId: string) => Promise<void>;
 }

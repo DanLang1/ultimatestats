@@ -22,7 +22,11 @@ import {
   applyThrowType,
 } from '@/lib/advancedTracking/captureWrites';
 import { createAdvancedGame, removeActionById } from '@/lib/advancedTracking/gameMutations';
-import { applyPointNote, withAdvancedGameNote } from '@/lib/advancedTracking/gameNoteUtils';
+import {
+  applyPointNote,
+  withAdvancedGameNote,
+  withLocalAdvancedNotes,
+} from '@/lib/advancedTracking/gameNoteUtils';
 import {
   getAdjustedHalftimeTimerDuration,
   getDefaultHalftimeTimerState,
@@ -760,11 +764,14 @@ export const useAdvancedTrackingStore = create<AdvancedTrackingState>()(
           return true;
         },
 
-        importAdvancedGame: async (game) => {
-          await useSavedAdvancedGamesStore.getState().saveGame(game);
+        importAdvancedGame: async (game, { keepLocalNotes }) => {
+          const savedGamesStore = useSavedAdvancedGamesStore.getState();
+          const localGame = keepLocalNotes ? await savedGamesStore.loadGame(game.id) : null;
+          const gameToSave = localGame == null ? game : withLocalAdvancedNotes(game, localGame);
+          await savedGamesStore.saveGame(gameToSave);
           set((state) => {
             if (state.currentGameId === game.id) {
-              state.currentGame = game;
+              state.currentGame = gameToSave;
               state.undoStack = [];
               reconcilePendingNextPointLineSelection(state);
               reconcileDerivedHalftimeBreak(state);

@@ -122,8 +122,9 @@ describe('shared-link import', () => {
       let payload;
       if (kind === 'game') payload = serializeGame(basicGames[0]);
       else if (kind === 'games') payload = serializeGames(basicGames);
-      else if (kind === 'advanced-game') payload = serializeAdvancedGame(advancedGames[0]);
-      else payload = serializeAdvancedGames(advancedGames);
+      else if (kind === 'advanced-game')
+        payload = serializeAdvancedGame(advancedGames[0], { includeNotes: false });
+      else payload = serializeAdvancedGames(advancedGames, { includeNotes: false });
       if (kind === 'game' || kind === 'games')
         useSavedBasicGamesStore.setState({
           savedGames: [{ ...basicGames[0], team2Name: 'Old Rivals' }],
@@ -174,6 +175,36 @@ describe('shared-link import', () => {
           params: { gameId: 'first' },
         });
       else expect(router.navigate).toHaveBeenCalledWith('/stats');
+    },
+  );
+
+  it.each([
+    { includeNotes: false, expectedGameNote: 'My note', expectedPointNote: 'My point note' },
+    { includeNotes: true, expectedGameNote: 'Their note', expectedPointNote: 'Their point note' },
+  ])(
+    'updating an advanced game shared with includeNotes=$includeNotes keeps $expectedGameNote',
+    async ({ includeNotes, expectedGameNote, expectedPointNote }) => {
+      const localGame = advanced('first');
+      localGame.metadata = { notes: 'My note' };
+      localGame.points[0].note = 'My point note';
+      await useSavedAdvancedGamesStore.getState().saveGame(localGame);
+      const sharedGame = advanced('first');
+      sharedGame.metadata = { notes: 'Their note' };
+      sharedGame.points[0].note = 'Their point note';
+      const client = createTestQueryClient();
+      client.setQueryData(
+        ['sharePayload', 'share-1'],
+        serializeAdvancedGame(sharedGame, { includeNotes }),
+      );
+      const user = userEvent.setup();
+      await renderScreen(<ImportScreen />, { queryClient: client });
+
+      await user.press(screen.getByText('Import'));
+      await waitFor(() => expect(screen.getByText('Game imported!')).toBeVisible());
+
+      const savedGame = await useSavedAdvancedGamesStore.getState().loadGame('first');
+      expect(savedGame?.metadata?.notes).toBe(expectedGameNote);
+      expect(savedGame?.points[0].note).toBe(expectedPointNote);
     },
   );
 

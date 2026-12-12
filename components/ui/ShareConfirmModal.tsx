@@ -10,6 +10,7 @@ export interface ShareConfirmModalProps extends ShareConfirmModalContentProps {
 export function ShareConfirmModal({
   visible,
   onConfirm,
+  canIncludeNotes,
   errorMessage,
   onCancel,
   onCloseReady,
@@ -19,6 +20,7 @@ export function ShareConfirmModal({
   return (
     <ShareConfirmModalContent
       onConfirm={onConfirm}
+      canIncludeNotes={canIncludeNotes}
       errorMessage={errorMessage}
       onCancel={onCancel}
       onCloseReady={onCloseReady}

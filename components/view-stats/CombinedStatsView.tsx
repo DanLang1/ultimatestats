@@ -17,10 +17,13 @@ import StatsContent from '@/components/view-stats/StatsContent';
 import { useTheme } from '@/context/ThemeContext';
 import { useCombinedStats } from '@/hooks/useCombinedStats';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
+import { advancedGameHasNotes } from '@/lib/advancedTracking/gameNoteUtils';
 import { getShareLimitBlock } from '@/lib/savedGamesListUtils';
 import { serializeAdvancedGames, serializeGames, uploadPayload } from '@/lib/sharing';
 import {
+  type PendingShareAction,
   runPendingShareAction,
+  type ShareConfirmOptions,
   SHARE_DATA_UPLOAD_ERROR_MESSAGE,
 } from '@/lib/sharing/shareActionUtils';
 import { GameKind } from '@/lib/storage/types';
@@ -44,10 +47,10 @@ export default function CombinedStatsView({
   const styles = createStyles(isLandscape, sizeClass);
   const { showAlert } = useAlert();
   const { state, exportCSV } = useCombinedStats(kind, gameIds);
-  const [pendingShareAction, setPendingShareAction] = useState<(() => Promise<string>) | null>(
-    null,
-  );
+  const [pendingShareAction, setPendingShareAction] = useState<PendingShareAction>(null);
   const isReady = state.status === 'ready';
+  const sharedGamesHaveNotes =
+    isReady && state.stats.kind === 'advanced' && state.stats.games.some(advancedGameHasNotes);
   const actionIconColor = isReady ? palette.accent : palette.textMuted;
 
   const handleShareGames = () => {
@@ -60,17 +63,18 @@ export default function CombinedStatsView({
       return;
     }
 
-    setPendingShareAction(() => async () => {
+    setPendingShareAction(() => async ({ includeNotes }: ShareConfirmOptions) => {
       const payload =
         stats.kind === 'advanced'
-          ? serializeAdvancedGames(stats.games)
+          ? serializeAdvancedGames(stats.games, { includeNotes })
           : serializeGames(stats.games);
       const { url } = await uploadPayload(payload);
       return url;
     });
   };
 
-  const handleConfirmShare = () => runPendingShareAction(pendingShareAction);
+  const handleConfirmShare = (options: ShareConfirmOptions) =>
+    runPendingShareAction(pendingShareAction, options);
 
   const handleCancelShare = () => {
     setPendingShareAction(null);
@@ -200,6 +204,7 @@ export default function CombinedStatsView({
       <ShareConfirmModal
         visible={pendingShareAction !== null}
         onConfirm={handleConfirmShare}
+        canIncludeNotes={sharedGamesHaveNotes}
         errorMessage={SHARE_DATA_UPLOAD_ERROR_MESSAGE}
         onCancel={handleCancelShare}
         onCloseReady={handleCancelShare}

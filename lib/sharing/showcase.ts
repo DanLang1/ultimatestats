@@ -1,3 +1,4 @@
+import { withoutAdvancedPrivateNotes } from '@/lib/advancedTracking/gameNoteUtils';
 import { supabase } from '@/lib/supabase';
 
 import type { ShowcaseGameMeta } from './showcaseTypes';
@@ -36,6 +37,9 @@ export async function fetchShowcasePayload(id: string): Promise<ShowcasePayload>
   const result = validatePayload(data.payload);
   if (result.type !== 'game' && result.type !== 'advanced-game') {
     throw new Error('Expected a single game payload in showcase');
+  }
+  if (result.type === 'advanced-game') {
+    return { ...result, includesNotes: false, data: withoutAdvancedPrivateNotes(result.data) };
   }
   return result;
 }

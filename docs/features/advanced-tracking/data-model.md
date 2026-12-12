@@ -15,7 +15,8 @@
 - Possession boundaries are explicit; derivations never reconstruct them from a game-wide stream.
 - Capture adapters never write raw actions. They submit a semantic capture intent, and the live
   store appends canonical actions in one transaction.
-- Game and point notes are private: never include them in sharing payloads or CSV exports.
+- Game and point notes are private: never include them in CSV exports, and include them in sharing
+  payloads only when the sender opts in (see `docs/features/sharing.md`).
 
 ## Sides, Participants, and Attribution
 

@@ -39,7 +39,7 @@ describe('advanced game sharing serialization', () => {
       endReason: 'manual',
     } as const;
 
-    const payload = validatePayload(serializeAdvancedGame(game));
+    const payload = validatePayload(serializeAdvancedGame(game, { includeNotes: false }));
 
     expect(payload.type).toBe('advanced-game');
     if (payload.type !== 'advanced-game') throw new Error('Expected an advanced-game payload.');
@@ -74,7 +74,7 @@ describe('advanced game sharing serialization', () => {
       },
     ];
 
-    const payload = validatePayload(serializeAdvancedGame(game));
+    const payload = validatePayload(serializeAdvancedGame(game, { includeNotes: false }));
 
     expect(payload.type).toBe('advanced-game');
     if (payload.type !== 'advanced-game') throw new Error('Expected an advanced-game payload.');
@@ -85,13 +85,13 @@ describe('advanced game sharing serialization', () => {
     expect(payload.data.points[0].revivalPauses).toEqual(game.points[0].revivalPauses);
   });
 
-  it('omits a private note from a single-game payload without mutating the game', () => {
+  it('omits notes from a single-game payload when notes are not shared, without mutating the game', () => {
     const game = makeAdvancedGame('game-1', {
       title: 'Final',
       notes: 'Private coaching observations',
     });
 
-    const payload = serializeAdvancedGame(game);
+    const payload = serializeAdvancedGame(game, { includeNotes: false });
 
     expect(payload.type).toBe('advanced-game');
     if (payload.type !== 'advanced-game') throw new Error('Expected an advanced-game payload.');
@@ -100,13 +100,13 @@ describe('advanced game sharing serialization', () => {
     expect(game.metadata?.notes).toBe('Private coaching observations');
   });
 
-  it('omits private notes from every game in a bulk payload', () => {
+  it('omits notes from every game in a bulk payload when notes are not shared', () => {
     const games = [
       makeAdvancedGame('game-1', { notes: 'First private note' }),
       makeAdvancedGame('game-2', { opponentName: 'Rivals', notes: 'Second private note' }),
     ];
 
-    const payload = serializeAdvancedGames(games);
+    const payload = serializeAdvancedGames(games, { includeNotes: false });
 
     expect(payload.type).toBe('advanced-games');
     if (payload.type !== 'advanced-games') throw new Error('Expected an advanced-games payload.');
@@ -117,11 +117,36 @@ describe('advanced game sharing serialization', () => {
   it('omits an undefined note key from shared metadata', () => {
     const game = makeAdvancedGame('game-1', { title: 'Final', notes: undefined });
 
-    const payload = serializeAdvancedGame(game);
+    const payload = serializeAdvancedGame(game, { includeNotes: false });
 
     expect(payload.type).toBe('advanced-game');
     if (payload.type !== 'advanced-game') throw new Error('Expected an advanced-game payload.');
     expect(payload.data.metadata).toEqual({ title: 'Final' });
     expect(payload.data.metadata).not.toHaveProperty('notes');
+  });
+
+  it('round-trips game and point notes when the sender shares notes', () => {
+    const game = makeAdvancedGame('game-1', { title: 'Final', notes: 'Shared game note' });
+
+    const payload = validatePayload(serializeAdvancedGame(game, { includeNotes: true }));
+
+    expect(payload.type).toBe('advanced-game');
+    if (payload.type !== 'advanced-game') throw new Error('Expected an advanced-game payload.');
+    expect(payload.includesNotes).toBe(true);
+    expect(payload.data.metadata).toEqual({ title: 'Final', notes: 'Shared game note' });
+    expect(payload.data.points[0].note).toBe('private point note');
+  });
+
+  it('round-trips notes for every game in a bulk payload when the sender shares notes', () => {
+    const games = [
+      makeAdvancedGame('game-1', { notes: 'First note' }),
+      makeAdvancedGame('game-2', { notes: 'Second note' }),
+    ];
+
+    const payload = validatePayload(serializeAdvancedGames(games, { includeNotes: true }));
+
+    expect(payload.type).toBe('advanced-games');
+    if (payload.type !== 'advanced-games') throw new Error('Expected an advanced-games payload.');
+    expect(payload.data.map((game) => game.metadata?.notes)).toEqual(['First note', 'Second note']);
   });
 });

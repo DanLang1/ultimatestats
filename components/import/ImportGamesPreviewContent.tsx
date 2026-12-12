@@ -7,14 +7,16 @@ import { ScoreBadge } from '@/components/ui/ScoreBadge';
 import { useTheme } from '@/context/ThemeContext';
 import { useLayout } from '@/hooks/useLayout';
 import type { ShareImportState } from '@/hooks/useShareImport';
-import type { AdvancedTrackedGame } from '@/lib/advancedTracking/types';
 import { formatDate } from '@/lib/basic/statsUtils';
 import { advancedGameToListItem } from '@/lib/gameListUtils';
 import { resolveTeamName } from '@/lib/playerUtils';
 import { getGameDisplayTimestamp } from '@/lib/savedGameUtils';
+import type { SharedPayload } from '@/lib/sharing';
 import type { SavedGame, SavedTeam } from '@/lib/storage';
 
 import { createImportContentMetrics, createImportContentStyles } from './importContentStyles';
+
+type AdvancedGamesPayload = Extract<SharedPayload, { type: 'advanced-games' }>;
 
 type GamesPreviewState = Extract<
   ShareImportState,
@@ -26,7 +28,7 @@ interface ImportGamesPreviewContentProps {
   savedTeams: SavedTeam[];
   onDismiss: () => void;
   onImportGames: (games: SavedGame[]) => void;
-  onImportAdvancedGames: (games: AdvancedTrackedGame[]) => void;
+  onImportAdvancedGames: (payload: AdvancedGamesPayload) => void;
 }
 
 export function ImportGamesPreviewContent({
@@ -113,7 +115,7 @@ export function ImportGamesPreviewContent({
           style={[styles.button, { backgroundColor: palette.accent }]}
           onPress={() => {
             if (state.status === 'preview-games') onImportGames(state.games);
-            else onImportAdvancedGames(state.games);
+            else onImportAdvancedGames(state.payload);
           }}>
           <ThemedText style={[styles.buttonText, { color: palette.textOnAccent }]}>
             Import

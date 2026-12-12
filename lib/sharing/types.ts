@@ -8,9 +8,18 @@ type SharedPayloadBase = {
   presets?: LinePreset[];
 };
 
+/**
+ * Whether the sender chose to share game and point notes. Payloads from app versions before note
+ * sharing have no flag and are read as `false`.
+ */
+type AdvancedNotesFlag = {
+  includesNotes: boolean;
+};
+
 export type SharedPayload =
   | (SharedPayloadBase & { type: 'game'; data: SavedGame })
-  | (SharedPayloadBase & { type: 'advanced-game'; data: AdvancedTrackedGame })
-  | (SharedPayloadBase & { type: 'advanced-games'; data: AdvancedTrackedGame[] })
+  | (SharedPayloadBase & AdvancedNotesFlag & { type: 'advanced-game'; data: AdvancedTrackedGame })
+  | (SharedPayloadBase &
+      AdvancedNotesFlag & { type: 'advanced-games'; data: AdvancedTrackedGame[] })
   | (SharedPayloadBase & { type: 'team'; data: SavedTeam })
   | (SharedPayloadBase & { type: 'games'; data: SavedGame[] });

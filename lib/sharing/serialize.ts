@@ -19,23 +19,43 @@ export function serializeGame(game: SavedGame): SharedPayload {
   };
 }
 
-export function serializeAdvancedGame(game: AdvancedTrackedGame): SharedPayload {
+export type AdvancedShareOptions = {
+  includeNotes: boolean;
+};
+
+function toSharedAdvancedGame(
+  game: AdvancedTrackedGame,
+  includeNotes: boolean,
+): AdvancedTrackedGame {
+  const migratedGame = migrateAdvancedTrackedGame(game);
+  return includeNotes ? migratedGame : withoutAdvancedPrivateNotes(migratedGame);
+}
+
+export function serializeAdvancedGame(
+  game: AdvancedTrackedGame,
+  { includeNotes }: AdvancedShareOptions,
+): SharedPayload {
   return {
     type: 'advanced-game',
     appVersion: Constants.expoConfig?.version ?? '1.0.0',
     schemaVersion: ADVANCED_TRACKING_SCHEMA_VERSION,
     sharedAt: Date.now(),
-    data: withoutAdvancedPrivateNotes(migrateAdvancedTrackedGame(game)),
+    includesNotes: includeNotes,
+    data: toSharedAdvancedGame(game, includeNotes),
   };
 }
 
-export function serializeAdvancedGames(games: AdvancedTrackedGame[]): SharedPayload {
+export function serializeAdvancedGames(
+  games: AdvancedTrackedGame[],
+  { includeNotes }: AdvancedShareOptions,
+): SharedPayload {
   return {
     type: 'advanced-games',
     appVersion: Constants.expoConfig?.version ?? '1.0.0',
     schemaVersion: ADVANCED_TRACKING_SCHEMA_VERSION,
     sharedAt: Date.now(),
-    data: games.map((game) => withoutAdvancedPrivateNotes(migrateAdvancedTrackedGame(game))),
+    includesNotes: includeNotes,
+    data: games.map((game) => toSharedAdvancedGame(game, includeNotes)),
   };
 }
 
