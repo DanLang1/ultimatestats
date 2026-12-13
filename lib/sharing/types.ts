@@ -20,8 +20,8 @@ type AdvancedNotesFlag = {
  * A point-in-time copy shared by link: an import is independent of the sender's data, not sync.
  *
  * Adding or renaming a `type` is a coordinated change: the share route `app/s/[kind]/[shareId].tsx`,
- * the universal links in `app.config.js`, `validatePayload`, and in the U-Stat API the
- * `payloadTypes` list and the `shared_payloads.type` check constraint.
+ * the universal links in `app.config.js`, `validatePayload`, and in `backend/` the `payloadTypes`
+ * list in `internal/shares/service.go` and the `shared_payloads.type` check constraint (a migration).
  */
 export type SharedPayload =
   | (SharedPayloadBase & { type: 'game'; data: SavedGame })

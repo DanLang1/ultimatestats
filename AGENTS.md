@@ -46,3 +46,4 @@ Read `docs/README.md` for the project map and New Screen Checklist. Follow its l
 - Quick: `npm run check`
 - Full: `npm run check:all`
 - One test target, for example: `npx jest gameUtils`
+- Go API, from `backend/`: `go vet ./... && go test ./... && golangci-lint run ./...`

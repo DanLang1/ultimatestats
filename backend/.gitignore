@@ -1,0 +1,7 @@
+# Local env
+.env
+.env.*
+
+# Build output
+/bin/
+/api

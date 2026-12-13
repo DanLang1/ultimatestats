@@ -1,0 +1,12 @@
+# Keep the build context to what `go build` needs.
+.git
+.gitignore
+.golangci.yml
+README.md
+Dockerfile
+.dockerignore
+.env
+.env.*
+*_test.go
+db/
+sqlc.yaml

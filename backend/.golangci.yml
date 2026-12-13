@@ -1,0 +1,36 @@
+version: '2'
+
+linters:
+  # standard = errcheck, govet, ineffassign, staticcheck, unused
+  default: standard
+  enable:
+    - modernize # newer stdlib/language forms, e.g. errors.AsType
+    - errorlint # errors.Is/As instead of == and type assertions on wrapped errors
+    - bodyclose
+    - noctx
+    - gosec
+    - misspell
+    - unconvert
+    - gocyclo # cyclomatic complexity: independent paths through a function
+    - gocognit # cognitive complexity: weights nesting, reads closer to "hard to follow"
+    - usetesting # t.Context(), t.Setenv(), t.TempDir() over their non-test equivalents
+  settings:
+    gocyclo:
+      min-complexity: 15
+    gocognit:
+      min-complexity: 20
+
+formatters:
+  enable:
+    - gofmt
+    - goimports
+  settings:
+    goimports:
+      local-prefixes:
+        - github.com/DanLang1/ustat-api
+  exclusions:
+    paths:
+      - internal/db # sqlc output
+
+run:
+  timeout: 2m

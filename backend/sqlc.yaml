@@ -1,0 +1,22 @@
+version: '2'
+sql:
+  - engine: postgresql
+    schema: db/migrations
+    queries: db/queries
+    gen:
+      go:
+        package: db
+        out: internal/db
+        sql_package: pgx/v5
+        overrides:
+          - db_type: jsonb
+            go_type: encoding/json.RawMessage
+          - db_type: timestamptz
+            go_type: time.Time
+          # Generated from the payload's checked `type`, so never null in practice.
+          - column: showcase_games.game_type
+            go_type: string
+          - column: showcase_games.description
+            go_type:
+              type: string
+              pointer: true

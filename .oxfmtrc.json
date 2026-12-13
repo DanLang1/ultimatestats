@@ -9,5 +9,6 @@
     "sortSideEffects": false
   },
   "sortTailwindcss": false,
-  "sortPackageJson": false
+  "sortPackageJson": false,
+  "ignorePatterns": ["backend/**"]
 }

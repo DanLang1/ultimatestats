@@ -26,6 +26,7 @@ directory structure from the filesystem.
 | Advanced analytics layer | [features/advanced-tracking/analytics-layer.md](features/advanced-tracking/analytics-layer.md)                                                       |
 | Advanced stat utilities  | [features/advanced-tracking/stat-utils.md](features/advanced-tracking/stat-utils.md)                                                                 |
 | Advanced voice input     | [features/advanced-tracking/voice-input.md](features/advanced-tracking/voice-input.md)                                                               |
+| Go API (`backend/`)      | [backend/README.md](../backend/README.md)                                                                                                            |
 | Android native crashes   | [android-crashes.md](android-crashes.md)                                                                                                             |
 | Builds                   | [Development](build/development-build.md) / [Preview](build/preview-build.md) / [Production](build/production-build.md) / [OTA](build/eas-update.md) |
 | Tech debt / future work  | [tech-debt.md](tech-debt.md) and [future-features/](future-features/)                                                                                |
