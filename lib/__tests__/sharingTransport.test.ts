@@ -14,6 +14,7 @@ import {
   runPendingShareAction,
   SHARE_INVALID_DATA_ERROR_MESSAGE,
   SHARE_NETWORK_ERROR_MESSAGE,
+  SHARE_RATE_LIMITED_ERROR_MESSAGE,
   SHARE_TOO_LARGE_ERROR_MESSAGE,
 } from '../sharing/shareActionUtils';
 import {
@@ -62,13 +63,13 @@ describe('sharing transport', () => {
   });
 
   it('reports the API error code for any other refused upload', async () => {
-    respond({ error: 'rate_limited' }, 429);
+    respond({ error: 'storage_full' }, 503);
     const upload = uploadPayload(serializeTeam(testTeam, []));
-    await expect(upload).rejects.toThrow('Failed to upload shared payload: rate_limited');
+    await expect(upload).rejects.toThrow('Failed to upload shared payload: storage_full');
     await expect(upload).rejects.toMatchObject({
       reason: 'server',
-      status: 429,
-      code: 'rate_limited',
+      status: 503,
+      code: 'storage_full',
     });
   });
 
@@ -156,6 +157,7 @@ describe('sharing transport', () => {
   it.each([
     [413, SHARE_TOO_LARGE_ERROR_MESSAGE, true],
     [0, SHARE_NETWORK_ERROR_MESSAGE, false],
+    [429, SHARE_RATE_LIMITED_ERROR_MESSAGE, true],
     [500, 'fallback', true],
   ] as const)(
     'maps a %i upload failure to user copy and reporting',

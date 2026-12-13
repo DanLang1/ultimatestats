@@ -10,7 +10,7 @@ import (
 )
 
 const (
-	maxSharesPerClientPerHour = 20
+	maxSharesPerClientPerHour = 100
 	shareRateLimitWindow      = time.Hour
 	// One IPv6 subscriber usually holds a whole /64, so a client could otherwise rotate addresses.
 	ipv6ClientPrefixBits = 64

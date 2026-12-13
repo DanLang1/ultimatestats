@@ -4,6 +4,7 @@ import type { SharedPayload } from './types';
 import { validatePayload } from './validate';
 
 const PAYLOAD_TOO_LARGE_STATUS = 413;
+const RATE_LIMITED_STATUS = 429;
 const SHARE_NOT_FOUND_CODE = 'not_found';
 
 /** The share ID has no stored payload: the link was deleted, expired, or mistyped. */
@@ -14,7 +15,7 @@ export class SharePayloadNotFoundError extends Error {
   }
 }
 
-export type ShareUploadFailureReason = 'network' | 'too-large' | 'server';
+export type ShareUploadFailureReason = 'network' | 'too-large' | 'rate-limited' | 'server';
 
 /** Storage refused or never received the upload; `reason` drives the user-facing message. */
 export class ShareUploadError extends Error {
@@ -73,6 +74,7 @@ export async function uploadPayload(payload: SharedPayload): Promise<UploadResul
 function getUploadFailureReason(status: number): ShareUploadFailureReason {
   if (status === NETWORK_FAILURE_STATUS) return 'network';
   if (status === PAYLOAD_TOO_LARGE_STATUS) return 'too-large';
+  if (status === RATE_LIMITED_STATUS) return 'rate-limited';
   return 'server';
 }
 

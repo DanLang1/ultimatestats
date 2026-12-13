@@ -18,6 +18,8 @@ export const SHARE_TOO_LARGE_ERROR_MESSAGE =
   'This is more data than one share link supports. If you selected several games, try sharing fewer at once.';
 export const SHARE_NETWORK_ERROR_MESSAGE =
   "Couldn't reach the share server. Check your connection and try again.";
+export const SHARE_RATE_LIMITED_ERROR_MESSAGE =
+  "You've shared a lot in the last hour. Please try again later.";
 export const SHARE_INVALID_DATA_ERROR_MESSAGE =
   "Some of this data couldn't be prepared for sharing.";
 
@@ -34,6 +36,9 @@ export function getShareUploadErrorMessage(error: unknown, fallbackMessage: stri
   if (error instanceof ShareUploadError && error.reason === 'network') {
     return SHARE_NETWORK_ERROR_MESSAGE;
   }
+  if (error instanceof ShareUploadError && error.reason === 'rate-limited') {
+    return SHARE_RATE_LIMITED_ERROR_MESSAGE;
+  }
   if (error instanceof InvalidSharePayloadError) return SHARE_INVALID_DATA_ERROR_MESSAGE;
   return fallbackMessage;
 }
@@ -41,7 +46,8 @@ export function getShareUploadErrorMessage(error: unknown, fallbackMessage: stri
 /**
  * Offline failures and local data over the share limits are expected outcomes. Malformed local data
  * is still reported because it means our own records fail our validation, and server size refusals
- * are reported with the payload length until uploads are size-checked before sending.
+ * are reported with the payload length until uploads are size-checked before sending. Rate-limited
+ * uploads are reported too, to show whether the per-IP limit needs raising.
  */
 export function getShareUploadErrorReport(
   error: unknown,
