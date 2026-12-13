@@ -1,7 +1,9 @@
 import { screen, userEvent, waitFor } from '@testing-library/react-native';
+import { Linking } from 'react-native';
 
 import { ShareConfirmModalContent } from '@/components/ui/ShareConfirmModalContent';
-import { renderScreen } from '@/test/render';
+import { REMOTE_VERSION_QUERY_KEY } from '@/hooks/useRemoteVersionCheck';
+import { createTestQueryClient, renderScreen } from '@/test/render';
 import { setSwitchValue } from '@/test/switch';
 
 function renderShareConfirm(canIncludeNotes: boolean) {
@@ -46,4 +48,30 @@ it('hides Include notes when the shared games have no notes', async () => {
   await render();
 
   expect(screen.queryByText('Include notes')).toBeNull();
+});
+
+it('offers the store instead of sharing when an update is required', async () => {
+  const openUrl = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+  const queryClient = createTestQueryClient();
+  queryClient.setQueryData(REMOTE_VERSION_QUERY_KEY, {
+    hasUpdate: true,
+    latestVersion: '3.0.0',
+    isUpdateRequired: true,
+  });
+  const onConfirm = jest.fn();
+  await renderScreen(
+    <ShareConfirmModalContent
+      onConfirm={onConfirm}
+      errorMessage="Upload failed"
+      onCancel={jest.fn()}
+    />,
+    { queryClient },
+  );
+
+  expect(screen.getByText('Update required')).toBeVisible();
+  expect(screen.queryByText('Proceed')).not.toBeOnTheScreen();
+
+  await userEvent.setup().press(screen.getByTestId('share-update-required-button'));
+  expect(openUrl).toHaveBeenCalledTimes(1);
+  expect(onConfirm).not.toHaveBeenCalled();
 });

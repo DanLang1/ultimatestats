@@ -2,9 +2,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
+import { Linking } from 'react-native';
 
 import ImportScreen from '@/app/(main)/import';
 import ImportTeamScreen from '@/app/(main)/import-team';
+import { REMOTE_VERSION_QUERY_KEY } from '@/hooks/useRemoteVersionCheck';
 import {
   serializeAdvancedGame,
   serializeAdvancedGames,
@@ -232,6 +234,24 @@ describe('shared-link import', () => {
       expect(router.push).toHaveBeenCalledWith('/edit-roster');
     },
   );
+
+  it('refuses the import when the installed build is below the minimum version', async () => {
+    const client = createTestQueryClient();
+    client.setQueryData(['sharePayload', 'share-1'], serializeGame(createSavedBasicGame()));
+    client.setQueryData(REMOTE_VERSION_QUERY_KEY, {
+      hasUpdate: true,
+      latestVersion: '3.0.0',
+      isUpdateRequired: true,
+    });
+    await renderScreen(<ImportScreen />, { queryClient: client });
+    expect(screen.getByText('Update required')).toBeVisible();
+    expect(screen.queryByText('Import game?')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Import Failed')).not.toBeOnTheScreen();
+
+    const openUrl = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await userEvent.setup().press(screen.getByText('Update U-Stat'));
+    expect(openUrl).toHaveBeenCalledTimes(1);
+  });
 
   it('keeps an existing roster when the recipient declines the update', async () => {
     arrangeCurrentTeam(testTeam);

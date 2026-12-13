@@ -4,6 +4,7 @@ import { router } from 'expo-router';
 import { Linking, Platform } from 'react-native';
 
 import DashboardScreen from '@/app/(main)/(hub)/(home)/dashboard';
+import { REMOTE_VERSION_QUERY_KEY } from '@/hooks/useRemoteVersionCheck';
 import { APP_STORE_URL, PLAY_STORE_URL } from '@/lib/constants';
 import { LAST_DISMISSED_REMOTE_VERSION_KEY } from '@/lib/remoteVersionUtils';
 import { useAdvancedTrackingStore } from '@/store/advancedTracking/trackingStore';
@@ -24,10 +25,6 @@ import { createTestQueryClient, renderScreen } from '@/test/render';
 
 function arrangeDashboard() {
   const queryClient = createTestQueryClient();
-  queryClient.setQueryData(['remoteVersion'], {
-    hasUpdate: false,
-    latestVersion: null,
-  });
   arrangeCurrentTeam({ id: 'team-1', name: 'Windchill', roster: [] });
   useGameStore.setState({
     team2Name: 'Opponent',
@@ -35,6 +32,8 @@ function arrangeDashboard() {
   });
   return queryClient;
 }
+
+const UPDATE_REQUIRED = { hasUpdate: true, latestVersion: '3.0.0', isUpdateRequired: true };
 
 describe('<DashboardScreen />', () => {
   beforeEach(async () => {
@@ -116,6 +115,51 @@ describe('<DashboardScreen />', () => {
       expect(router.push).toHaveBeenCalledWith('/settings');
     },
   );
+
+  it('replaces Start game with the store link when an update is required', async () => {
+    const openUrl = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const queryClient = arrangeDashboard();
+    queryClient.setQueryData(REMOTE_VERSION_QUERY_KEY, UPDATE_REQUIRED);
+    const user = userEvent.setup();
+    await renderScreen(<DashboardScreen />, { queryClient });
+
+    expect(screen.getByText('Update required')).toBeVisible();
+    expect(screen.queryByText('Start game')).not.toBeOnTheScreen();
+    expect(screen.queryByText('New Version Available')).not.toBeOnTheScreen();
+    expect(screen.getByText('Saved games')).toBeVisible();
+
+    await user.press(screen.getByText('Update U-Stat'));
+    expect(openUrl).toHaveBeenCalledTimes(1);
+  });
+
+  it('offers the store instead of game types in the new-game sheet when an update is required', async () => {
+    const openUrl = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    const queryClient = arrangeDashboard();
+    queryClient.setQueryData(REMOTE_VERSION_QUERY_KEY, UPDATE_REQUIRED);
+    arrangeAdvancedGame();
+    const user = userEvent.setup();
+    await renderScreen(<DashboardScreen />, { queryClient });
+
+    await user.press(screen.getByTestId('dashboard-new-game-button'));
+    expect(screen.queryByText('Basic Scoreboard')).not.toBeOnTheScreen();
+    expect(
+      screen.queryByText('This will clear the current in-progress game'),
+    ).not.toBeOnTheScreen();
+
+    await user.press(screen.getByTestId('new-game-sheet-update'));
+    expect(openUrl).toHaveBeenCalledTimes(1);
+  });
+
+  it('lets a live game continue under a required update', async () => {
+    const queryClient = arrangeDashboard();
+    queryClient.setQueryData(REMOTE_VERSION_QUERY_KEY, UPDATE_REQUIRED);
+    arrangeAdvancedGame();
+    await renderScreen(<DashboardScreen />, { queryClient });
+
+    expect(screen.getByText('Resume game')).toBeVisible();
+    expect(screen.getByText('Update required')).toBeVisible();
+    expect(screen.getByText('Finish your current game, then tap to update')).toBeVisible();
+  });
 });
 
 afterEach(() => {
@@ -203,7 +247,11 @@ it.each(['ios', 'android'] as const)(
     jest.replaceProperty(Platform, 'OS', platform);
     const openUrl = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
     const queryClient = arrangeDashboard();
-    queryClient.setQueryData(['remoteVersion'], { hasUpdate: true, latestVersion: '2.0.0' });
+    queryClient.setQueryData(REMOTE_VERSION_QUERY_KEY, {
+      hasUpdate: true,
+      latestVersion: '2.0.0',
+      isUpdateRequired: false,
+    });
     const user = userEvent.setup();
     await renderScreen(<DashboardScreen />, { queryClient });
     await user.press(screen.getByText('New Version Available'));
@@ -215,7 +263,11 @@ it.each(['ios', 'android'] as const)(
 
 it('suggests finishing the live game before updating', async () => {
   const queryClient = arrangeDashboard();
-  queryClient.setQueryData(['remoteVersion'], { hasUpdate: true, latestVersion: '2.0.0' });
+  queryClient.setQueryData(REMOTE_VERSION_QUERY_KEY, {
+    hasUpdate: true,
+    latestVersion: '2.0.0',
+    isUpdateRequired: false,
+  });
   arrangeAdvancedGame();
   await renderScreen(<DashboardScreen />, { queryClient });
   expect(screen.getByText('Finish your current game, then tap to update')).toBeVisible();

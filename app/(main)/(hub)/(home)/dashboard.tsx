@@ -2,12 +2,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons/static';
 import { captureException } from '@sentry/react-native';
 import { router, Stack } from 'expo-router';
-import { Linking, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import DashboardIdleHero from '@/components/dashboard/DashboardIdleHero';
-import DashboardLiveHero from '@/components/dashboard/DashboardLiveHero';
+import DashboardHero from '@/components/dashboard/DashboardHero';
 import DashboardRow from '@/components/dashboard/DashboardRow';
 import DashboardSection from '@/components/dashboard/DashboardSection';
+import DashboardUpdateBanner from '@/components/dashboard/DashboardUpdateBanner';
 import { NewGameSheet } from '@/components/new-game/NewGameSheet';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
@@ -19,13 +19,12 @@ import {
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
 import SavedGameResultRow from '@/components/view-stats/SavedGameResultRow';
 import { useTheme } from '@/context/ThemeContext';
-import { resumeGameSession, useActiveGameSession } from '@/hooks/useActiveGameSession';
+import { useActiveGameSession } from '@/hooks/useActiveGameSession';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
 import { useMostRecentSavedGame } from '@/hooks/useMostRecentSavedGame';
 import { useNewGameLauncher } from '@/hooks/useNewGameLauncher';
-import { useRemoteVersionCheck } from '@/hooks/useRemoteVersionCheck';
 import { useVersionCheck } from '@/hooks/useVersionCheck';
-import { APP_STORE_URL, DISCORD_URL, PLAY_STORE_URL } from '@/lib/constants';
+import { DISCORD_URL } from '@/lib/constants';
 import { formatDayTitle } from '@/lib/dateUtils';
 import type { GameListItem } from '@/lib/gameListUtils';
 import { seedTestTeam } from '@/lib/maestroUtils';
@@ -58,12 +57,6 @@ export default function DashboardScreen() {
   } = useNewGameLauncher();
   const activeSession = useActiveGameSession();
   const { hasNewVersion } = useVersionCheck();
-  const { hasUpdate: hasRemoteUpdate, dismiss: dismissRemoteUpdate } = useRemoteVersionCheck();
-  // An update can change how a saved in-progress game is read, so suggest finishing it first.
-  const updateBannerSubtitle =
-    activeSession.kind === 'none'
-      ? 'Tap to update'
-      : 'Finish your current game, then tap to update';
   const { statTrackingEnabled } = useTrackedGameStore();
   const team1Name = useTeamStore((state) => selectCurrentTeam(state).name);
   const rosterCount = useTeamStore((state) => selectCurrentTeam(state).roster.length);
@@ -72,21 +65,6 @@ export default function DashboardScreen() {
   const hasLiveGame = activeSession.kind !== 'none';
   // A live game takes over the hero, so the last result only shows between games.
   const lastGame = hasLiveGame ? null : mostRecentGame;
-
-  const handleRemoteUpdatePress = async () => {
-    const updateUrl = Platform.OS === 'ios' ? APP_STORE_URL : PLAY_STORE_URL;
-    const [dismissResult, openResult] = await Promise.allSettled([
-      dismissRemoteUpdate(),
-      Linking.openURL(updateUrl),
-    ]);
-
-    if (dismissResult.status === 'rejected') {
-      reportError('remote-update-dismiss', dismissResult.reason);
-    }
-    if (openResult.status === 'rejected') {
-      reportError('remote-update-open', openResult.reason);
-    }
-  };
 
   const handleResetVersionCheck = async () => {
     try {
@@ -176,50 +154,15 @@ export default function DashboardScreen() {
       />
 
       <ScrollView contentContainerStyle={[styles.scrollContent]}>
-        {hasRemoteUpdate && (
-          <Pressable
-            onPress={handleRemoteUpdatePress}
-            style={({ pressed }) => [
-              styles.updateBanner,
-              {
-                backgroundColor: palette.accentTint,
-                borderColor: palette.accentTintBorder,
-              },
-              pressed && styles.pressed,
-            ]}>
-            <MaterialCommunityIcons
-              name="download-circle-outline"
-              size={metrics.bannerIconSize}
-              color={palette.accent}
-            />
-            <View style={styles.updateBannerText}>
-              <ThemedText style={[styles.updateBannerTitle, { color: palette.accent }]}>
-                New Version Available
-              </ThemedText>
-              <ThemedText style={[styles.updateBannerSubtitle, { color: palette.textMuted }]}>
-                {updateBannerSubtitle}
-              </ThemedText>
-            </View>
-            <Pressable onPress={dismissRemoteUpdate} hitSlop={8}>
-              <MaterialCommunityIcons
-                name="close"
-                size={metrics.bannerIconSize}
-                color={palette.textMuted}
-              />
-            </Pressable>
-          </Pressable>
-        )}
+        <DashboardUpdateBanner hasLiveGame={hasLiveGame} />
 
         <View style={styles.hero}>
-          {hasLiveGame ? (
-            <DashboardLiveHero onResume={() => resumeGameSession(activeSession)} />
-          ) : (
-            <DashboardIdleHero
-              teamName={team1Name}
-              rosterCount={rosterCount}
-              onStartGame={openNewGameSheet}
-            />
-          )}
+          <DashboardHero
+            activeSession={activeSession}
+            teamName={team1Name}
+            rosterCount={rosterCount}
+            onStartGame={openNewGameSheet}
+          />
         </View>
 
         {lastGame != null && (
@@ -534,26 +477,6 @@ function createStyles(sizeClass: SizeClass) {
     pressed: {
       opacity: 0.8,
       transform: [{ scale: 0.98 }],
-    },
-    updateBanner: {
-      flexDirection: 'row',
-      alignItems: 'center',
-      padding: scaleBySizeClass(16, sizeClass),
-      borderRadius: scaleBySizeClass(14, sizeClass),
-      gap: scaleBySizeClass(14, sizeClass),
-      width: '100%',
-      borderWidth: 1,
-    },
-    updateBannerText: {
-      flex: 1,
-      gap: scaleBySizeClass(2, sizeClass),
-    },
-    updateBannerTitle: {
-      fontSize: scaleBySizeClass(15, sizeClass),
-      fontFamily: Fonts.semiBold,
-    },
-    updateBannerSubtitle: {
-      fontSize: scaleBySizeClass(12, sizeClass),
     },
     discordBanner: {
       flexDirection: 'row',

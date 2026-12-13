@@ -6,6 +6,14 @@ export interface ChangelogEntry {
 
 export const CHANGELOG: ChangelogEntry[] = [
   {
+    version: '2.8.0',
+    date: 'Dec 13, 2026',
+    changes: [
+      'Basic games: added between points sheet instead of popups',
+      'When sharing advanced games, you can include notes now',
+    ],
+  },
+  {
     version: '2.7.0',
     date: 'Nov 29, 2026',
     changes: ['UI updates and basic games storage upgrade'],

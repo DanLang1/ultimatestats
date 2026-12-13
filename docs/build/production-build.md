@@ -72,9 +72,7 @@ behavior.
 iOS:
 
 ```bash
-eas submit --platform ios \
-  --profile production \
-  --path <path-to-ipa>
+eas submit --platform ios --profile production --path <path-to-ipa>
 ```
 
 A standalone `eas submit` does not inherit `build.production.env`, so `app.config.js` defaults an
@@ -99,9 +97,7 @@ variant, configure the production app explicitly in `eas.json`:
 Android:
 
 ```bash
-eas submit --platform android \
-  --profile production \
-  --path <path-to-aab>
+eas submit --platform android --profile production --path <path-to-aab>
 ```
 
 Or manually upload the IPA/AAB from the EAS dashboard.

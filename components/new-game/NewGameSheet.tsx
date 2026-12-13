@@ -6,6 +6,8 @@ import { BottomSheet } from '@/components/ui/BottomSheet';
 import { BottomSheetActionRow } from '@/components/ui/BottomSheetActionRow';
 import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
+import { useRemoteVersionCheck } from '@/hooks/useRemoteVersionCheck';
+import { openStoreListing } from '@/lib/remoteVersionUtils';
 import { Fonts } from '@/theme/theme';
 
 interface NewGameSheetProps {
@@ -28,7 +30,8 @@ export function NewGameSheet({
   const { palette } = useTheme();
   const { sizeClass } = useLayout();
   const styles = createStyles(sizeClass);
-  const hasActiveGame = activeGameKind !== 'none';
+  const { isUpdateRequired } = useRemoteVersionCheck();
+  const showsClearGameWarning = activeGameKind !== 'none' && !isUpdateRequired;
 
   return (
     <Modal
@@ -51,7 +54,9 @@ export function NewGameSheet({
             accessible={false}
             style={[styles.header, { borderBottomColor: palette.overlay10 }]}>
             <View>
-              <ThemedText style={styles.title}>New Game</ThemedText>
+              <ThemedText style={styles.title}>
+                {isUpdateRequired ? 'Update required' : 'New Game'}
+              </ThemedText>
             </View>
             <Pressable onPress={onClose} hitSlop={12}>
               <MaterialCommunityIcons
@@ -62,7 +67,7 @@ export function NewGameSheet({
             </Pressable>
           </View>
 
-          {hasActiveGame && (
+          {showsClearGameWarning && (
             <View
               style={[
                 styles.warning,
@@ -82,31 +87,48 @@ export function NewGameSheet({
             </View>
           )}
 
-          <BottomSheetActionRow
-            testID="new-game-sheet-basic"
-            icon="scoreboard-outline"
-            label="Basic Scoreboard"
-            trailingIcon="chevron-right"
-            onPress={onStartBasic}
-          />
+          {isUpdateRequired ? (
+            <>
+              <ThemedText style={[styles.updateBody, { color: palette.textMuted }]}>
+                This version of U-Stat is no longer supported. Update to start a new game.
+              </ThemedText>
+              <BottomSheetActionRow
+                testID="new-game-sheet-update"
+                icon="download-circle-outline"
+                label="Update U-Stat"
+                trailingIcon="chevron-right"
+                onPress={openStoreListing}
+              />
+            </>
+          ) : (
+            <>
+              <BottomSheetActionRow
+                testID="new-game-sheet-basic"
+                icon="scoreboard-outline"
+                label="Basic Scoreboard"
+                trailingIcon="chevron-right"
+                onPress={onStartBasic}
+              />
 
-          <BottomSheetActionRow
-            testID="new-game-sheet-advanced"
-            icon="clipboard-pulse-outline"
-            label="Advanced Tracker"
-            tone="success"
-            trailingIcon="chevron-right"
-            onPress={onStartAdvanced}
-          />
+              <BottomSheetActionRow
+                testID="new-game-sheet-advanced"
+                icon="clipboard-pulse-outline"
+                label="Advanced Tracker"
+                tone="success"
+                trailingIcon="chevron-right"
+                onPress={onStartAdvanced}
+              />
 
-          <BottomSheetActionRow
-            testID="new-game-sheet-scrimmage"
-            icon="account-group-outline"
-            label="Scrimmage"
-            badge="Beta"
-            trailingIcon="chevron-right"
-            onPress={onStartScrimmage}
-          />
+              <BottomSheetActionRow
+                testID="new-game-sheet-scrimmage"
+                icon="account-group-outline"
+                label="Scrimmage"
+                badge="Beta"
+                trailingIcon="chevron-right"
+                onPress={onStartScrimmage}
+              />
+            </>
+          )}
         </View>
       </BottomSheet>
     </Modal>
@@ -150,6 +172,10 @@ function createStyles(sizeClass: SizeClass) {
       borderRadius: 8,
       paddingHorizontal: 12,
       paddingVertical: 10,
+    },
+    updateBody: {
+      fontSize: scaleBySizeClass(14, sizeClass),
+      lineHeight: scaleBySizeClass(20, sizeClass),
     },
     warningText: {
       flex: 1,

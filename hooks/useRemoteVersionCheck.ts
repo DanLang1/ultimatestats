@@ -1,29 +1,36 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { checkRemoteVersion, setLastDismissedRemoteVersion } from '@/lib/remoteVersionUtils';
+import {
+  checkRemoteVersion,
+  type RemoteVersionStatus,
+  setLastDismissedRemoteVersion,
+} from '@/lib/remoteVersionUtils';
+
+export const REMOTE_VERSION_QUERY_KEY = ['remoteVersion'];
 
 export function useRemoteVersionCheck() {
   const queryClient = useQueryClient();
 
   const { data } = useQuery({
-    queryKey: ['remoteVersion'],
+    queryKey: REMOTE_VERSION_QUERY_KEY,
     queryFn: checkRemoteVersion,
     staleTime: Infinity,
   });
 
   const dismiss = async () => {
-    if (data?.latestVersion) {
+    if (!data) return;
+    if (data.latestVersion) {
       await setLastDismissedRemoteVersion(data.latestVersion);
     }
-    queryClient.setQueryData(['remoteVersion'], {
+    queryClient.setQueryData<RemoteVersionStatus>(REMOTE_VERSION_QUERY_KEY, {
+      ...data,
       hasUpdate: false,
-      latestVersion: data?.latestVersion ?? null,
     });
   };
 
   return {
     hasUpdate: data?.hasUpdate ?? false,
-    latestVersion: data?.latestVersion ?? null,
+    isUpdateRequired: data?.isUpdateRequired ?? false,
     dismiss,
   };
 }

@@ -30,7 +30,7 @@ export type TurnoverEvent = {
   pointNumber?: number; // Point this event belongs to (absent in games saved before this field existed)
 };
 
-export type TimeoutEvent = {
+type TimeoutEvent = {
   type: 'timeout';
   team: TeamSide; // Team that called the timeout
   index: number; // Which timeout slot (0, 1 for regular timeouts)

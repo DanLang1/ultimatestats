@@ -5,19 +5,26 @@ import { SafeAreaFrameContext, SafeAreaInsetsContext } from 'react-native-safe-a
 
 import { AlertProvider } from '@/components/ui/AlertProvider';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { REMOTE_VERSION_QUERY_KEY } from '@/hooks/useRemoteVersionCheck';
 
 const queryClients: QueryClient[] = [];
 afterEach(() => {
   queryClients.splice(0).forEach((client) => client.clear());
 });
 
-/** Creates a client that is cleared automatically after the test. */
+/** Creates a client, with no app update pending, that is cleared automatically after the test. */
 export function createTestQueryClient() {
   const client = new QueryClient({
     defaultOptions: {
       queries: { gcTime: Infinity, retry: false, staleTime: Infinity },
       mutations: { gcTime: Infinity, retry: false },
     },
+  });
+  // Screens that gate on the minimum version would otherwise fetch the published versions.
+  client.setQueryData(REMOTE_VERSION_QUERY_KEY, {
+    hasUpdate: false,
+    latestVersion: null,
+    isUpdateRequired: false,
   });
   queryClients.push(client);
   return client;

@@ -8,6 +8,7 @@ import { ThemedView } from '@/components/ThemedView';
 import { useTheme } from '@/context/ThemeContext';
 import { useIsGameActive } from '@/hooks/basic/useIsGameActive';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
+import { useRemoteVersionCheck } from '@/hooks/useRemoteVersionCheck';
 import { useShareImport } from '@/hooks/useShareImport';
 import type { SharedPayload } from '@/lib/sharing';
 import type { SavedGame } from '@/lib/storage';
@@ -31,6 +32,7 @@ export default function ImportScreen() {
   const { importAdvancedGame } = useTrackedAdvancedTrackingStore();
   const { isPending, importState, setImportState } = useShareImport(shareId);
   const gameActive = useIsGameActive();
+  const { isUpdateRequired } = useRemoteVersionCheck();
   const importMutation = useMutation({
     mutationFn: (save: () => Promise<void>) => save(),
     onError: () => {
@@ -45,7 +47,8 @@ export default function ImportScreen() {
     router.dismissTo('/');
   };
 
-  if (!shareId) {
+  const isBlocked = !shareId || isUpdateRequired;
+  if (isBlocked) {
     return (
       <ThemedView style={[styles.container, { backgroundColor: palette.background }]}>
         <Stack.Screen options={{ headerShown: false }} />
@@ -55,11 +58,15 @@ export default function ImportScreen() {
               styles.card,
               { backgroundColor: palette.background, shadowColor: palette.shadow },
             ]}>
-            <ImportStatusContent
-              status="error"
-              message="This import link is missing its share ID. Please open the original link and try again."
-              onDismiss={handleDone}
-            />
+            {isUpdateRequired ? (
+              <ImportStatusContent status="update-required" onDismiss={handleDone} />
+            ) : (
+              <ImportStatusContent
+                status="error"
+                message="This import link is missing its share ID. Please open the original link and try again."
+                onDismiss={handleDone}
+              />
+            )}
           </View>
         </View>
       </ThemedView>

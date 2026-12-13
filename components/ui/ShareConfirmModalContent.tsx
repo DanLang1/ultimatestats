@@ -5,6 +5,8 @@ import { ActivityIndicator, Pressable, StyleSheet, Switch, View } from 'react-na
 import { ThemedText } from '@/components/ThemedText';
 import { useTheme } from '@/context/ThemeContext';
 import { scaleBySizeClass, SizeClass, useLayout } from '@/hooks/useLayout';
+import { useRemoteVersionCheck } from '@/hooks/useRemoteVersionCheck';
+import { openStoreListing } from '@/lib/remoteVersionUtils';
 import { reportError } from '@/lib/sentry';
 import {
   getShareUploadErrorMessage,
@@ -40,6 +42,7 @@ export function ShareConfirmModalContent({
   const [didCopy, setDidCopy] = useState(false);
   const [inlineError, setInlineError] = useState<string | null>(null);
   const [includeNotes, setIncludeNotes] = useState(false);
+  const { isUpdateRequired } = useRemoteVersionCheck();
   const sharedFields = includeNotes
     ? ' names, lines, stats, and notes.'
     : ' names, lines, and stats.';
@@ -79,6 +82,40 @@ export function ShareConfirmModalContent({
   let primaryButtonLabel = 'Proceed';
   if (shareUrl) {
     primaryButtonLabel = didCopy ? 'Copied' : 'Copy';
+  }
+
+  if (isUpdateRequired) {
+    return (
+      <AlertModal visible title="Update required" onClose={onCancel}>
+        <ThemedText style={[styles.body, { color: palette.textMuted }]}>
+          This version of U-Stat is no longer supported. Update to share games and teams.
+        </ThemedText>
+        <View style={styles.buttonContainer}>
+          <Pressable
+            style={({ pressed }) => [
+              styles.button,
+              styles.cancelButton,
+              { backgroundColor: palette.overlay10, borderColor: palette.overlay20 },
+              pressed && styles.buttonPressed,
+            ]}
+            onPress={onCancel}>
+            <ThemedText style={[styles.buttonText, { color: palette.text }]}>Cancel</ThemedText>
+          </Pressable>
+          <Pressable
+            testID="share-update-required-button"
+            style={({ pressed }) => [
+              styles.button,
+              { backgroundColor: palette.accent },
+              pressed && styles.buttonPressed,
+            ]}
+            onPress={openStoreListing}>
+            <ThemedText style={[styles.buttonText, { color: palette.textOnAccent }]}>
+              Update U-Stat
+            </ThemedText>
+          </Pressable>
+        </View>
+      </AlertModal>
+    );
   }
 
   return (

@@ -51,7 +51,7 @@ export interface UpdatePointNoteInput {
   note: string;
 }
 
-export interface ImportAdvancedGameOptions {
+interface ImportAdvancedGameOptions {
   /** Keep the existing local copy's notes, for imports that were shared without notes. */
   keepLocalNotes: boolean;
 }

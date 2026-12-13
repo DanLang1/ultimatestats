@@ -17,11 +17,12 @@ describe('remote update notifications', () => {
     jest.restoreAllMocks();
   });
 
-  function serveVersion(latestVersion: string) {
+  function serveVersion(latestVersion: string, minimumVersion?: string) {
     jest
       .spyOn(global, 'fetch')
       .mockImplementation(
-        async () => new Response(JSON.stringify({ latestVersion }), { status: 200 }),
+        async () =>
+          new Response(JSON.stringify({ latestVersion, minimumVersion }), { status: 200 }),
       );
   }
 
@@ -30,18 +31,21 @@ describe('remote update notifications', () => {
     await expect(checkRemoteVersion()).resolves.toEqual({
       hasUpdate: true,
       latestVersion: '2.1.0',
+      isUpdateRequired: false,
     });
 
     await setLastDismissedRemoteVersion('2.1.0');
     await expect(checkRemoteVersion()).resolves.toEqual({
       hasUpdate: false,
       latestVersion: '2.1.0',
+      isUpdateRequired: false,
     });
 
     serveVersion('2.2.0');
     await expect(checkRemoteVersion()).resolves.toEqual({
       hasUpdate: true,
       latestVersion: '2.2.0',
+      isUpdateRequired: false,
     });
   });
 
@@ -50,6 +54,7 @@ describe('remote update notifications', () => {
     await expect(checkRemoteVersion()).resolves.toEqual({
       hasUpdate: false,
       latestVersion: '2.0.0',
+      isUpdateRequired: false,
     });
   });
 
@@ -60,6 +65,7 @@ describe('remote update notifications', () => {
       await expect(checkRemoteVersion()).resolves.toEqual({
         hasUpdate: false,
         latestVersion: published,
+        isUpdateRequired: false,
       });
     },
   );
@@ -69,6 +75,7 @@ describe('remote update notifications', () => {
     await expect(checkRemoteVersion()).resolves.toEqual({
       hasUpdate: true,
       latestVersion: '2.0.10',
+      isUpdateRequired: false,
     });
   });
 
@@ -86,9 +93,28 @@ describe('remote update notifications', () => {
       await expect(checkRemoteVersion()).resolves.toEqual({
         hasUpdate: false,
         latestVersion: null,
+        isUpdateRequired: false,
       });
     },
   );
+
+  it('requires an update only for builds older than the published minimum', async () => {
+    serveVersion('2.3.0', '2.0.1');
+    await expect(checkRemoteVersion()).resolves.toMatchObject({ isUpdateRequired: true });
+
+    serveVersion('2.3.0', '2.0.0');
+    await expect(checkRemoteVersion()).resolves.toMatchObject({ isUpdateRequired: false });
+  });
+
+  it('still requires the update after the optional banner was dismissed', async () => {
+    serveVersion('2.3.0', '2.1.0');
+    await setLastDismissedRemoteVersion('2.3.0');
+    await expect(checkRemoteVersion()).resolves.toEqual({
+      hasUpdate: false,
+      latestVersion: '2.3.0',
+      isUpdateRequired: true,
+    });
+  });
 
   it('reports a failed dismissal write instead of claiming it was saved', async () => {
     const error = new Error('Storage full');
