@@ -4,8 +4,7 @@ import { setUpTests } from 'react-native-reanimated';
 
 import { requestUrl } from '@/test/fetch';
 
-process.env.EXPO_PUBLIC_SUPABASE_URL ??= 'https://example.supabase.co';
-process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ??= 'test-anon-key';
+process.env.EXPO_PUBLIC_USTAT_API_URL = 'https://api.u-stat.test';
 
 // Keep the telemetry boundary observable without starting the SDK's background timers.
 jest.mock('@sentry/react-native', () => ({

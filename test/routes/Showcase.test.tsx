@@ -19,8 +19,6 @@ import { resetAllStores } from '@/test/fixtures/resetStores';
 import { resetMockRouter } from '@/test/mocks/expoRouter';
 import { createTestQueryClient, renderScreen } from '@/test/render';
 
-jest.mock('@/lib/supabase', () => jest.requireActual('@/test/mocks/supabase'));
-
 const advancedGame = () =>
   createAdvancedGameScenario()
     .hold({
@@ -64,7 +62,9 @@ it.each(['game', 'advanced-game'] as const)(
     const fetchMock = jest
       .spyOn(global, 'fetch')
       .mockImplementation(async (input) =>
-        requestUrl(input).includes('/rpc/') ? jsonResponse(null) : jsonResponse({ payload }),
+        requestUrl(input).endsWith('/imports')
+          ? new Response(null, { status: 204 })
+          : jsonResponse(payload),
       );
     const user = userEvent.setup();
     await renderScreen(<ShowcaseScreen />, { queryClient: client });
@@ -87,7 +87,7 @@ it.each(['game', 'advanced-game'] as const)(
     await waitFor(() => {
       expect(
         fetchMock.mock.calls.some(([input]) =>
-          requestUrl(input).includes('increment_showcase_import_count'),
+          requestUrl(input).endsWith('/showcase/showcase-1/imports'),
         ),
       ).toBe(true);
     });
@@ -105,7 +105,7 @@ it('keeps a failed import retryable without recording or counting it', async () 
   client.setQueryData(['showcaseGames'], [meta(game.id, 'game')]);
   const fetchMock = jest
     .spyOn(global, 'fetch')
-    .mockResolvedValue(jsonResponse({ message: 'Unavailable' }, 403));
+    .mockResolvedValue(jsonResponse({ error: 'internal' }, 500));
   const user = userEvent.setup();
   await renderScreen(<ShowcaseScreen />, { queryClient: client });
   await user.press(screen.getByText('Import'));
@@ -115,9 +115,9 @@ it('keeps a failed import retryable without recording or counting it', async () 
   expect(useSavedBasicGamesStore.getState().savedGames).toEqual([]);
   expect(fetchMock).toHaveBeenCalledTimes(1);
   fetchMock.mockImplementation(async (input) =>
-    requestUrl(input).includes('/rpc/')
-      ? jsonResponse(null)
-      : jsonResponse({ payload: serializeGame(game) }),
+    requestUrl(input).endsWith('/imports')
+      ? new Response(null, { status: 204 })
+      : jsonResponse(serializeGame(game)),
   );
   await user.press(screen.getByText('Import'));
   await waitFor(() => {
@@ -126,7 +126,7 @@ it('keeps a failed import retryable without recording or counting it', async () 
 });
 
 it('reports a failed Showcase list request', async () => {
-  jest.spyOn(global, 'fetch').mockResolvedValue(jsonResponse({ message: 'Unavailable' }, 403));
+  jest.spyOn(global, 'fetch').mockResolvedValue(jsonResponse({ error: 'internal' }, 500));
   await renderScreen(<ShowcaseScreen />, { queryClient: createTestQueryClient() });
   await waitFor(() => {
     expect(screen.getByText('Could not load showcase games.')).toBeVisible();

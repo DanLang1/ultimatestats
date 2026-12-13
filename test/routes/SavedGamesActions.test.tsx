@@ -11,13 +11,12 @@ import { useSavedAdvancedGamesStore } from '@/store/advancedTracking/savedGamesS
 import { useSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
 import { useTournamentStore } from '@/store/tournamentStore';
 import { createDeferred } from '@/test/deferred';
+import { jsonResponse } from '@/test/fetch';
 import { createAdvancedGameScenario } from '@/test/fixtures/advancedGameBuilder';
 import { arrangeOtherTeams, createSavedBasicGame, testTeam } from '@/test/fixtures/domain';
 import { resetAllStores } from '@/test/fixtures/resetStores';
 import { resetMockRouter } from '@/test/mocks/expoRouter';
 import { renderScreen } from '@/test/render';
-
-jest.mock('@/lib/supabase', () => jest.requireActual('@/test/mocks/supabase'));
 
 beforeEach(async () => {
   resetAllStores();
@@ -68,9 +67,11 @@ it.each(['basic', 'advanced'] as const)(
   'shares only selected %s games after confirmation',
   async (kind) => {
     await arrangeGames(kind);
+    const type = kind === 'basic' ? 'games' : 'advanced-games';
+    const shareUrl = `https://u-stat.app/s/${type}/abc123`;
     const fetchSpy = jest
       .spyOn(global, 'fetch')
-      .mockImplementation(async () => new Response(null, { status: 201 }));
+      .mockImplementation(async () => jsonResponse({ id: 'abc123', url: shareUrl }, 201));
     const user = userEvent.setup();
     await renderScreen(<StatsScreen />);
     expect(screen.queryByText('Proceed')).not.toBeOnTheScreen();
@@ -82,15 +83,12 @@ it.each(['basic', 'advanced'] as const)(
     expect(fetchSpy).not.toHaveBeenCalled();
     await user.press(screen.getByText('Proceed'));
     expect(await screen.findByText('Share Link Ready')).toBeVisible();
-    const request = fetchSpy.mock.calls[0][1]!;
-    const upload = JSON.parse(request.body as string) as { id: string; payload: SharedPayload };
-    expect(upload.payload.type).toBe(kind === 'basic' ? 'games' : 'advanced-games');
-    if (upload.payload.type !== 'games' && upload.payload.type !== 'advanced-games')
+    const upload = JSON.parse(fetchSpy.mock.calls[0][1]!.body as string) as SharedPayload;
+    expect(upload.type).toBe(type);
+    if (upload.type !== 'games' && upload.type !== 'advanced-games')
       throw new Error('Expected bulk share');
-    expect(upload.payload.data.map((game) => game.id)).toEqual(['first']);
-    expect(
-      screen.getByText(`https://u-stat.app/s/${upload.payload.type}/${upload.id}`),
-    ).toBeVisible();
+    expect(upload.data.map((game) => game.id)).toEqual(['first']);
+    expect(screen.getByText(shareUrl)).toBeVisible();
     await user.press(screen.getByText('Close'));
     expect(screen.queryByTestId('saved-games-select-bar')).not.toBeOnTheScreen();
     expect(screen.getByText('Second Rival')).toBeVisible();
@@ -321,11 +319,11 @@ it('waits for upload and clipboard completion before showing share results', asy
   await user.press(screen.getByTestId('share-confirm-cancel'));
   expect(screen.getByText('Share Data?')).toBeVisible();
   expect(screen.queryByText('Share Link Ready')).not.toBeOnTheScreen();
-  await act(async () => upload.resolve(new Response(null, { status: 201 })));
+  const shareUrl = 'https://u-stat.app/s/games/abc123';
+  await act(async () => upload.resolve(jsonResponse({ id: 'abc123', url: shareUrl }, 201)));
   expect(await screen.findByText('Share Link Ready')).toBeVisible();
   await user.press(screen.getByText('Copy'));
-  const request = JSON.parse(fetchSpy.mock.calls[0][1]!.body as string) as { id: string };
-  expect(clipboard).toHaveBeenCalledWith(`https://u-stat.app/s/games/${request.id}`);
+  expect(clipboard).toHaveBeenCalledWith(shareUrl);
   expect(screen.queryByText('Copied')).not.toBeOnTheScreen();
   await act(async () => copying.resolve(true));
   expect(screen.getByText('Copied')).toBeVisible();
@@ -340,8 +338,10 @@ it('keeps a failed upload open and clears the error after a successful retry', a
   jest.spyOn(console, 'error').mockImplementation(() => {});
   jest
     .spyOn(global, 'fetch')
-    .mockResolvedValueOnce(new Response(JSON.stringify({ message: 'Offline' }), { status: 400 }))
-    .mockResolvedValueOnce(new Response(null, { status: 201 }));
+    .mockResolvedValueOnce(jsonResponse({ error: 'internal' }, 500))
+    .mockResolvedValueOnce(
+      jsonResponse({ id: 'abc123', url: 'https://u-stat.app/s/games/abc123' }, 201),
+    );
   const user = userEvent.setup();
   await renderScreen(<StatsScreen />);
   await user.press(screen.getByTestId('header-action-select'));

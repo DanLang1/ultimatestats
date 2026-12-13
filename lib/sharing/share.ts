@@ -1,20 +1,10 @@
-import type { PostgrestError } from '@supabase/supabase-js';
+import { NETWORK_FAILURE_STATUS, requestUstatApiJson, UstatApiError } from '@/lib/api/ustatApi';
 
-import { supabase } from '@/lib/supabase';
-
-import { generateShareId } from './shareId';
 import type { SharedPayload } from './types';
 import { validatePayload } from './validate';
 
-const SHARE_BASE_URL = 'https://u-stat.app/s';
-// PostgREST's `.single()` error when no row matches the requested ID.
-const NO_MATCHING_ROW_CODE = 'PGRST116';
-// postgrest-js reports a request that never reached the server with status 0.
-const NETWORK_FAILURE_STATUS = 0;
 const PAYLOAD_TOO_LARGE_STATUS = 413;
-// Postgres check violation, raised by the `shared_payloads.payload_size_limit` constraint.
-const CHECK_VIOLATION_CODE = '23514';
-const PAYLOAD_SIZE_CONSTRAINT = 'payload_size_limit';
+const SHARE_NOT_FOUND_CODE = 'not_found';
 
 /** The share ID has no stored payload: the link was deleted, expired, or mistyped. */
 export class SharePayloadNotFoundError extends Error {
@@ -52,14 +42,6 @@ export class ShareUploadError extends Error {
   }
 }
 
-function getUploadFailureReason(error: PostgrestError, status: number): ShareUploadFailureReason {
-  if (status === NETWORK_FAILURE_STATUS) return 'network';
-  const exceedsSizeConstraint =
-    error.code === CHECK_VIOLATION_CODE && error.message.includes(PAYLOAD_SIZE_CONSTRAINT);
-  if (status === PAYLOAD_TOO_LARGE_STATUS || exceedsSizeConstraint) return 'too-large';
-  return 'server';
-}
-
 interface UploadResult {
   url: string;
   id: string;
@@ -70,40 +52,41 @@ interface UploadResult {
  * could never import fails here with an `InvalidSharePayloadError` instead.
  */
 export async function uploadPayload(payload: SharedPayload): Promise<UploadResult> {
-  const validatedPayload = validatePayload(payload);
-
-  const id = generateShareId();
-  const { error, status } = await supabase.from('shared_payloads').insert({
-    id,
-    type: validatedPayload.type,
-    payload: validatedPayload,
-  });
-
-  if (error) {
-    throw new ShareUploadError(error.message, {
-      reason: getUploadFailureReason(error, status),
-      status,
+  const body = JSON.stringify(validatePayload(payload));
+  try {
+    return await requestUstatApiJson<UploadResult>('/shares', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+    });
+  } catch (error) {
+    if (!(error instanceof UstatApiError)) throw error;
+    throw new ShareUploadError(error.code, {
+      reason: getUploadFailureReason(error.status),
+      status: error.status,
       code: error.code,
-      payloadLength: JSON.stringify(validatedPayload).length,
+      payloadLength: body.length,
     });
   }
-
-  return { url: `${SHARE_BASE_URL}/${validatedPayload.type}/${id}`, id };
 }
 
+function getUploadFailureReason(status: number): ShareUploadFailureReason {
+  if (status === NETWORK_FAILURE_STATUS) return 'network';
+  if (status === PAYLOAD_TOO_LARGE_STATUS) return 'too-large';
+  return 'server';
+}
+
+/** Downloads a shared payload; the API counts the view as part of the same request. */
 export async function fetchPayload(id: string): Promise<SharedPayload> {
-  const { data, error } = await supabase
-    .from('shared_payloads')
-    .select('payload')
-    .eq('id', id)
-    .single();
-
-  if (error?.code === NO_MATCHING_ROW_CODE) {
-    throw new SharePayloadNotFoundError(id);
+  let payload: unknown;
+  try {
+    payload = await requestUstatApiJson<unknown>(`/shares/${encodeURIComponent(id)}`);
+  } catch (error) {
+    // Only the API's own answer means the link is gone; any other 404 (a missing route or a
+    // gateway page) is an outage that must be reported, not shown as an expired link.
+    const isMissingShare = error instanceof UstatApiError && error.code === SHARE_NOT_FOUND_CODE;
+    if (isMissingShare) throw new SharePayloadNotFoundError(id);
+    throw error;
   }
-  if (error) {
-    throw new Error(`Failed to fetch shared payload: ${error.message}`);
-  }
-
-  return validatePayload(data.payload);
+  return validatePayload(payload);
 }

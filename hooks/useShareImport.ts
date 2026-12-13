@@ -5,14 +5,15 @@ import { useAdvancedGameSummaries } from '@/hooks/advancedTracking/useAdvancedGa
 import { useSavedBasicGames } from '@/hooks/basic/useSavedBasicGames';
 import type { AdvancedGameSummary } from '@/lib/advancedTracking/summary';
 import type { AdvancedTrackedGame } from '@/lib/advancedTracking/types';
+import { NETWORK_FAILURE_STATUS, UstatApiError } from '@/lib/api/ustatApi';
 import {
   fetchPayload,
   InvalidSharePayloadError,
   SharedPayload,
   SharePayloadNotFoundError,
 } from '@/lib/sharing';
+import { SHARE_NETWORK_ERROR_MESSAGE } from '@/lib/sharing/shareActionUtils';
 import { SavedGame, SavedTeam } from '@/lib/storage';
-import { supabase } from '@/lib/supabase';
 import { useTrackedTeamStore } from '@/store/teamStore';
 
 type GamePayload = Extract<SharedPayload, { type: 'game' }>;
@@ -74,7 +75,14 @@ function deriveImportState(
   return { status: 'preview-games', payload, games: payload.data, updateCount };
 }
 
+function isNetworkFailure(error: Error): boolean {
+  return error instanceof UstatApiError && error.status === NETWORK_FAILURE_STATUS;
+}
+
 function getShareImportErrorMessage(error: Error): string {
+  if (isNetworkFailure(error)) {
+    return SHARE_NETWORK_ERROR_MESSAGE;
+  }
   if (error instanceof SharePayloadNotFoundError) {
     return 'This share link was not found. It may have been removed or mistyped.';
   }
@@ -92,6 +100,7 @@ function getShareImportErrorMessage(error: Error): string {
 
 function isExpectedShareImportError(error: Error): boolean {
   return (
+    isNetworkFailure(error) ||
     error instanceof SharePayloadNotFoundError ||
     (error instanceof InvalidSharePayloadError && error.reason === 'newer-version')
   );
@@ -108,10 +117,7 @@ export function useShareImport(shareId: string | undefined) {
     queryKey: ['sharePayload', shareId],
     queryFn: async () => {
       if (!shareId) throw new Error('Share import query ran without a shareId');
-      const payload = await fetchPayload(shareId);
-      // .then() required — Supabase builder is lazy; request only fires when consumed
-      supabase.rpc('increment_view_count', { share_id: shareId }).then(() => {});
-      return payload;
+      return fetchPayload(shareId);
     },
     enabled: !!shareId,
     meta: { isExpectedError: isExpectedShareImportError },

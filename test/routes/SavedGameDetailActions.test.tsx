@@ -13,6 +13,7 @@ import type { StatsScreenOrigin } from '@/lib/statsRouteScope';
 import { useSavedAdvancedGamesStore } from '@/store/advancedTracking/savedGamesStore';
 import { useSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
 import { useTournamentStore } from '@/store/tournamentStore';
+import { jsonResponse } from '@/test/fetch';
 import {
   createAdvancedGameScenario,
   participantRef,
@@ -25,7 +26,6 @@ import { resetMockRouter, setMockSearchParams } from '@/test/mocks/expoRouter';
 import { createTestQueryClient, renderScreen } from '@/test/render';
 import { setWindow } from '@/test/window';
 
-jest.mock('@/lib/supabase', () => jest.requireActual('@/test/mocks/supabase'));
 jest.mock('expo-file-system', () => ({
   Paths: { cache: 'file:///cache' },
   File: class {
@@ -103,25 +103,22 @@ it.each(['basic', 'advanced'] as const)(
   'uploads the selected %s record only after share confirmation',
   async (kind) => {
     const id = await arrangeDetail(kind);
+    const type = kind === 'basic' ? 'game' : 'advanced-game';
+    const shareUrl = `https://u-stat.app/s/${type}/abc123`;
     const fetchSpy = jest
       .spyOn(global, 'fetch')
-      .mockImplementation(async () => new Response(null, { status: 201 }));
+      .mockImplementation(async () => jsonResponse({ id: 'abc123', url: shareUrl }, 201));
     const user = userEvent.setup();
     await user.press(screen.getByTestId('header-action-share'));
     expect(fetchSpy).not.toHaveBeenCalled();
     await user.press(screen.getByText('Proceed'));
     expect(await screen.findByText('Share Link Ready')).toBeVisible();
-    const upload = JSON.parse(fetchSpy.mock.calls[0][1]!.body as string) as {
-      id: string;
-      payload: SharedPayload;
-    };
-    expect(upload.payload.type).toBe(kind === 'basic' ? 'game' : 'advanced-game');
-    if (upload.payload.type !== 'game' && upload.payload.type !== 'advanced-game')
+    const upload = JSON.parse(fetchSpy.mock.calls[0][1]!.body as string) as SharedPayload;
+    expect(upload.type).toBe(type);
+    if (upload.type !== 'game' && upload.type !== 'advanced-game')
       throw new Error('Expected one game');
-    expect(upload.payload.data.id).toBe(id);
-    expect(
-      screen.getByText(`https://u-stat.app/s/${upload.payload.type}/${upload.id}`),
-    ).toBeVisible();
+    expect(upload.data.id).toBe(id);
+    expect(screen.getByText(shareUrl)).toBeVisible();
     await user.press(screen.getByText('Close'));
     expect(screen.queryByText('Share Link Ready')).not.toBeOnTheScreen();
   },

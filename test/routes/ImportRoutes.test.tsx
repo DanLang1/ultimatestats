@@ -29,7 +29,6 @@ import { resetAllStores } from '@/test/fixtures/resetStores';
 import { resetMockRouter, setMockSearchParams } from '@/test/mocks/expoRouter';
 import { createTestQueryClient, renderScreen } from '@/test/render';
 
-jest.mock('@/lib/supabase', () => jest.requireActual('@/test/mocks/supabase'));
 jest.mock('expo-clipboard', () => ({ getStringAsync: jest.fn() }));
 
 beforeEach(async () => {
@@ -248,19 +247,18 @@ describe('shared-link import', () => {
     expect(router.dismissTo).toHaveBeenCalledWith('/');
   });
 
-  it('loads the requested public record and counts a view after receiving a valid payload', async () => {
+  it('loads the requested public record with a single request', async () => {
     const pendingResponse = createDeferred<Response>();
-    jest.spyOn(global, 'fetch').mockImplementation((input) => {
-      const url = requestUrl(input);
-      return url.includes('/rpc/') ? Promise.resolve(jsonResponse(null)) : pendingResponse.promise;
-    });
+    const fetchMock = jest.spyOn(global, 'fetch').mockReturnValue(pendingResponse.promise);
     const client = createTestQueryClient();
     await renderScreen(<ImportScreen />, { queryClient: client });
     expect(screen.getByText('Loading shared data...')).toBeVisible();
     await act(() => {
-      pendingResponse.resolve(jsonResponse({ payload: serializeGame(createSavedBasicGame()) }));
+      pendingResponse.resolve(jsonResponse(serializeGame(createSavedBasicGame())));
     });
     expect(await screen.findByText('Import game?')).toBeVisible();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(requestUrl(fetchMock.mock.calls[0][0])).toMatch(/\/shares\/share-1$/);
     expect(
       screen.queryByText('You already have this game. Importing will replace your saved copy.'),
     ).not.toBeOnTheScreen();
@@ -272,7 +270,7 @@ describe('shared-link import', () => {
   it('offers recovery when the public record cannot be downloaded', async () => {
     const fetchMock = jest
       .spyOn(global, 'fetch')
-      .mockResolvedValue(jsonResponse({ message: 'Expired' }, 403));
+      .mockResolvedValue(jsonResponse({ error: 'internal' }, 500));
     const client = createTestQueryClient();
     await renderScreen(<ImportScreen />, { queryClient: client });
     expect(
@@ -283,29 +281,39 @@ describe('shared-link import', () => {
     expect(router.dismissTo).toHaveBeenCalledWith('/');
   });
 
+  it('asks the recipient to check their connection when the download never arrives', async () => {
+    jest.spyOn(global, 'fetch').mockRejectedValue(new TypeError('Network request failed'));
+    await renderScreen(<ImportScreen />, { queryClient: createTestQueryClient() });
+    expect(
+      await screen.findByText(
+        "Couldn't reach the share server. Check your connection and try again.",
+      ),
+    ).toBeVisible();
+  });
+
   it.each([
     [
       'a missing record',
-      jsonResponse({ code: 'PGRST116', message: 'No rows' }, 406),
+      jsonResponse({ error: 'not_found' }, 404),
       'This share link was not found. It may have been removed or mistyped.',
     ],
     [
       'a payload from a newer app',
-      jsonResponse({ payload: { ...serializeGame(createSavedBasicGame()), schemaVersion: 999 } }),
+      jsonResponse({ ...serializeGame(createSavedBasicGame()), schemaVersion: 999 }),
       'This was shared from a newer version of U-Stat. Update the app to import it.',
     ],
     [
       'a payload over the import limits',
-      jsonResponse({
-        payload: serializeGames(
+      jsonResponse(
+        serializeGames(
           Array.from({ length: 11 }, (_, i) => ({ ...createSavedBasicGame(), id: `game-${i}` })),
         ),
-      }),
+      ),
       'This shared data is larger than the app can import.',
     ],
     [
       'a corrupt payload',
-      jsonResponse({ payload: { ...serializeGame(createSavedBasicGame()), data: null } }),
+      jsonResponse({ ...serializeGame(createSavedBasicGame()), data: null }),
       'This shared data is invalid or incomplete and cannot be imported.',
     ],
   ])('explains %s', async (_case, response, message) => {

@@ -8,6 +8,7 @@ import CombinedStatsScreen from '@/app/(main)/(hub)/(analytics)/combined-stats';
 import type { SharedPayload } from '@/lib/sharing/types';
 import { useSavedAdvancedGamesStore } from '@/store/advancedTracking/savedGamesStore';
 import { useSavedBasicGamesStore } from '@/store/basic/savedGamesStore';
+import { jsonResponse } from '@/test/fetch';
 import {
   arrangeOtherTeams,
   createFinalAdvancedGame,
@@ -20,7 +21,6 @@ import { resetMockRouter, setMockSearchParams } from '@/test/mocks/expoRouter';
 import { renderScreen } from '@/test/render';
 import { setWindow } from '@/test/window';
 
-jest.mock('@/lib/supabase', () => jest.requireActual('@/test/mocks/supabase'));
 jest.mock('expo-file-system', () => ({
   Paths: { cache: 'file:///cache' },
   File: class {
@@ -149,23 +149,23 @@ it.each(['basic', 'advanced'] as const)(
   'uploads the combined %s games only after share confirmation',
   async (kind) => {
     await arrangeGames(kind);
+    const type = kind === 'basic' ? 'games' : 'advanced-games';
     const fetchSpy = jest
       .spyOn(global, 'fetch')
-      .mockImplementation(async () => new Response(null, { status: 201 }));
+      .mockImplementation(async () =>
+        jsonResponse({ id: 'abc123', url: `https://u-stat.app/s/${type}/abc123` }, 201),
+      );
     const user = userEvent.setup();
     await renderScreen(<CombinedStatsScreen />);
     await user.press(screen.getByTestId('header-action-share'));
     expect(fetchSpy).not.toHaveBeenCalled();
     await user.press(screen.getByText('Proceed'));
     expect(await screen.findByText('Share Link Ready')).toBeVisible();
-    const upload = JSON.parse(fetchSpy.mock.calls[0][1]!.body as string) as {
-      id: string;
-      payload: SharedPayload;
-    };
-    expect(upload.payload.type).toBe(kind === 'basic' ? 'games' : 'advanced-games');
-    if (upload.payload.type !== 'games' && upload.payload.type !== 'advanced-games')
+    const upload = JSON.parse(fetchSpy.mock.calls[0][1]!.body as string) as SharedPayload;
+    expect(upload.type).toBe(type);
+    if (upload.type !== 'games' && upload.type !== 'advanced-games')
       throw new Error('Expected bulk share');
-    expect(upload.payload.data.map((game) => game.id).sort()).toEqual(['first', 'second']);
+    expect(upload.data.map((game) => game.id).sort()).toEqual(['first', 'second']);
   },
 );
 

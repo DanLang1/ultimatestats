@@ -1,3 +1,4 @@
+import { jsonResponse, requestUrl } from '@/test/fetch';
 import { createSavedBasicGame, testTeam } from '@/test/fixtures/domain';
 
 import { serializeGame, serializeGames, serializeTeam } from '../sharing/serialize';
@@ -22,28 +23,14 @@ import {
 } from '../sharing/showcase';
 import type { LinePreset } from '../storage/types';
 
-jest.mock('@/lib/supabase', () => {
-  const { createClient } =
-    jest.requireActual<typeof import('@supabase/supabase-js')>('@supabase/supabase-js');
-  return {
-    supabase: createClient('https://example.supabase.co', 'test-key', {
-      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
-      global: { fetch: (...args) => global.fetch(...args) },
-    }),
-  };
-});
+const API_URL = process.env.EXPO_PUBLIC_USTAT_API_URL;
 
 function respond(data: unknown, status = 200) {
-  return jest.spyOn(global, 'fetch').mockResolvedValueOnce(
-    new Response(JSON.stringify(data), {
-      status,
-      headers: { 'Content-Type': 'application/json' },
-    }),
-  );
+  return jest.spyOn(global, 'fetch').mockResolvedValueOnce(jsonResponse(data, status));
 }
 
-function requestedUrl(fetchMock: jest.SpyInstance): URL {
-  return new URL(String(fetchMock.mock.calls[0][0]));
+function requestedUrl(fetchMock: jest.SpyInstance): string {
+  return requestUrl(fetchMock.mock.calls[0][0]);
 }
 
 describe('sharing transport', () => {
@@ -51,50 +38,48 @@ describe('sharing transport', () => {
     jest.restoreAllMocks();
   });
 
-  it('uploads the snapshot and returns a link identifying the stored record', async () => {
+  it('uploads the snapshot and returns the link the API assigned', async () => {
     const payload = serializeGame(createSavedBasicGame());
-    const fetchMock = respond(null, 201);
-    const result = await uploadPayload(payload);
-    expect(result.id).toMatch(/^[a-z0-9]{6}$/);
-    expect(result.url).toBe(`https://u-stat.app/s/game/${result.id}`);
-    expect(requestedUrl(fetchMock).pathname).toBe('/rest/v1/shared_payloads');
+    const link = { id: 'abc123', url: 'https://u-stat.app/s/game/abc123' };
+    const fetchMock = respond(link, 201);
+    await expect(uploadPayload(payload)).resolves.toEqual(link);
+    expect(requestedUrl(fetchMock)).toBe(`${API_URL}/shares`);
     const request = fetchMock.mock.calls[0][1]!;
     expect(request.method).toBe('POST');
-    expect(JSON.parse(request.body as string)).toEqual({ id: result.id, type: 'game', payload });
-  });
-
-  it('rejects an upload when storage refuses it', async () => {
-    respond({ message: 'Permission denied' }, 403);
-    await expect(uploadPayload(serializeTeam(testTeam, []))).rejects.toThrow(
-      'Failed to upload shared payload: Permission denied',
-    );
+    expect(request.headers).toEqual({ 'Content-Type': 'application/json' });
+    expect(JSON.parse(request.body as string)).toEqual(payload);
   });
 
   it('classifies an upload the server rejects as too large', async () => {
-    respond({ message: 'Payload Too Large' }, 413);
+    respond({ error: 'too_large' }, 413);
     const upload = uploadPayload(serializeGame(createSavedBasicGame()));
     await expect(upload).rejects.toBeInstanceOf(ShareUploadError);
-    await expect(upload).rejects.toMatchObject({ reason: 'too-large', status: 413 });
-  });
-
-  it('classifies an upload refused by the payload size constraint as too large', async () => {
-    respond(
-      {
-        code: '23514',
-        message:
-          'new row for relation "shared_payloads" violates check constraint "payload_size_limit"',
-      },
-      400,
-    );
-    await expect(uploadPayload(serializeGame(createSavedBasicGame()))).rejects.toMatchObject({
+    await expect(upload).rejects.toMatchObject({
       reason: 'too-large',
+      status: 413,
+      code: 'too_large',
     });
   });
 
-  it('keeps other check violations as server failures', async () => {
-    respond({ code: '23514', message: 'violates check constraint "type_check"' }, 400);
+  it('reports the API error code for any other refused upload', async () => {
+    respond({ error: 'rate_limited' }, 429);
+    const upload = uploadPayload(serializeTeam(testTeam, []));
+    await expect(upload).rejects.toThrow('Failed to upload shared payload: rate_limited');
+    await expect(upload).rejects.toMatchObject({
+      reason: 'server',
+      status: 429,
+      code: 'rate_limited',
+    });
+  });
+
+  it('falls back to the HTTP status when a refusal carries no API error body', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce(new Response('<html>Bad Gateway</html>', { status: 502 }));
     await expect(uploadPayload(serializeGame(createSavedBasicGame()))).rejects.toMatchObject({
       reason: 'server',
+      status: 502,
+      code: 'HTTP 502',
     });
   });
 
@@ -103,7 +88,23 @@ describe('sharing transport', () => {
     await expect(uploadPayload(serializeGame(createSavedBasicGame()))).rejects.toMatchObject({
       reason: 'network',
       status: 0,
+      code: 'network_error',
     });
+  });
+
+  it('reports a missing API URL as a setup error, not as being offline', async () => {
+    const fetchMock = jest.spyOn(global, 'fetch');
+    const configuredUrl = process.env.EXPO_PUBLIC_USTAT_API_URL;
+    delete process.env.EXPO_PUBLIC_USTAT_API_URL;
+    try {
+      const error = await uploadPayload(serializeGame(createSavedBasicGame())).catch((e) => e);
+      expect(error).not.toBeInstanceOf(ShareUploadError);
+      expect(error.message).toBe('EXPO_PUBLIC_USTAT_API_URL is not set');
+      expect(getShareUploadErrorReport(error).shouldReport).toBe(true);
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      process.env.EXPO_PUBLIC_USTAT_API_URL = configuredUrl;
+    }
   });
 
   it('refuses to upload a payload the recipient could not import', async () => {
@@ -120,34 +121,36 @@ describe('sharing transport', () => {
 
   it('downloads only the requested record and validates its envelope', async () => {
     const payload = serializeTeam(testTeam, []);
-    const fetchMock = respond({ payload: { ...payload, appVersion: 123 } });
+    const fetchMock = respond({ ...payload, appVersion: 123 });
     await expect(fetchPayload('abc123')).resolves.toMatchObject({
       type: 'team',
       appVersion: '',
       data: testTeam,
     });
-    expect(requestedUrl(fetchMock).searchParams.get('id')).toBe('eq.abc123');
-    expect(requestedUrl(fetchMock).searchParams.get('select')).toBe('payload');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(requestedUrl(fetchMock)).toBe(`${API_URL}/shares/abc123`);
   });
 
   it('rejects corrupt downloaded data instead of returning it to the importer', async () => {
-    respond({ payload: { ...serializeTeam(testTeam, []), data: null } });
+    respond({ ...serializeTeam(testTeam, []), data: null });
     await expect(fetchPayload('abc123')).rejects.toThrow('Invalid team: missing data');
   });
 
   it('distinguishes a share ID with no stored record', async () => {
-    respond(
-      { code: 'PGRST116', message: 'JSON object requested, multiple (or no) rows returned' },
-      406,
-    );
+    respond({ error: 'not_found' }, 404);
     await expect(fetchPayload('abc123')).rejects.toBeInstanceOf(SharePayloadNotFoundError);
   });
 
+  it('treats a 404 that did not come from the API as a failure, not a missing link', async () => {
+    jest
+      .spyOn(global, 'fetch')
+      .mockResolvedValueOnce(new Response('404 page not found', { status: 404 }));
+    await expect(fetchPayload('abc123')).rejects.toMatchObject({ status: 404, code: 'HTTP 404' });
+  });
+
   it('reports a failed shared record request', async () => {
-    respond({ message: 'Record not found' }, 404);
-    await expect(fetchPayload('abc123')).rejects.toThrow(
-      'Failed to fetch shared payload: Record not found',
-    );
+    respond({ error: 'internal' }, 500);
+    await expect(fetchPayload('abc123')).rejects.toMatchObject({ status: 500, code: 'internal' });
   });
 
   it.each([
@@ -160,7 +163,7 @@ describe('sharing transport', () => {
       if (status === 0) {
         jest.spyOn(global, 'fetch').mockRejectedValueOnce(new TypeError('Network request failed'));
       } else {
-        respond({ message: 'failed' }, status);
+        respond({ error: 'failed' }, status);
       }
       const error = await uploadPayload(serializeGame(createSavedBasicGame())).catch((e) => e);
       expect(getShareUploadErrorMessage(error, 'fallback')).toBe(message);
@@ -193,28 +196,23 @@ describe('showcase transport', () => {
     jest.restoreAllMocks();
   });
 
-  it('requests only published games ordered by popularity then recency', async () => {
+  it('requests the showcase list from the API', async () => {
     const fetchMock = respond([]);
     await expect(fetchShowcaseList()).resolves.toEqual([]);
-    const url = requestedUrl(fetchMock);
-    expect(url.pathname).toBe('/rest/v1/showcase_games');
-    expect(url.searchParams.get('is_published')).toBe('eq.true');
-    expect(url.searchParams.get('order')).toBe('import_count.desc,created_at.desc');
+    expect(requestedUrl(fetchMock)).toBe(`${API_URL}/showcase`);
   });
 
-  it('requires a published record when downloading a showcase game', async () => {
+  it('downloads the requested showcase game', async () => {
     const payload = serializeGame(createSavedBasicGame());
-    const fetchMock = respond({ payload });
+    const fetchMock = respond(payload);
     await expect(fetchShowcasePayload('showcase-1')).resolves.toEqual(payload);
-    const url = requestedUrl(fetchMock);
-    expect(url.searchParams.get('id')).toBe('eq.showcase-1');
-    expect(url.searchParams.get('is_published')).toBe('eq.true');
+    expect(requestedUrl(fetchMock)).toBe(`${API_URL}/showcase/showcase-1`);
   });
 
   it.each([serializeTeam(testTeam, []), serializeGames([createSavedBasicGame()])])(
     'rejects a %s payload in the single-game showcase',
     async (payload) => {
-      respond({ payload });
+      respond(payload);
       await expect(fetchShowcasePayload('showcase-1')).rejects.toThrow(
         'Expected a single game payload in showcase',
       );
@@ -225,23 +223,23 @@ describe('showcase transport', () => {
     ['list', () => fetchShowcaseList()],
     ['download', () => fetchShowcasePayload('showcase-1')],
   ] as const)('propagates a showcase %s failure', async (_operation, fetchData) => {
-    respond({ message: 'Permission denied' }, 403);
-    await expect(fetchData()).rejects.toThrow('Permission denied');
+    respond({ error: 'internal' }, 500);
+    await expect(fetchData()).rejects.toMatchObject({ status: 500, code: 'internal' });
   });
 
-  it('increments the requested showcase import count through the server operation', async () => {
+  it('records an import of the requested showcase game', async () => {
     let requestStarted!: () => void;
     const requested = new Promise<void>((resolve) => {
       requestStarted = resolve;
     });
     const fetchMock = jest.spyOn(global, 'fetch').mockImplementationOnce(async () => {
       requestStarted();
-      return new Response('null', { status: 200, headers: { 'Content-Type': 'application/json' } });
+      return new Response(null, { status: 204 });
     });
     incrementShowcaseImportCount('showcase-1');
     await requested;
-    expect(requestedUrl(fetchMock).pathname).toBe('/rest/v1/rpc/increment_showcase_import_count');
-    expect(JSON.parse(fetchMock.mock.calls[0][1]!.body as string)).toEqual({ p_id: 'showcase-1' });
+    expect(requestedUrl(fetchMock)).toBe(`${API_URL}/showcase/showcase-1/imports`);
+    expect(fetchMock.mock.calls[0][1]).toMatchObject({ method: 'POST' });
   });
 });
 

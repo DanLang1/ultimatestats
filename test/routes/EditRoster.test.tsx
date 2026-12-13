@@ -9,6 +9,7 @@ import { useGameStore } from '@/store/basic/gameStore';
 import { useLinePresetsStore } from '@/store/linePresetsStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { getCurrentTeam, useTeamStore } from '@/store/teamStore';
+import { jsonResponse } from '@/test/fetch';
 import {
   arrangeBasicGame,
   arrangeCurrentTeam,
@@ -20,8 +21,6 @@ import { resetMockRouter } from '@/test/mocks/expoRouter';
 import { renderScreen } from '@/test/render';
 import { setSwitchValue } from '@/test/switch';
 import { setWindow } from '@/test/window';
-
-jest.mock('@/lib/supabase', () => jest.requireActual('@/test/mocks/supabase'));
 
 beforeEach(async () => {
   resetAllStores();
@@ -331,7 +330,9 @@ describe('roster management', () => {
   it('shares the current team only after confirmation', async () => {
     const fetchSpy = jest
       .spyOn(global, 'fetch')
-      .mockImplementation(async () => new Response(null, { status: 201 }));
+      .mockImplementation(async () =>
+        jsonResponse({ id: 'abc123', url: 'https://u-stat.app/s/team/abc123' }, 201),
+      );
     const user = userEvent.setup();
     await renderScreen(<EditRosterScreen />);
     await user.press(screen.getByText('Share'));
@@ -340,13 +341,10 @@ describe('roster management', () => {
     await user.press(screen.getByText('Share'));
     await user.press(screen.getByText('Proceed'));
     expect(await screen.findByText('Share Link Ready')).toBeVisible();
-    const upload = JSON.parse(fetchSpy.mock.calls[0][1]!.body as string) as {
-      id: string;
-      payload: SharedPayload;
-    };
-    expect(upload.payload.type).toBe('team');
-    if (upload.payload.type !== 'team') throw new Error('Expected a team share');
-    expect(upload.payload.data.id).toBe(testTeam.id);
+    const upload = JSON.parse(fetchSpy.mock.calls[0][1]!.body as string) as SharedPayload;
+    expect(upload.type).toBe('team');
+    if (upload.type !== 'team') throw new Error('Expected a team share');
+    expect(upload.data.id).toBe(testTeam.id);
     await user.press(screen.getByText('Close'));
     expect(screen.queryByText('Share Link Ready')).not.toBeOnTheScreen();
   });
