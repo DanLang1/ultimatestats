@@ -27,3 +27,8 @@ Add a migration with `goose -dir db/migrations create <name> sql`, then run `sql
 tables must enable row level security, since Supabase exposes `public` tables to its `anon` role.
 Apply migrations to production by hand with the `postgres` session pooler URL (port 5432), before
 deploying code that depends on them.
+
+## Deploying
+
+Pushes to `main` that touch `backend/` queue a Cloud Build that builds this folder's Dockerfile and
+deploys it to Cloud Run once approved in Cloud Build's History.
