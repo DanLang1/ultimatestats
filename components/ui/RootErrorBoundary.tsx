@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/react-native';
 import type { ErrorBoundaryProps } from 'expo-router';
 
 import { ErrorFallback } from '@/components/ui/ErrorFallback';
 import { ThemeProvider } from '@/context/ThemeContext';
+import { wrapExpoRouterErrorBoundary } from '@/lib/sentry';
 
 /**
  * Last-resort boundary for errors thrown by the root or a nested layout. It renders outside every
@@ -16,4 +16,4 @@ function RootErrorFallback({ error, retry }: ErrorBoundaryProps) {
   );
 }
 
-export const RootErrorBoundary = Sentry.wrapExpoRouterErrorBoundary(RootErrorFallback);
+export const RootErrorBoundary = wrapExpoRouterErrorBoundary(RootErrorFallback);

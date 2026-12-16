@@ -1,6 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import MaterialCommunityIcons from '@react-native-vector-icons/material-design-icons/static';
-import { captureException } from '@sentry/react-native';
 import { router, Stack } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -283,29 +282,6 @@ export default function DashboardScreen() {
               </View>
             </Pressable>
 
-            <Pressable
-              onPress={() => {
-                captureException(new Error('U-Stat Sentry test error'));
-              }}
-              style={({ pressed }) => [
-                styles.discordBanner,
-                { backgroundColor: palette.danger },
-                pressed && styles.pressed,
-              ]}>
-              <MaterialCommunityIcons
-                name="bug-outline"
-                size={metrics.bannerIconSize}
-                color={palette.textOnAccent}
-              />
-              <View style={styles.discordText}>
-                <ThemedText style={[styles.discordTitle, { color: palette.textOnAccent }]}>
-                  Send Test Sentry Error
-                </ThemedText>
-                <ThemedText style={[styles.discordSubtitle, { color: palette.textOnAccentMuted }]}>
-                  DEV ONLY - Sends a test exception to Sentry
-                </ThemedText>
-              </View>
-            </Pressable>
             <Pressable
               onPress={seedTestTeam}
               style={({ pressed }) => [

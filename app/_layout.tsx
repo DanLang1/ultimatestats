@@ -1,6 +1,5 @@
 /* oxlint-disable react/no-multi-comp -- RootLayoutInner must consume providers established by RootLayout. */
 
-import * as Sentry from '@sentry/react-native';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { requireOptionalNativeModule } from 'expo';
 import { Stack } from 'expo-router';
@@ -17,7 +16,7 @@ import { useLoadSavedBasicGames } from '@/hooks/basic/useLoadSavedBasicGames';
 import { useMoveLegacyPreGameSettings } from '@/hooks/basic/useMoveLegacyPreGameSettings';
 import { useOrientationLock } from '@/hooks/useOrientationLock';
 import { queryClient } from '@/lib/queryClient';
-import { initializeSentry } from '@/lib/sentry';
+import { initializeSentry, wrap } from '@/lib/sentry';
 import { useTrackedSettingsStore } from '@/store/settingsStore';
 
 import 'react-native-reanimated';
@@ -79,7 +78,7 @@ function RootLayoutInner() {
   );
 }
 
-export default Sentry.wrap(function RootLayout() {
+export default wrap(function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <KeyboardProvider preload={false}>

@@ -41,6 +41,11 @@ const RESTRICTED_IMPORTS = [
     importNames: ['runOnJS'],
     message: 'Use scheduleOnRN instead of runOnJS.',
   },
+  {
+    name: '@sentry/react-native',
+    message:
+      'Use or add a helper in @/lib/sentry; it is the only module that imports the Sentry SDK.',
+  },
 ];
 
 export default defineConfig({
@@ -261,6 +266,16 @@ export default defineConfig({
               return { ...restriction, importNames: ['Alert'] };
             }),
           },
+        ],
+      },
+    },
+    {
+      // lib/sentry.ts is the Sentry boundary; tests observe it through the SDK mock in test/setup.ts.
+      files: ['lib/sentry.ts', 'test/**/*.{ts,tsx}', ...TEST_FILES],
+      rules: {
+        'no-restricted-imports': [
+          'error',
+          { paths: RESTRICTED_IMPORTS.filter(({ name }) => name !== '@sentry/react-native') },
         ],
       },
     },

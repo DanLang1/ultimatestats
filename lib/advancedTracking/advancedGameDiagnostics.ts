@@ -1,4 +1,4 @@
-import * as Sentry from '@sentry/react-native';
+import { logBreadcrumb } from '@/lib/sentry';
 
 import type { AdvancedTrackedGame, PossessionAction } from './types';
 
@@ -87,10 +87,8 @@ function getAdvancedGameDiagnostic(game: AdvancedTrackedGame): AdvancedGameDiagn
  */
 export function recordAdvancedGameDiagnostic(game: AdvancedTrackedGame, error: unknown): void {
   const message = error instanceof Error ? error.message : String(error);
-  Sentry.addBreadcrumb({
-    category: 'advanced-game.diagnostic',
-    level: 'error',
-    message,
+  logBreadcrumb('advanced-game.diagnostic', message, {
     data: getAdvancedGameDiagnostic(game),
+    level: 'error',
   });
 }

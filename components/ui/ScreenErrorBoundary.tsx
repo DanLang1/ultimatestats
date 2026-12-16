@@ -1,8 +1,8 @@
-import * as Sentry from '@sentry/react-native';
 import { router, usePathname, useSegments } from 'expo-router';
 import type { ErrorBoundaryProps } from 'expo-router';
 
 import { ErrorFallback } from '@/components/ui/ErrorFallback';
+import { wrapExpoRouterErrorBoundary } from '@/lib/sentry';
 
 /**
  * Per-screen error boundary installed for every route via the root layout's
@@ -29,4 +29,4 @@ function ScreenErrorFallback({ error, retry }: ErrorBoundaryProps) {
   );
 }
 
-export const ScreenErrorBoundary = Sentry.wrapExpoRouterErrorBoundary(ScreenErrorFallback);
+export const ScreenErrorBoundary = wrapExpoRouterErrorBoundary(ScreenErrorFallback);
